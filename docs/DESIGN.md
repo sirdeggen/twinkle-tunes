@@ -2,9 +2,9 @@
 
 Binding inputs: `sparkle-studio/docs/BIBLE.md` and the `twinkle-tunes` brief in `BRIEFS.md`. This document turns them into a build plan.
 One strong engineer can build the game from this file alone. Where this file gives a number, a hex, a word or a line, use it as written.
-Companion files (run with `node docs/design/verify.mjs` and `node docs/design/lint-lines.mjs`):
-`docs/design/puzzles.mjs` (all puzzle data, the reference checks, and a solution counter), `docs/design/lines.mjs` (every spoken line).
-Both are verified and are the source of sections 2 and 4. Move them into `src/games/twinkle-tunes/data/` with the import paths adjusted; do not retype them.
+Companion files (run with `node docs/design/verify.mjs`, `node docs/design/lint-lines.mjs` and `node docs/design/layout.mjs`):
+`docs/design/puzzles.mjs` (all puzzle data, the reference checks, and a solution counter), `docs/design/lines.mjs` (every spoken line), `docs/design/layout.mjs` (the layout rectangles and their overlap check), `docs/design/art/` (reference drawings: glass window, dark-belfry test, the eight singers, Pip and Audrey).
+The puzzle and line files are verified and are the source of sections 2 and 4. Move them into `src/games/twinkle-tunes/data/` with the import paths adjusted; do not retype them.
 
 ## 0. The game in one paragraph
 
@@ -72,9 +72,9 @@ Voices come from `src/cast.js` ids and `src/voice/speakers.js`; creatures never 
 | 4 | Owl | G4 | Sol ("soh") | G | cobalt | `#2457C9` | 5 |
 | 5 | Robin | A4 | La ("lah") | A | violet | `#7B3FC4` | 6 |
 | 6 | Wren | B4 | Ti ("tee") | B | rose | `#C23A8E` | 7 |
-| 7 | Bat | C5 | Do (high) | C | moonstone | `#EDE6D0` | 8 (two rings: the octave) |
+| 7 | Bat | C5 | Do (high) | C | moonstone | `#EDE6D0` | 8 (a second ring: the octave) |
 
-Each creature is told apart three ways, never by colour alone: its silhouette, its row of pips (one to eight small lead dots on its plinth: the scale degree), and its height on the perches. Letter names appear from Chapter 4 on; before that only Do Re Mi.
+Each creature is told apart three ways, never by colour alone: its silhouette, its row of pips (one to eight small lead dots on its plinth: the scale degree), and its height on the perches. Letter names come in Chapter 4 (`c4.letters`, said right after `c4.staff`): from then on every name tag reads "Do · C" and beads on the staff carry their letter beneath them. Before Chapter 4 only Do Re Mi are shown.
 All eight sing in C major pitches `261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25` Hz (`degreeFreq` in the current `music.js` already does this).
 
 ### 2.2 The six chapters
@@ -82,7 +82,7 @@ Each chapter has its own place, time, weather, light and a new idea. Dawn to nig
 
 | Ch | Place | Time and weather | Light source | New idea | Big word (said in one sentence) | Pair she chooses between (loud / soft) | Panes it lights |
 |---|---|---|---|---|---|---|---|
-| 1 | The porch | Dawn, last drizzle clearing | low grey-gold sun, wet stone | high and low, order by pitch | scale = ladder; octave = eight steps | none (she wakes all eight) | wedge 1 |
+| 1 | The porch | Dawn, last drizzle clearing | low grey-gold sun, wet stone | high and low, order by pitch | scale = ladder; octave = Do to Do, eight notes | none (she wakes all eight) | wedge 1 |
 | 2 | The bell tower | Bright morning, strong wind, cloud shadows | white-gold sun through louvres | echo; a melody has a shape (step, skip) | step, skip | Hare / Wren | wedge 2 |
 | 3 | The cloister garden | Golden afternoon after a shower, dripping | low amber sun, long shadows | long and short (beats) | beat | Fox / Hedgehog | wedge 3 |
 | 4 | The organ loft | Dusk, lamps and fog in the nave below | oil lamps, violet window | the staff: lines and spaces | staff, clef | Owl / Robin | wedge 4 |
@@ -95,7 +95,7 @@ Chapter 1 has no choice and Chapter 6 has none: the first meets everyone and the
 1. **Listen first.** Every puzzle with a target begins with the target tune playing once while Audrey cups her ear (pose *listening*) and the board is still. Input is accepted at once (never blocked) but the tune is never skipped for her.
 2. **No lucky taps.** Placing a creature always sings its note, so she can hear her own answer as she builds. Whole-tune puzzles only judge when every slot is full, and then the arrangement sings back to her.
 3. **The choice (Ch 2 to 5).** Two friends call at once, one loud, one soft. She taps whom to go to first. Both give the same puzzles; nothing is lost either way. The chosen friend sits with her through the chapter and its colour touches the first pane's border. The one who waited is visible and patient in the corner of the resting scene.
-4. **Mending.** In the resting scene the waiting friend wiggles softly. If she taps it, it sings a short song of its own (table 5.4), Audrey says she is glad she listened, and a small extra pane in the border ring lights in that friend's glass colour. It is optional, never nagged, equal to the other choices, and it is a good act that repairs any "wrong" choice (there is none, but she can still repair).
+4. **Mending.** In the resting scene the waiting friend wiggles softly. If she taps it, it sings a short song of its own (table 5.4), Audrey says she is glad she listened, and that friend's corner quatrefoil of the window frame lights in its glass colour (5.1). It is optional, never nagged, equal to the other choices, and it is a good act that repairs any "wrong" choice (there is none, but she can still repair).
 5. **The ending is stillness.** In the last scene she does nothing but listen; the village, the window and her own songs sing to her.
 
 ### 2.4 Scene script (order of play)
@@ -104,7 +104,7 @@ Chapter 1 has no choice and Chapter 6 has none: the first meets everyone and the
 - **Chapter 1.** Porch scene. `c1.1`, `c1.2`, `c1.3`. Eight dull glass lumps; tapping one wakes that creature (it sings, its name line plays: `c1.badger` and so on; `c1.bat` then `c1.octave` for the Bat). Three awake brings the big **Go** button (`c1.go`); the remaining singers wake with their name lines at the first puzzle that uses them (p02 uses all eight). Puzzles p01 to p03. Resting scene with `c1.rest` then `c1.scale`.
 - **Chapter 2.** Tower. `c2.1`, choice (`c2.2`, `c2.2b`, then `c2.first`), `c2.step` before p04 (Pip hops one friend at a time, then over one friend, along the Choir). Puzzles p04 to p06; after p06, `p06.name`. Resting scene `c2.rest`.
 - **Chapter 3.** Garden. `c3.1`, choice (`c3.2`, `c3.2b`, `c3.first`), `c3.beat` before p07. Puzzles p07 to p09. Resting `c3.rest`.
-- **Chapter 4.** Loft. `c4.1`, choice, `c4.staff` and `c4.clef` before p10 while the lead lines turn into a staff (6.10). Puzzles p10 to p12. Resting `c4.rest`.
+- **Chapter 4.** Loft. `c4.1`, choice, `c4.staff`, `c4.letters` and `c4.clef` before p10 while the lead lines turn into a staff (6.10). Puzzles p10 to p12. Resting `c4.rest`.
 - **Chapter 5.** Crypt. `c5.1`, choice, `c5.phrase` before p13. Puzzles p13 to p15. Resting `c5.rest`.
 - **Chapter 6.** Nave. `c6.1`, `c6.2`, `c6.chord` before p16. Puzzles p16, p17, p18. After p18: the ending.
 - **Ending.** `end.1` to `end.7`, with `end.4` (Mommy), `end.mia`, `end.luke`, `end.daddy` spoken from the doorway and village; the final picture is the whole window singing every pane's tune in a slow round, then her Great Song. Equal three buttons: Stay and look, Free play, Begin the story again (asks once, see section 8).
@@ -133,15 +133,15 @@ Speakers: n narrator, a Audrey, m Mommy, d Daddy, i Mia, l Luke. `{loud}` and `{
 | `c1.owl` | n | This is Owl. Owl sings Sol. |
 | `c1.robin` | n | This is Robin. Robin sings La. |
 | `c1.wren` | n | This is Wren. Wren sings Ti. |
-| `c1.bat` | n | Bat sings Do again, but eight steps higher. |
-| `c1.octave` | n | Eight steps up is called an octave. |
+| `c1.bat` | n | Bat sings Do again, but much higher. |
+| `c1.octave` | n | Do to Do, eight notes in all, is an octave. |
 | `c1.go` | a | Pip, shall we put them in order? |
 | `p01.ask` | n | Line them up on the steps. Lowest sound first. |
 | `p01.done` | n | Low, middle, high. A pane of the window glows. |
 | `p02.ask` | n | Build a staircase of four. Go up, or go down. |
 | `p02.done` | n | Your staircase rings out. Another pane glows. |
 | `p03.ask` | n | Now all eight, from the lowest to the highest. |
-| `p03.done` | n | Eight steps, like a ladder. That is a scale. |
+| `p03.done` | n | Eight notes, like a ladder. That is a scale. |
 | `c1.rest` | n | Three panes glow. Eight singers are awake and listening. |
 | `c1.scale` | n | Scale is an old word for ladder. |
 | `c2.1` | n | The wind was bright and loud in the bell tower. |
@@ -174,6 +174,7 @@ Speakers: n narrator, a Audrey, m Mommy, d Daddy, i Mia, l Luke. `{loud}` and `{
 | `c4.2b` | n | Whom will you hear first? |
 | `c4.first` | n | Audrey went to {X} first. {Y} waited quietly. |
 | `c4.staff` | n | The lead lines are a staff. Five lines, four spaces. |
+| `c4.letters` | n | Each friend has a letter too. Do is C, Re is D. |
 | `c4.clef` | n | The curly clef circles the line where Sol lives. |
 | `p10.ask` | n | Read the dots on the lead lines. Who lives there? |
 | `p10.done` | n | Mi, Sol and Ti sit on the lines. A pane glows. |
@@ -223,9 +224,8 @@ Speakers: n narrator, a Audrey, m Mommy, d Daddy, i Mia, l Luke. `{loud}` and `{
 | `free.1` | n | Tap a friend to hear it. Make any song you like. |
 | `free.save` | n | Your song is now a pane in the window. |
 | `free.full` | n | The window is full. Choose a pane to replace. |
-| `new.ask` | n | Start a new story? The window you made will be cleared. |
+| `new.ask` | n | Start the story again? Your own songs stay safe. |
 | `window.1` | n | Tap a pane to hear the tune you made. |
-
 
 ## 3. Core interaction
 
@@ -235,7 +235,7 @@ Three things are always on a puzzle screen.
 2. **The Choir**: the creatures that this puzzle uses, on glass perches along the bottom. They are the pieces. Creatures are an unlimited supply: touching one sings it and offers a copy.
 3. **The Lamp** (Audrey's lantern): she holds it; it is a button. It plays the puzzle's target tune and reads its ask line. For a puzzle with no target tune it only reads the ask line and the rule chips aloud.
 
-Controls under the board, each 84 x 84 px with a label of 15 px or more beneath, in this order: **Lamp** (Listen), **Sing it**, **Undo**, **Hint**. Top row: **Home** (always top-left, 84 x 84, same place on every screen), the chapter title (lettered into the scene's stone, not a box), **Window** (rose icon, 72 x 72) and **Sound** (72 x 72) top-right. All targets 64 px or more.
+Controls, each 84 x 84 px with a label of 15 px or more beneath, in this order: **Lamp** (Listen), **Sing it**, **Undo**, **Hint**. In landscape they form a 2 x 2 block in the free column left of the board; in portrait and phone they form a row under the board (rectangles in 6.4). Top row: **Home** (always top-left, 84 x 84, same place on every screen), the chapter title (lettered into the scene's stone, not a box), **Window** (rose icon, 72 x 72) and **Sound** (72 x 72) top-right. All targets 64 px or more.
 
 ### 3.2 Placing: drag and tap both work
 One rule set, no modes:
@@ -246,7 +246,7 @@ One rule set, no modes:
 - **Take away**: drag a placed jewel off the board, or press **Undo** (removes the last placement; repeatable back to empty). Long-press is never needed.
 - **Sort puzzles (steps)**: the creatures already stand on steps. Drag one onto another's step to swap, or tap one (halo) and tap another to swap. The lifted creature sings.
 - **Beats mode (Chapter 3 only)**: two glass stones beside the Choir, **Short** and **Long** (84 x 84, labelled, a short and a long glass bar as icons), exactly one pressed. It sets the length of the next jewel. Tapping a *placed* jewel flips its length (short is 1 slot wide, long is 2 slots wide and the next slot is covered), with a small stretch animation. Nothing else in the game needs this gesture.
-- **Staff placement (`write`, 4.2)**: tap a column to make a bead; ▲ ▼ buttons (84 x 84, labelled "Up" and "Down") move the selected bead one row and play the new note; drag also works.
+- **Staff placement (`write`, p11 in 4.3)**: tap a column to make a bead; ▲ ▼ buttons (84 x 84, labelled "Up" and "Down") move the selected bead one row and play the new note; drag also works.
 - Every placement plays that creature's note at once through `withMix` (rule from the Bible). Sound never gates progress: with sound off or the voice model unavailable the game plays the same.
 
 ### 3.3 When the answer is judged
@@ -281,6 +281,9 @@ Pressing **Hint** moves one rung up, per puzzle. Rungs reset when she places a j
 | 3 | Show me | Pip flies the right jewel into the cursor slot and sings it. Pressing again places the next one, and so on to the end; the puzzle then relights its pane like any other. | `hint.3` |
 After about **25 seconds** with no input on a puzzle, Pip hops to the Lamp and bobs twice (no sound but a faint glass tick). It does this at most twice per puzzle (second time after another 60 s) and never speaks. The old 5-second auto-nudge is deleted.
 
+### 3.6b Playback tempo
+Targets and arrangements play at **96 bpm** (one beat is 0.625 s), a note of `lens` beats lasting that many beats, 40 ms of silence at each note's end. `order` shards (p13) play with the beats and 126 bpm of the `bells` carol; p17's melody uses the beats of the `joy` carol (phrase 1 then phrase 4) at 108 bpm, and each chord sounds softly under its pair for the pair's beats. Chord stacks (p16) play together for 1.2 s. In beats mode a soft tick marks each beat. The Lamp, Sing it and the success sequence all use these rules.
+
 ### 3.7 Boards per kind (what the slots look like)
 Slot size at the landscape reference is 96 x 96 px for up to 6 slots and 76 x 76 px for 7 or 8 (never below 64 after scaling by the layout unit `u`, 6.4).
 | Kind | Board | Slots | Cursor | Notes |
@@ -288,7 +291,7 @@ Slot size at the landscape reference is 96 x 96 px for up to 6 slots and 76 x 76
 | `sort` | **Steps**: a little stone stair rising left to right, one perch per step. | N steps, creatures stand on them. | none | The thread of 3.4. |
 | `echo` (no ghost) | **Row**: a leaded row of arched cells. | one per note (or per beat in beats mode). | next empty | Jewels are glass cabochons with the creature's face, pips below. |
 | `echo` (ghost) | **Height board**: the staff area is a plain vertical field of 8 faint rows; hollow target beads. | one column per note. | next empty | Placed jewel animates to its own pitch row in its column. |
-| `read` | **Staff**: five lead lines drawn across (ledger stub for C4, a short second stub for D4's gap), target note-heads in dark glass, one column each. | one slot under each column. | next empty | The placed creature's bead appears at *its* pitch on the staff in that column; right = it fills the dark head. |
+| `read` | **Staff**: five lead lines drawn across (one short ledger stub under the staff for Do; Re hangs below the bottom line), target note-heads in dark glass, one column each. | one slot under each column. | next empty | The placed creature's bead appears at *its* pitch on the staff in that column; right = it fills the dark head. |
 | `write` | **Staff** as above with no target heads. | one column per note. | selected column | She makes and moves beads; the Lamp plays the tune she must write. |
 | `order` | **Seam strip**: eight dark slots numbered with pips, shards sit on a shelf below. | N slots. | next empty | Shards are glass fragments, each with a little bead contour of its phrase. |
 | `rule` | Row (8 or fewer cells) plus **rule chips** above. In `fillBeats` (p09): 8 beat columns, jewels 1 or 2 wide. | per rule | next empty | |
@@ -304,28 +307,27 @@ Eighteen designed puzzles, three per chapter, difficulty 1 to 10. The data below
 Notation: degrees `0..7` are Do to high Do. `lens` are beats (1 short, 2 long). A slot count in `rule` puzzles is `slots`, or `beats` when jewels have length.
 
 ### 4.1 Rule chips (the picture-sentences used by `rule`, `clue`, `chord`, `great`)
-Each chip is a 72 px tall lead-framed glass lozenge: a small picture (creatures, arrows, a door) and a word of 15 px or more. Kept chips show an amber ring and a check mark.
-| Rule `t` | Picture and words |
-|---|---|
-| `monotone` | two arrows, up and down: "Up or down" |
-| `starts` `[0]` | the Badger's face, an arrow in: "Start on Do" |
-| `at` i=3 in 1,4,6 | a question mark over a window: "Question ends away from home" |
-| `at` i=7 in 0,7 | a little door: "End at home, on Do" |
-| `same` 4,0 | two matching jewels: "Answer starts like the question" |
-| `maxLeap` 2 | a step and a skip: "Steps and skips only" |
-| `maxLeap` 3 | a short hop: "No big jumps" |
-| `noRepeat` | two identical jewels crossed lightly: "No twins in a row" |
-| `distinctMin` 3 / 4 | three or four mixed jewels: "Use 3 friends" / "Use 4 friends" |
-| `fillBeats` | eight beat dots: "Fill 8 beats" |
-| `needLong` / `needShort` | long bar / two short bars: "A long note" / "Two short notes" |
-| `before` a,b | the two faces with an arrow: "Hare comes before Owl" |
-| `adjacent` a,b | two faces touching: "Owl sits beside Robin" |
-| `notAt` a,i | a face with a crossed perch: "Robin is not last" / "Badger is not first" |
-| `firstLowerThanLast` | low jewel, high jewel: "Ends higher than it starts" |
-| `stacked` gap 2 | three stacked jewels, a skip between each: "Each skips one friend" |
-| `strongInChord` | a note bead sitting in a chord glass: "The chord holds the tune's note" (explained as: "the first note of each pair is one of the chord's three") |
-| `chordIs` | a chord glass: "Question chord: Almost" / "Last chord: Home" |
-| `lastChord` | "Last chord: Home" |
+Each chip is a 44 px tall lead-framed glass lozenge (not a button): a small picture (creatures, arrows, a door) and a word of 16 px. Related rules share one chip, which is *kept* only when all its rules are kept (amber ring and a check mark, so not colour alone); otherwise it is *open* (plain, no mark). No puzzle shows more than 7 chips.
+| Chip words | Picture | Rules `t` it covers |
+|---|---|---|
+| Up or down | two arrows, up and down | `monotone` (p02) |
+| Start and end on Do | Badger's face, an arrow in, a little door | `starts [0]`, `ends [0]` or `at i=7 in 0,7` (p09, p14, p18) |
+| Question ends away from home | a question mark over a window | `at i=3 in 1,4,6` |
+| Answer starts like the question | two matching jewels | `same 4,0` |
+| Steps and skips only | a step and a skip | `maxLeap 2` |
+| No big jumps, no twins | a short hop, two crossed jewels | `maxLeap 3` with `noRepeat` (p18); `noRepeat` alone reads "No twins in a row" (p09) |
+| Use 3 friends / Use 4 friends | three or four mixed jewels | `distinctMin` |
+| Fill 8 beats | eight beat dots | `fillBeats` |
+| A long note | a long bar | `needLong` |
+| Two short notes | two short bars | `needShort` |
+| Hare comes before Owl | the two faces and an arrow | `before` |
+| Owl sits beside Robin | two faces touching | `adjacent` |
+| Robin is not last / Badger is not first | a face with a crossed perch | `notAt` |
+| Ends higher than it starts | a low and a high jewel | `firstLowerThanLast` |
+| Each skips one friend | three stacked jewels | `stacked` |
+| The chord holds the tune's note | a note bead inside a chord glass | `strongInChord` (the first note of each pair is one of the chord's three) |
+| Question chord Almost, last chord Home | two chord glasses | `chordIs` (p18); `lastChord` alone reads "Last chord: Home" (p17) |
+Chips per puzzle: p02 1; p09 5 (Fill 8 beats, Start and end on Do, No twins in a row, A long note, Two short notes); p14 5 (Start and end on Do, Question ends away from home, Answer starts like the question, Steps and skips only, Use 3 friends); p15 5; p16 1; p17 2; p18 7 (Start and end on Do, Question ends away from home, Answer starts like the question, No big jumps no twins, Use 4 friends, The chord holds the tune's note, Question chord Almost last chord Home).
 
 ### 4.2 The three chords
 Chord glasses are named for how they feel, with the music name in the grown-ups note. `I` **Home** (Do Mi Sol: Badger, Hare, Owl), `IV` **Away** (Fa La high-Do: Fox, Robin, Bat), `V` **Almost** (Sol Ti Re: Owl, Wren, Hedgehog). A chord's glass shows its three creatures stacked, its word, and it sounds the three notes together (soft, 0.9 s) when touched. Only these three exist in the game.
@@ -336,7 +338,7 @@ Each entry: what she sees and does, the one new idea, why that difficulty.
 **Chapter 1, the porch (hold everything still but pitch).**
 - **p01 Low to High (1).** Board: Steps, 3 steps; Owl, Badger, Hare stand on steps 1, 2, 3 (`start [4,0,2]`). She taps each to hear it and swaps them until the lowest is on the lowest step. Idea: high and low. Solution unique `[0,2,4]`. Each step glows as its creature settles (`feedback: slot`).
 - **p02 A Staircase of Four (2).** Row of 4 cells, all eight creatures in the Choir (the ones not yet awake wake now, in order, each with its name line; the whole intro can be skipped by tapping). One chip: "Up or down". She may build any strictly rising or strictly falling run of four (**140** answers). A ribbon joins the jewels; it glows gold when the four make a staircase. Idea: a melody can go up or down, and she chooses. Discovery: she finds that skipping friends still makes a staircase.
-- **p03 The Whole Ladder (3).** Steps with all eight creatures, shuffled `[3,7,1,5,0,6,2,4]`. Lowest first. When done the scale rises, then Bat's top Do shimmers with Badger's (same name, higher: the octave). Idea: a scale; she meets that eight is one more than seven.
+- **p03 The Whole Ladder (3).** Steps with all eight creatures, shuffled `[3,7,1,5,0,6,2,4]`. Lowest first. When done the scale rises, then Bat's top Do shimmers with Badger's (same name, higher: the octave, Do to Do in eight notes). Idea: a scale.
 
 **Chapter 2, the bell tower (echo, and a melody has a shape).**
 - **p04 The Cuckoo Call (3).** Row of 4, Choir Badger, Hare, Owl. Target `[4,2,4,2]`, plays on arrival with Audrey listening. She answers by ear, slot feedback. Idea: echo (listen, then answer); the Owl-to-Hare move is the first skip. Unique.
@@ -346,7 +348,7 @@ Each entry: what she sees and does, the one new idea, why that difficulty.
 **Chapter 3, the cloister garden (long and short).**
 - **p07 Short, Short, Long (4).** Four beat columns, Choir Badger and Owl, Short/Long stones. Target notes `[0,0,4]`, lens `[1,1,2]`. The Lamp plays with four soft drip ticks marking the beats, lit as dots under the columns. Idea: a note can be one beat or two. Unique.
 - **p08 Twinkle, Long and Short (5).** Eight beat columns, Choir Badger, Fox, Owl, Robin. Target `[0,0,4,4,5,5,4]`, lens `[1,1,1,1,1,1,2]` (first line of Twinkle Twinkle). Not named until she is done (`done` line is generic). Unique; she knows the tune, so listening is joined by memory.
-- **p09 Eight Beats Your Own Way (6).** Eight beat columns, Choir Badger to Robin, chips: "Fill 8 beats", "Start on Do", "End on Do", "No twins in a row", "A long note", "Two short notes". **27,085** answers (by script). Idea: now it is hers; the rules are the frame, the tune is her choice. The chosen tune is the pane's thread.
+- **p09 Eight Beats Your Own Way (6).** Eight beat columns, Choir Badger to Robin, five chips: "Fill 8 beats", "Start and end on Do", "No twins in a row", "A long note", "Two short notes". **27,085** answers (by script). Idea: now it is hers; the rules are the frame, the tune is her choice. The chosen tune is the pane's thread.
 
 **Chapter 4, the organ loft (the staff).** The lead lines of the board turn into a staff (6.10). Even degrees sit on lines, odd degrees in spaces (Do on its own little ledge below, Re hanging below the bottom line). Mnemonic shown once in the grown-ups note only.
 - **p10 Who Lives Here? (6).** Staff with three dark heads on lines, `[2,4,6]`. Choir Re to Ti. She puts a creature under each head; its bead rises to its own place on the staff in that column and fills the head if right. Idea: lines and spaces; reading. Unique, slot feedback.
@@ -355,13 +357,13 @@ Each entry: what she sees and does, the one new idea, why that difficulty.
 
 **Chapter 5, the crypt of echoes (phrases, question and answer, deduction).**
 - **p13 The Shattered Song (7).** Eight glass shards, each one phrase of Jingle Bells (data in the file), shelf order `[5,2,7,0,3,6,1,4]`. Seam strip below. She hears each shard by tapping and orders them. Phrases 1/5, 2/6 and 3/7 are identical, so there are **8** valid orders. Idea: a tune is built of phrases that repeat.
-- **p14 Question and Answer (8).** Row of 8 cells in two groups of four with a gap between. Chips: Start on Do; Question ends away from home (Re, Sol or Ti); Answer starts like the question; End at home on Do; Steps and skips only (inside each phrase); Use 3 friends. **146** answers. Lines `p14.ask`, `p14.ask2`. Idea: a question leans away from home and an answer comes home. She hears whether her tune feels asked and answered.
+- **p14 Question and Answer (8).** Row of 8 cells in two groups of four with a gap between. Five chips: Start and end on Do; Question ends away from home (Re, Sol or Ti); Answer starts like the question; Steps and skips only (inside each phrase); Use 3 friends. **146** answers. Lines `p14.ask`, `p14.ask2`. Idea: a question leans away from home and an answer comes home. She hears whether her tune feels asked and answered.
 - **p15 Four in a Row (8).** Clue chips: Hare comes before Owl; Owl beside Robin; Robin is not last; Ends higher than it starts; Badger is not first. Four friends, Choir Badger, Hare, Owl, Robin. **1** answer, `[2,0,5,4]` (Hare, Badger, Robin, Owl). Idea: deduction; she may tap creatures at any time to hear how a chosen order sounds.
 
 **Chapter 6, the great nave (chords and composing).**
 - **p16 Stack Three (7).** Tower of 3. Chip: "Each skips one friend". The four answers are Do-Mi-Sol, Re-Fa-La, Mi-Sol-Ti, Fa-La-Do (**4** answers); she hears that some sound bright (Do-Mi-Sol, Fa-La-Do) and some soft (Re-Fa-La, Mi-Sol-Ti). Idea: a chord; the stack of skips. Always sings together when complete, and once spread low to high.
 - **p17 Chords for Ode to Joy (9).** Melody: first line then last line of Ode to Joy (15 notes, shown as beads). 8 chord cells under note pairs, chord glasses Home, Away, Almost. Chips: "The chord holds the tune's note"; "Last chord: Home". **4** answers. Idea: harmony; each chord must contain the strong note, then her ear picks the nicest. Home must be last.
-- **p18 The Great Song (10).** Eight melody cells and four chord cells. Rules: Start on Do; Question ends away from home; End at home (Do or high Do); Answer starts like the question; No big jumps (inside each phrase); No twins in a row; Use 4 friends; The chord holds the tune's note (first note of each pair); Question chord: Almost; Last chord: Home. **180** (melody, chords) answers over 300 valid melodies. Idea: everything together, her own song. The finished song is the centre pane's tune and is added to her songs.
+- **p18 The Great Song (10).** Eight melody cells and four chord cells. Seven chips: Start and end on Do (Do or high Do at the end); Question ends away from home; Answer starts like the question; No big jumps, no twins (jumps limited inside each phrase); Use 4 friends; The chord holds the tune's note (first note of each pair); Question chord Almost, last chord Home. **180** (melody, chords) answers over 300 valid melodies. Idea: everything together, her own song. The finished song is the centre pane's tune and is added to her songs.
 
 ### 4.4 What the numbers say
 - Difficulty: 1, 2, 3 | 3, 4, 5 | 4, 5, 6 | 6, 7, 7 | 7, 8, 8 | 7, 9, 10. Each chapter starts a little easier than the last ends, because it adds a new control or idea.
@@ -373,7 +375,7 @@ Each entry: what she sees and does, the one new idea, why that difficulty.
 |---|---|---|---|---|---|---|
 | `p01` | 1 | sort | 1 | high and low | 1 | `[0,2,4]` |
 | `p02` | 1 | rule | 2 | a staircase goes up or down | 140 | `{"notes":[1,3,4,6]}` |
-| `p03` | 1 | sort | 3 | eight steps make a scale | 1 | `[0,1,2,3,4,5,6,7]` |
+| `p03` | 1 | sort | 3 | eight notes make a scale | 1 | `[0,1,2,3,4,5,6,7]` |
 | `p04` | 2 | echo | 3 | echo: listen, then answer | 1 | `{"notes":[4,2,4,2]}` |
 | `p05` | 2 | echo | 4 | melody has a shape: steps and skips | 1 | `{"notes":[2,1,0,1,2,2,2]}` |
 | `p06` | 2 | echo | 5 | a whole phrase by ear | 1 | `{"notes":[2,2,3,4,4,3,2,1]}` |
@@ -389,7 +391,6 @@ Each entry: what she sees and does, the one new idea, why that difficulty.
 | `p16` | 6 | chord | 7 | a chord: skip, skip | 4 | `{"notes":[0,2,4]}` |
 | `p17` | 6 | harmonise | 9 | choose the chord that holds the melody | 4 | `{"chords":["I","IV","I","I","I","V","V","I"]}` |
 | `p18` | 6 | great | 10 | compose the Great Song | 180 (over 300 melodies) | `{"notes":[0,2,4,6,0,1,2,0],"chords":["I","V","I","I"]}` |
-
 
 ### 4.6 The data (copy of `docs/design/puzzles.mjs`, first part)
 ```js
@@ -420,7 +421,7 @@ export const PUZZLES = [
   { id: 'p02', chapter: 1, n: 2, kind: 'rule', diff: 2, idea: 'a staircase goes up or down',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 4, rules: [{ t: 'monotone' }], feedback: 'whole',
     solution: { notes: [1, 3, 4, 6] }, solution2: { notes: [7, 5, 2, 0] } },
-  { id: 'p03', chapter: 1, n: 3, kind: 'sort', diff: 3, idea: 'eight steps make a scale',
+  { id: 'p03', chapter: 1, n: 3, kind: 'sort', diff: 3, idea: 'eight notes make a scale',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], start: [3, 7, 1, 5, 0, 6, 2, 4], dir: 'up', feedback: 'slot',
     solution: [0, 1, 2, 3, 4, 5, 6, 7] },
   // ---- Chapter 2: The Bell Tower -------------------------------------------
@@ -509,7 +510,7 @@ A lit pane is drawn from what she actually built (`save.done[pid]`), so every wi
 - Glass colour: the glass colour of the creature of her last note (sort puzzles: of the highest creature; chord puzzles: a trefoil of its three creature colours; order: the colour of the last shard's last note; p18: all four chord colours as quarters).
 - A bright thread across the pane: her melody as a polyline (time left to right, pitch up), `#FFF6D8`, 3 px, with a 4 px soft glow. For `sort` and `order` the thread is the final sorted staircase or the tune. For long notes the thread has a thicker stretch.
 - When the pane is tapped it sings her answer (`work.notes`, `work.lens`; chords as soft triads) and glows on each note.
-Replaying a puzzle from the Window is allowed (the card shows **Play again**, 84 x 84); finishing it again replaces the pane's recorded answer with the new one. Quitting midway changes nothing.
+Replaying a puzzle from the Window is allowed (the card shows **Play again**, 84 x 84). It opens the puzzle fresh in `replay` mode, kept apart from the story position: `save.replay = { puzzle, work }` while it is open, and the story fields (`chapter`, `scene`, `puzzle`, `work`) are untouched. Reloading in a replay restores it (the title shows **Continue**, which returns to the replay puzzle; the story is still where it was). Solving it again replaces the pane's recorded answer, clears `replay`, and returns to the Window (never to the next puzzle). Leaving midway changes nothing in the window.
 
 ### 5.3 The Window screen (visit any time)
 Reached from the Window button, the resting scene's **Stay and look**, or the ending. Full-bleed nave wall with the rose window at about 74 percent of the shorter screen side, the stone floor below with its coloured spill, Pip on a candle sconce. Tap a lit pane to hear it (and see the pane card's thread); tap a dark pane: it only shimmers once, nothing is said. Buttons (84 x 84, labelled): **Free play**, **Play again** (appears with a lit puzzle pane selected), **Back** (to wherever she came from). Home is in its usual corner.
@@ -531,7 +532,7 @@ Which pair is loud and which soft: Hare loud / Wren soft; Fox loud / Hedgehog so
 ### 5.5 Free play (open from the first minute; Free play button on the title and in the Window)
 A scene of its own: the great nave at night, with *her* rose window on the wall behind (so it is always the one she built). Three tabs along the bottom are picture buttons (84 x 84 plus label): **Play**, **Loom**, **Carols**. The Choir of eight stands on perches in every tab.
 - **Play.** Eight creatures, each a big touch target (at least 84 px wide, 110 px tall). Touch and hold sustains the note (held voices as today); several fingers at once play chords. Each note sends a pulse of coloured light up to the lit panes of that colour (and a shaft of coloured light on the floor if none is lit). Voice selector: five round glass buttons for the instruments of section 7. No scoring.
-- **Loom.** A leaded loom of 16 beats on two staves (8 beats each), the height board of Chapter 4. Tap a creature: it adds a bead at the cursor; Short/Long stones and the flip-on-tap work as in Chapter 3; Undo, Clear (a small broom icon, asks nothing, can be undone once with Undo), **Sing it** and **Keep it** (appears after 3 or more notes). Keeping makes a new small pane in the border ring, with the same glass-and-thread drawing as puzzle panes, in order. 16 songs fit. When the ring is full, **Keep it** says `free.full` and she taps a border pane to replace; the replaced pane is simply overwritten (the replaced song is not recoverable; the voice says it plainly in `free.full`, no scare).
+- **Loom.** A leaded loom of 16 beats on two staves (8 beats each), the staff board of Chapter 4. Tap a creature: it adds a bead at the cursor; Short/Long stones and the flip-on-tap work as in Chapter 3; Undo, Clear (a small broom icon, asks nothing, can be undone once with Undo), **Sing it** and **Keep it** (appears after 3 or more notes). Keeping makes a new small pane in the border ring, with the same glass-and-thread drawing as puzzle panes, in order. 16 songs fit. When the ring is full, **Keep it** says `free.full` and she taps a border pane to replace; the replaced pane is simply overwritten (the replaced song is not recoverable; the voice says it plainly in `free.full`, no scare).
 - **Carols.** The ten public-domain tunes of the old game (below) on four shelves named Dawn, Day, Sunset and Night. A shelf shows three glass medallions. Choosing a tune: the Lamp plays the phrase, the creatures light in order, she echoes by tapping them; wrong taps are simply their own sound. A **Take turns** toggle (two lamps, amber and cobalt) alternates phrases between two players. A finished tune lights its medallion's border; nothing else changes.
 Carols (id, degrees unchanged from `songs.js`): `star`, `lamb`, `boat`, `buns`, `bridge`, `frere`, `oldman`, `joy`, `bells`, `lullaby`. `farm` and `moon` are removed.
 Free play has no goal and no end; the Home button is always there.
@@ -541,7 +542,8 @@ Every action that changes her window, songs, progress or choices autosaves (sect
 
 ## 6. Art spec
 
-Everything is drawn in code (SVG for shapes, characters, UI and the window; canvas 2D for light). No images, no emoji, no external requests. Two reference files are checked in and were screenshotted in Chrome (Metal ANGLE) and WebKit, where they look the same:
+Everything is drawn in code (SVG for shapes, characters, UI and the window; canvas 2D for light). No images, no emoji, no external requests. Three reference files are checked in and were screenshotted in Chrome (Metal ANGLE) and WebKit, where they look the same:
+- `docs/design/art/tower-proto.html`: the same glass between two bright louvred sky openings in a dark interior (the Chapter 2 and 3 situation).
 - `docs/design/art/glass-proto.html`: a lancet window with lead came, jewel glass, solder, bloom and floor spill (the recipe in 6.3).
 - `docs/design/art/creatures.mjs`: constructions for the eight singers, Pip and Audrey (6.6). They are starting points. The build must go through at least four look-and-improve rounds on them and on every scene (draw, screenshot at 1024x768, 768x1024 and 390x844, look, redraw).
 
@@ -560,20 +562,20 @@ Everything is drawn in code (SVG for shapes, characters, UI and the window; canv
 | `--teal` / `--cream` / `--navy` / `--brown` | `#1F8A8A` / `#EFE3C4` / `#1E2A52` / `#6E4A2C` | Audrey's coat, scarf, trousers, boots |
 | `--skin` | `#F2D0B1` | `SKIN` from `cast.js` |
 | `--candle` / `--lamp` / `--moonlight` / `--dawn` | `#FFB45A` / `#FFD27A` / `#D8E6FF` / `#F6C9A0` | light colours (6.3) |
-Scene skies and walls (top to bottom gradients):
+Scene skies and walls (top to bottom gradients). Every scene is a dark stone interior or night, with bright sky only visible through openings, so the lead-and-glass keeps glowing (checked in `docs/design/art/tower-proto.html`):
 | Scene | Sky or wall | Light colour on stone |
 |---|---|---|
 | Title / Ch 6 | `#0B0A14` to `#2B1B5A` with stars | `--moonlight` |
 | Ch 1 porch (dawn, drizzle) | `#2E3550` to `#C58A7A` at the horizon | `--dawn` |
-| Ch 2 tower (bright morning) | `#2C4F8F` to `#BFD8F2`, white cloud shapes | `#FFF2D0` |
-| Ch 3 garden (golden hour) | `#E8A058` to `#F7D79A`, deep violet shadows `#3A2A5A` | `#FFC067` |
+| Ch 2 tower (bright morning, seen from inside the dark belfry) | sky in the openings `#2C4F8F` to `#BFD8F2`; walls `--ink-3` | `#FFF2D0` |
+| Ch 3 garden (golden hour, seen from the shaded walk) | court and sky in the arches `#E8A058` to `#F7D79A`; walk walls and shadows `#3A2A5A` | `#FFC067` |
 | Ch 4 loft (dusk, lamps) | `#2A1A4A` to `#7A3F6A`, fog `#8F7FB0` | `--lamp` |
 | Ch 5 crypt (night, candles) | `#0A0F1E` to `#16234A`, moon grate `#3A5A9A` | `--candle` and `--moonlight` |
 
 ### 6.2 Fonts and type
 - Display: `@fontsource/uncial-antiqua` 5.3.1, file `files/uncial-antiqua-latin-400-normal.woff2` (19.9 kB). **Title lettering only.**
 - Everything else: `@fontsource/andika` 5.3.1, files `andika-latin-400-normal.woff2` (19.2 kB) and `andika-latin-700-normal.woff2` (19.5 kB).
-- Get the woff2 and the `LICENSE` of each package with `npm pack` in a temp folder (as the Bible says). Copy to `public/fonts/`: `uncial-antiqua-latin-400-normal.woff2`, `andika-latin-400-normal.woff2`, `andika-latin-700-normal.woff2`; licence texts `public/fonts/OFL-UncialAntiqua.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `OFL.txt`.
+- Get the woff2 and the `LICENSE` of each package with `npm pack` in a temp folder (as the Bible says). Copy to `public/fonts/`: `uncial-antiqua-latin-400-normal.woff2`, `andika-latin-400-normal.woff2`, `andika-latin-700-normal.woff2`; licence texts `public/fonts/OFL-UncialAntiqua.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`. Fredoka is referenced in `public/sw.js` (line 17), `public/fonts/OFL.txt`, and the global `src/style.css` (the `@font-face` at lines 1 to 7 and `font-family` at line 46). `src/style.css` is imported by `src/main.js` and holds the old wooden-toy shell (766 lines: paper, birch and oak palette, `.screen`, `.home-btn` and more). **Rewrite it** to the neutral shell only: box-sizing, no text selection, full-screen `html, body` with `background: #0B0A14`, `overscroll-behavior: none`, `touch-action: none`, the `.screen` fill, the three new `@font-face` rules, and nothing from the wooden palette. A leftover `@font-face` that points at a deleted file is a 404 and fails the gate.
 - `public/sw.js` `REQUIRED`: replace the fredoka line with the three new font paths (`/fonts/uncial-antiqua-latin-400-normal.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`). The gate checks that the service worker installs; a missing file fails it.
 - `@font-face` in `src/games/twinkle-tunes/style.css` with `font-display: swap` and `unicode-range` left off (the files are Latin subsets). Font stacks: `"Andika", system-ui, sans-serif`; `"Uncial Antiqua", "Andika", serif`.
 - Type scale at the 1024 reference: story and instruction text 26 px / 1.3 Andika 400 (never below 24); button labels 16 px Andika 700 (never below 15); rule-chip words 16 px 700; creature name tag 18 px 700; grown-ups note 20 px; title lettering 104 px Uncial.
@@ -613,11 +615,11 @@ Only `bloom`, `spill`, `rays`, `motes` redraw per frame, at one quarter resoluti
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="l2"/><feMergeNode in="d2"/></feMerge>
 </filter>
 ```
-Three to five seed bubbles per big pane (ellipse r 1.2 to 2.5, `#FFF` at 0.35, seeded). **Unlit glass** uses a different filter, never `glass` (the white streaks turn it grey): fill `--ink-2` (`#14132A`), filter `glassDark` (turbulence 0.02/0.06, colour `#8C99E6` at alpha `0.5*n+0.5*n - 0.62`, composited `in` and merged over the source) for a faint cold sheen. These two filters, the lead and the gradients are what `glass-proto.html` shows.
+Apply `glass` to the pane polygons only. Draw the hot spots and the bubbles **outside** the filtered group (so the shimmer animation, which only changes the hot spot's opacity, never re-runs the filter, as in `glass-proto.html`). Three to five seed bubbles per big pane (ellipse r 1.2 to 2.5, `#FFF` at 0.35, seeded). **Unlit glass** uses a different filter, never `glass` (the white streaks turn it grey): fill `--ink-2` (`#14132A`), filter `glassDark` (turbulence 0.02/0.06, colour `#8C99E6` at alpha `0.5*n+0.5*n - 0.62`, composited `in` and merged over the source) for a faint cold sheen. These two filters, the lead and the gradients are what `glass-proto.html` shows.
 
 **R4 Bloom.** Canvas 2D, `globalCompositeOperation = 'lighter'`. For each lit window: a radial gradient from the window centre, radius 1.4 x its larger side, `rgba(255,170,90,.28)` to `rgba(120,60,200,.12)` at 50 percent to 0. For each lit pane a halo of its glass colour, radius 1.5 x the pane, alpha 0.14. Drawn at quarter resolution and scaled up (smooth), so it is soft in both engines. (`ctx.filter` is not used: Safari support is uneven.)
 
-**R5 Spill (coloured light on the stone floor).** Per window: an offscreen canvas of 96 x 72 px, `lighter`. Each lit pane polygon is projected by a fixed shear-and-squash toward the floor (`fx = (0.22 + u*0.56 + (v-0.3)*0.25) * 96`, `fy = (0.62 + v*0.3) * 72`, where `u` runs 0..1 along the window width and `v` 0..1 up its height), filled with its glass colour at alpha 0.30. Draw the offscreen onto the screen canvas with `drawImage` scaled to the floor rectangle, and once more at 0.6 alpha shifted (-6, +6) for the soft edge. Redraw only when a pane lights or changes. Animate by translating the drawn image 6 px over 14 s (ease in-out) with the rays. Spill also falls faintly (alpha 0.12) on the sides of characters nearest the window: draw a colour wash in the character's `<g>` with `lighter` is not possible in SVG; instead add one extra polygon per character, filled with the nearest pane's colour at 0.18, clipped to the character's outline.
+**R5 Spill (coloured light on the stone floor).** Per window: an offscreen canvas of 96 x 72 px, `lighter`. Each lit pane polygon is projected by a fixed shear-and-squash toward the floor (`fx = (0.22 + u*0.56 + (v-0.3)*0.25) * 96`, `fy = (0.62 + v*0.3) * 72`, where `u` runs 0..1 along the window width and `v` 0..1 up its height), filled with its glass colour at alpha 0.30. Draw the offscreen onto the screen canvas with `drawImage` scaled to the floor rectangle, and once more at 0.6 alpha shifted (-6, +6) for the soft edge. Redraw only when a pane lights or changes. Animate by translating the drawn image 6 px over 14 s (ease in-out) with the rays. Characters nearest a window also receive its colour: one wash polygon per character, filled with the nearest lit pane's colour at alpha 0.18 and clipped to the figure's outline with a `clipPath` (no blending is involved).
 
 **R6 Rays.** Four trapezoids from the window to the floor, `linear-gradient` from the light colour at alpha 0.07 to 0, additive, sway +/-1.5 degrees over 14 s. Three for Chapters 1 to 3, two (lamp) for Chapter 4, one (grate) for Chapter 5, four (moon) for Chapter 6.
 
@@ -630,38 +632,43 @@ Three to five seed bubbles per big pane (ellipse r 1.2 to 2.5, `#FFF` at 0.35, s
 **R10 Hand-cut feel.** Static windows get the wobble filter; characters get seeded +/-0.6 unit jitter on every polygon vertex when built (so each singer is slightly irregular but stable between frames). Pane glass edges get a 2 px inner dark stroke (`rgba(0,0,0,.35)`) under the lead.
 
 ### 6.4 Layouts and compositions
-**Unit.** `u = min(W / 1024, H / 768)` for landscape (W >= H), `min(W / 768, H / 1024)` for portrait, phone (`min(W,H) < 560`) uses `u = W / 390` in portrait. All sizes below are at u = 1. `layout()` writes `--u`, `--mode` (`land`, `port`, `phone`) and the rects below as CSS variables on `.tt`; it runs from `whenStyled` and a `ResizeObserver` on the stage. Insets: `env(safe-area-inset-*)` added to every edge. No page scroll. Rects below are x, y, w, h.
+**Unit.** `u = min(W / 1024, H / 768)` for landscape (W >= H), `min(W / 768, H / 1024)` for portrait, and for phones (`min(W, H) < 560`, portrait only) `u = W / 390`. All rectangles are at u = 1 on the reference sizes 1024 x 768, 768 x 1024 and 390 x 844; the stage scales them by `u` and centres them (1366 x 1024 has the same aspect as the landscape reference; 744 x 1133 is the portrait layout at u 0.97 with the spare height shared above the ask line and below the choir). `layout()` writes `--u`, `--mode` (`land`, `port`, `phone`) and the rectangles as CSS variables on `.tt`; it runs from `whenStyled` and from a `ResizeObserver` on the stage. `env(safe-area-inset-*)` is added to every edge. No page scroll. The rectangles are scripted and checked for overlap, bounds and the 64 px minimum in `docs/design/layout.mjs` (`node docs/design/layout.mjs` prints `LAYOUT OK`); `layout.test.js` runs the same function.
 
+Rectangles `x, y, w, h` (a control's height includes its label):
 | Item | Landscape 1024 x 768 | Portrait 768 x 1024 | Phone 390 x 844 |
 |---|---|---|---|
 | Home | 24, 24, 84, 84 | 24, 24, 84, 84 | 12, 12, 72, 72 |
-| Window / Sound | right edge -24: 72 each, y 24, 16 apart | same | 64 each, y 12 |
-| Chapter title | lettered in the stone at x 130 to 700, y 28, 28 px Andika 700 (not a box) | x 130 to 600, y 28 | not shown (the chapter name is on the Window and resting scenes) |
-| Board | 300, 160, 690, 290 | 24, 150, 720, 360 | 12, 156, 366, 270 (slots in two rows of 4, 88 px each) |
-| Controls (Lamp, Sing it, Undo, Hint), 84 each, labels beneath | 300, 460, spaced 48 apart, 84 x 106 | 288, 526, spaced 40 (right of Audrey) | 12, 434, 4 x 84 with 10 gaps, 84 x 104 |
-| Choir (8 perches, at most) | 270, 620, 736 x 124 (92 per creature) | 24, 880, 720 x 124 (90 each) | two rows of 4 (one row if 4 or fewer): 12, 548, 366 x 168 (84 each) |
-| Audrey (standing) | 20, 450, 250 x 300 (about 39 percent of H) | 24, 560, 250 x 300 (29 percent of H) | 12, 716, 104 x 124 (the phone is usable, not the reference: the quarter-height rule applies from 744 wide) |
-| Pip | 252, 100 (perches on the board's corner), 70 | 20, 126 | 300, 716 (next to Audrey, 60 px) |
-| Ask line | spoken and shown in a lead-edged parchment strip under the chapter title, x 300 to 990, y 66 to 150, 26 px, up to two lines | x 24 to 744, y 80 to 144 | y 88, x 12 to 378 (two lines, 24 px) |
-Audrey's head never sits behind the board or the choir. In Chapter 1 the steps board is taller (x 300 to 990, y 160 to 560, the controls move to y 570 and the Choir is not shown because the creatures stand on the steps).
-For 1366 x 1024 and 744 x 1133 the same rules apply with `u` (landscape and portrait respectively); check the text holders against the longest line (`open.pip`, 12 words) and the longest chip word at every size.
+| Chapter title (lettered in the stone, not a box, 28 px Andika 700) | 124, 28, 560, 32 | 124, 28, 440, 32 | not shown |
+| Sound | 840, 24, 72, 72 | 584, 24, 72, 72 | 242, 12, 64, 64 |
+| Window | 928, 24, 72, 72 | 672, 24, 72, 72 | 314, 12, 64, 64 |
+| Ask line (parchment strip, 26 px, two lines at most; 24 px on phone) | 124, 66, 696, 76 | 24, 116, 720, 64 | 12, 88, 366, 64 |
+| Board | 300, 160, 690, 360 | 24, 196, 720, 350 | 12, 156, 366, 270 |
+| Lamp, Sing it | 40, 164 and 140, 164 (84 x 106) | 288, 562 and 412, 562 | 12, 434 and 106, 434 (84 x 104) |
+| Undo, Hint | 40, 282 and 140, 282 | 536, 562 and 660, 562 | 200, 434 and 294, 434 |
+| Short / Long stones (Ch 3) | 40, 396, 184 x 100 | 288, 676, 184 x 100 | 12, 640, 184 x 86 |
+| Chord tray (Home, Away, Almost) | 300, 528, 690 x 66 | 288, 676, 456 x 66 | in the stones' place; Audrey hides |
+| Choir (8 perches at most) | 264, 600, 736 x 144 | 24, 880, 720 x 124 | two rows of four, one row if four or fewer: 12, 548, 366 x 168 |
+| Audrey (standing, Pip on her shoulder) | 16, 500, 240 x 250 | 24, 590, 240 x 290 | 12, 730, 104 x 110 |
+| Chapter 1 steps variant | board 300, 160, 690 x 440; no choir, stones or chord tray | board 24, 196, 720 x 520; controls row at y 730; Audrey 24, 730, 240 x 280 | as default (steps in two rows of four) |
+Audrey's figure is 100 x 200 units: 250 px tall in landscape puzzles (about 33 percent of the height), 290 px in portrait puzzles (28 percent), 276 and 307 px on the title, about 110 px on a phone (the phone is usable, not the reference; the quarter-of-the-height rule is checked from 744 wide). Pip rides on her shoulder and flies to the Lamp, a slot or a creature when it hints. Rules chips live inside the Board (two to three rows at the top; chips are 44 px tall, not buttons, text 16 px; related rules share one chip, see 4.1, so no puzzle shows more than 7 chips). On a phone, a puzzle with more than 4 chips shows a **Rules** button in place of the second Choir row's first cell; it opens a parchment overlay that lists the chips with their live status.
 
-**Scene compositions** (landscape; portrait follows in the same sentence)
-1. **Title.** Night sky `#0B0A14` to `#2B1B5A` with 60 small stars; moon (cream, r 46, halo) at (0.82W, 0.14H), nothing may cover it. A hill climbs from the left; the hill chapel's stone gable stands at x 0.30W to 0.76W, base at 0.74H, 0.50H tall. In the gable the rose window (r 0.12H) is dark but for four lit shards that glow. Beneath it, in a pointed-arch transom over the porch door, **"Twinkle Tunes" is lettered in gold glass** (Uncial, 104 px on two lines "Twinkle" and "Tunes" so it fits a 400 px transom; stroke `--lead` 8 px with `paint-order: stroke`, amber `--gold` to `--amber` gradient, soft bloom behind). A warm lantern glow at the door. Audrey (276 px tall) stands on the path at lower left, lantern raised, Pip on her shoulder, her face never covered. Buttons stack at lower right on dark hillside: **Begin** or **Continue** (96 tall, 300 wide) at (0.62W, 0.66H); under it **Free play** (80 tall) and **New game** (80 tall, only with a save); Home top-left; **Grown-ups** (72) top-right. Portrait: moon top-right (0.78W, 0.10H); gable centred, rose at 0.27H, transom at 0.46H; Audrey 307 px tall bottom-left; buttons stacked bottom-right at 0.50W to 0.96W.
-2. **Opening 1 to 7** (each a lead-framed picture on the same night sky, tap to turn): (1) storm over the chapel, lightning in violet, rose window cracking, rain streaks; (2) the window whole and singing, eight beams of colour falling in a fan, notes as ribbons; (3) the broken window, glass on the floor, grey; (4) Audrey climbing the hill path in morning light with her lantern; (5) Audrey close, listening, hand at ear; (6) glass on the porch floor, one glint, a small beak; (7) Pip on a shard facing Audrey. Text in a lead-edged parchment strip, bottom, 26 px, with the **Next** arrow button (84, right) and a small **Skip** (72 x 72, labelled "Skip", left of Next).
-3. **Ch 1, the porch (dawn).** Grey-gold sky behind a stone arch; wet flagstones with puddles that reflect the sky (a flipped, dimmed copy); the leaded door transom above. A drift of rain streaks (30 lines, slow) thinning as the chapter goes on. Foreground: broken glass shards in the lower third (six large shards that glint). The Board hangs on the arch's inner wall as a pane of the spared old glass. Light from low sun left: `--dawn`, rays 3. Wake scene: eight dull glass lumps in two rows of four on the flagstones (each 96 px), Audrey left, Pip on her shoulder.
-4. **Ch 2, the bell tower.** Louvred arch windows with real sky and moving clouds behind; two great bells hang in the mid-ground and sway very slightly with the wind (3 degree, 6 s). Timber beams, rope. White-gold sun through the louvres casts slatted light on the floor (spill from slits: 7 bars). Wind lines (4 long thin curves) drift. The Board is a window-sized louvre-frame on the right wall.
-5. **Ch 3, the cloister garden.** A covered walk of pointed arches around a green court, long amber light from low left, deep violet shadows, a central well, puddles, drips from the eaves falling every 1.2 to 2.5 s with a small ring. Lavender and rosemary bushes in the court; a stone bench. The Board sits in the arch bay on the right. Beat dots (drips) light under the Board's columns in beats mode.
-6. **Ch 4, the organ loft.** A wooden gallery with the organ's pipe case at the back (gilt pipes, `--gold`), two oil lamps swinging gently, fog through the arches below showing the nave in violet, one tall lancet window behind with dusk colours. The Board is the organ's music desk (a leaded panel with a stone frame in wood: use `--brown` frame). The staff drawn *is* the lead: lines at y positions of the Board's rows.
-7. **Ch 5, the crypt.** Low groin vaults, thick round pillars, a barred grate high in the wall with a moon beam falling, nine candles on stone brackets flickering (scale 0.96 to 1.06, 1.2 s, random seeded phase), a still pool in the floor reflecting. Echo rings spread from drips. The Board is a niche in the wall with a pointed arch.
-8. **Ch 6, the great nave.** The rose window large in the east wall (dark for the panes she has not lit), moonlight through the clerestory in four shafts, long arcades, a floor of black and white stone with the window's spill growing as panes are lit. The Board is the lower lancet pair of the great window (so it is also a window). The Choir stands on the altar steps.
-9. **Choice (Ch 2 to 5).** The chapter scene stays; two creatures enter from either side, each 150 px tall on a lit patch of floor, the loud one at the left, the soft one at the right (portrait: top and bottom of the left column). Each is a tap target 150 x 170; Audrey in the middle, listening. A thin sound ribbon from each (loud ribbon thick and bright, soft ribbon thin and dim).
-10. **Pane card.** The scene dims 40 percent; a square stone card, 78 percent of the shorter side, bottom-anchored, with the rose window; the new pane flares; the line is shown below in the strip; **Next** bottom-right.
-11. **Resting scene (chapter end).** Same place as the chapter at golden stillness; Audrey sits on the step looking up at the window with Pip beside her; a large rose window fills the upper two thirds (width 70 percent of the shorter side) and its spill covers the floor. The waiting friend sits at the lower left, soft glow. Three equal buttons (84 tall, 220 wide, same weight and glass) in a row at the bottom: **Stay and look**, **Next chapter**, **Free play**. Portrait: stack of three at the bottom, 84 tall each, 24 apart.
-12. **Window.** Nave wall at night; the rose window 74 percent of the shorter side, centred at (0.5W, 0.44H); floor spill below; Pip on a sconce at lower right; three buttons bottom (Free play, Play again, Back).
-13. **Free play.** The nave, her rose window behind, the Choir across the bottom 24 percent of the height, the tabs (Play, Loom, Carols) above the Choir at the left; in Loom the staff board occupies the middle; in Carols the shelves of medallions replace the board.
-14. **Ending.** Dawn arrives in the nave: sunrise through the finished rose window, colours across the whole floor, motes golden. Audrey stands small in the aisle looking up, back three-quarters; the door at the far end is open with Mommy, Daddy, Mia and Luke in it, small (140 px), their breath faintly visible. The camera never moves. Buttons appear last, after the final line: Stay and look, Free play, Begin again.
-15. **Grown-ups note.** A dim overlay with a leaded parchment panel (text 20 px) on a scrolling-free layout (two columns on landscape, one column on portrait; if it does not fit, the font steps down to 18 px, never scrolls), a **Close** button (84) at its corner.
+**Scene compositions** (landscape first, then portrait; focal elements stay inside the central safe square, backdrops extend to fill either shape)
+1. **Title.** Night sky `#0B0A14` to `#2B1B5A` with 60 small stars; moon (cream, r 46, halo) at (0.82W, 0.14H), nothing may cover it. A hill climbs from the left; the hill chapel's stone gable stands at x 0.30W to 0.76W, base at 0.74H, 0.50H tall. In the gable the rose window (r 0.12H) is dark but for four lit shards that glow. Beneath it, in a pointed-arch transom over the porch door, **"Twinkle Tunes" is lettered in gold glass** (Uncial, 104 px on two lines "Twinkle" and "Tunes" so it fits a 400 px transom; stroke `--lead` 8 px with `paint-order: stroke`, `--gold` to `--amber` gradient, soft bloom behind). A warm lantern glow at the door. Audrey (276 px tall) stands on the path at lower left, lantern raised, Pip on her shoulder, her face never covered. Buttons stack at lower right on the dark hillside: **Begin** or **Continue** (96 tall, 300 wide) at (0.62W, 0.66H); under it **Free play** (80 tall) and, with a save, **New game** (80 tall); Home top-left; **Grown-ups** (72) top-right. *Portrait:* moon at (0.78W, 0.10H); gable centred, rose at 0.27H, transom at 0.46H; Audrey 307 px tall bottom-left; the three buttons stack bottom-right at 0.50W to 0.96W, 96 and 80 tall.
+2. **Opening 1 to 7.** Each page is one picture on the night sky (the first six) and morning light (4 to 7), composed in a central safe square so both shapes share it: (1) storm over the chapel, violet lightning, rose window cracking, rain streaks; (2) the window whole and singing, eight beams of colour fanning down, notes as light ribbons; (3) the broken window, glass on the floor, grey; (4) Audrey climbing the hill path in morning light, lantern in hand; (5) Audrey close, listening, hand at her ear; (6) glass on the porch floor, one glint, a small beak; (7) Pip on a shard facing Audrey. *Landscape:* picture full-bleed, text strip bottom at (124, 600, 776 x 100), **Next** (primary tile) bottom-right at (900, 640), **Skip** (72 x 72, labelled) bottom-left at (24, 650). *Portrait:* picture full-bleed with its subject in the upper 70 percent, text strip at (24, 760, 720 x 110), **Next** at (644, 900) and **Skip** at (24, 910).
+3. **Ch 1, the porch (dawn).** Grey-gold sky behind a stone arch; wet flagstones with puddles that reflect the sky (a flipped, dimmed copy); the leaded door transom above. 30 rain streaks thinning as the chapter goes on. Foreground: six large glinting shards. The Board hangs on the arch's inner wall as a pane of old glass the storm spared. Light from low sun at left, `--dawn`, three rays. Wake scene: eight dull glass lumps in two rows of four on the flagstones (each 96 px, tap targets 110), Audrey at left, Pip on her shoulder. *Portrait:* the arch narrows and rises; the lumps sit in two rows of four across the lower middle, Audrey lower left at 290 px, Board above, rays fall diagonally from the upper left.
+4. **Ch 2, the bell tower (bright morning, seen from inside).** A dark timber-and-stone belfry (walls `--ink-3`), two tall pointed openings with louvres and bright blue sky and cloud shapes in them (the proto shows that the glass still glows beside bright openings, `docs/design/art/tower-proto.html`), two great bells hang mid-ground and sway 3 degrees every 6 s, ropes, beams. Slatted white-gold light falls on the floor from the openings (seven bars). Four long wind curves drift past the openings. The Board is a leaded pane in the back wall between the openings. *Portrait:* openings stack at the left and right edges at 50 percent height; the bells hang in the upper middle; the Board sits below them, then controls and Audrey.
+5. **Ch 3, the cloister garden (golden afternoon, seen from the shade of the walk).** We stand in the covered stone walk, walls deep violet, looking through three pointed arches onto a bright wet court (lavender, rosemary, a well) in long amber light from the low left; the foreground is the shaded walk, so the glass still glows. Drips fall from the arch edge every 1.2 to 2.5 s with a small ring in a puddle. The Board is set in the walk's wall at the right. Beat dots (the drips) light under the Board's columns in beats mode. *Portrait:* two arches visible at the top, the Board below them, long shadows diagonal.
+6. **Ch 4, the organ loft (dusk).** A wooden gallery; the organ's pipe case at the back (gilt pipes, `--gold`), two oil lamps swinging 2 degrees, violet fog rising through the arches from the nave below, one tall lancet behind with dusk colours. The Board is the organ's music desk (stone frame replaced by a `--brown` wood frame with lead inside). The staff drawn *is* the lead (6.10). *Portrait:* pipes fill the upper 35 percent, the desk board below them; lamps hang at left and right.
+7. **Ch 5, the crypt (night).** Low groin vaults, thick round pillars, a barred grate high in the wall with a moon beam, nine candles on stone brackets flickering, a still pool in the floor reflecting the candles and the Board. Echo rings spread from drips. The Board is a pointed niche in the wall. *Portrait:* the vault rises in the upper third, pillars flank the niche, the pool lies under the choir.
+8. **Ch 6, the great nave (moonlit).** The great rose window in the east wall (dark where she has not lit it), moonlight through the clerestory in four shafts, long arcades, a black-and-white stone floor with the window's spill. The Board is the lower lancet pair of the great window itself. The Choir stands on the altar steps. *Portrait:* the rose fills the upper half, the lancet Board is below it, the arcades recede at both sides.
+9. **Choice (Ch 2 to 5).** The chapter scene stays; two creatures enter from either side, each 150 px tall on a lit patch of floor, loud one at the left, soft one at the right, each a tap target 150 x 170; Audrey in the middle, listening; a thin sound ribbon from each (loud ribbon thick and bright, soft ribbon thin and dim). *Portrait:* loud one upper-left, soft one lower-right, Audrey between them at the left, the ribbons arcing across.
+10. **Pane card.** The scene dims 40 percent; a square stone card, 78 percent of the shorter side, anchored low with the rose window; the new pane flares; the done line sits in the strip under it; **Next** bottom-right. *Portrait:* same, card centred at 0.55H, Next at (644, 900).
+11. **Resting scene (chapter end).** The chapter's place at stillness; Audrey sits on the step looking up with Pip beside her; a large rose window fills the upper two thirds (70 percent of the shorter side) and its spill covers the floor; the waiting friend sits at the lower left with a soft glow. Three equal buttons (84 tall, 220 wide, same glass and weight) in a row at the bottom: **Stay and look**, **Next chapter**, **Free play**. *Portrait:* the same, rose at 0.35H, the three buttons stacked at the bottom (84 tall, 24 apart), Audrey at lower left.
+12. **Window.** Nave wall at night; the rose window 74 percent of the shorter side, centred at (0.5W, 0.44H); floor spill below; Pip on a sconce at the lower right; the three buttons (Free play, Play again, Back) at the bottom. *Portrait:* rose centred at 0.38H, the buttons stacked at the bottom.
+13. **Free play.** The nave with her rose window behind; the Choir across the bottom 24 percent; the tabs (Play, Loom, Carols) above the Choir at the left; in Loom the staff board occupies the middle; in Carols the shelves of medallions replace the board. *Portrait:* rose in the upper third, tabs in a row above the Choir, Loom stacks its two staves.
+14. **Ending.** Dawn in the nave: sunrise through the finished rose window, colours across the whole floor, golden motes. Audrey stands small in the aisle (190 px) seen three-quarters from behind, looking up; at the far end the door is open with Mommy, Daddy, Mia and Luke in it, small (140 px). The camera never moves. The three buttons (Stay and look, Free play, Begin again) appear last, after the final line. *Portrait:* the rose fills the upper 55 percent, Audrey lower left, the doorway at the right.
+15. **Grown-ups note.** A dim overlay with a leaded parchment panel (text 20 px) that never scrolls (two columns in landscape, one in portrait; if it does not fit the type steps to 18 px), **Close** (84) at its corner. *Portrait:* the panel fills 90 percent of the width.
+16. **New game confirm.** The title scene dims; a small lead-framed window with a lantern picture, the line `new.ask`, two equal 84-tall buttons: **Yes, start again**, **Keep my story**.
 
 ### 6.5 Buttons, frames and chips
 - **Lancet tile** (all icon buttons): a rectangle with a pointed arch top (peak 18 px above the shoulders), corner radius 10 on the bottom. Lead border 5 px `--lead`, inner sheen line 1.6 px `--sheen`. Glass: vertical gradient `#2A2750` to `#1A1838` with a small hot spot; the icon is etched in `--parchment` strokes 2.6 px (grisaille style) with a 3 px glow. Label under the tile on a short lead strip, Andika 700 16 px `--parchment`. Size 84 x 84 (72 for Window, Sound). **Pressed**: the glass fills with an amber radial `#FFD27A` to `#E8891A` (alpha 0.85) over 90 ms, scale 0.96, the lead thickens by 1 px; released it eases back over 240 ms. **Selected** (a toggle): amber rim 3 px and a small lit cabochon at the top of the arch.
@@ -675,7 +682,7 @@ For 1366 x 1024 and 744 x 1133 the same rules apply with `u` (landscape and port
 
 ### 6.6 Characters, states, sizes
 All characters are SVG groups of glass facets with lead outlines, built from `docs/design/art/creatures.mjs`. Each state is a different `<g>` transform or swapped facet (arm, mouth, eyes) inside one SVG, so changing state costs no layout.
-**Audrey** (100 x 200 unit figure; 250 px tall at u = 1; 307 px in portrait titles; always the same golden-blonde ponytail, teal coat, cream scarf, navy trousers, brown boots, brass lantern in the left hand). Faces are natural: round dark eyes with a white highlight, no lashes, no lip colour, rounder cheeks, short neck. States: **idle** (breath scale 1 to 1.012 over 4 s, blink every 4 to 6 s, lantern sways 2 degrees), **listening** (head tilted 8 degrees to her left, right hand cupped to her ear, lantern lowered; the Lamp plays), **thinking** (right hand to chin, head tilted -6 degrees, eyes up-right), **glad** (small 10 px hop, wide smile, free hand lifted), **singing** (mouth an open ellipse for the length of a note), **pointing** (right arm out toward a creature, for hints), **walking** (two leg frames swapped every 180 ms, 3 px bob, used on the title and opening 4), **sitting** (resting scene and ending: legs bent, lantern on the step). Never any sleeve, trouser or skirt shorter than ankles or wrists.
+**Audrey** (100 x 200 unit figure, heights in 6.4; always the same golden-blonde ponytail, teal coat, cream scarf, navy trousers, brown boots, brass lantern in the left hand). Faces are natural: round dark eyes with a white highlight, no lashes, no lip colour, rounder cheeks, short neck. States: **idle** (breath scale 1 to 1.012 over 4 s, blink every 4 to 6 s, lantern sways 2 degrees), **listening** (head tilted 8 degrees to her left, right hand cupped to her ear, lantern lowered; the Lamp plays), **thinking** (right hand to chin, head tilted -6 degrees, eyes up-right), **glad** (small 10 px hop, wide smile, free hand lifted), **singing** (mouth an open ellipse for the length of a note), **pointing** (right arm out toward a creature, for hints), **walking** (two leg frames swapped every 180 ms, 3 px bob, used on the title and opening 4), **sitting** (resting scene and ending: legs bent, lantern on the step). Never any sleeve, trouser or skirt shorter than ankles or wrists.
 **Pip** (70 px, at the same style): **idle** (hop-turn every 6 s), **listening** (head cocked, one eye large), **glad** (two flutter hops), **thinking** (tilts the other way), **wiggle** (two bobs toward the Lamp), **asleep** (tucked, eyes lines), **flying** (wings two frames; carries a jewel in its beak for the hint ladder).
 **The eight singers** (92 px tall in the Choir; 150 px in choice scenes; 190 px in the wake scene when woken). States: **asleep** (glass lump, `glassDark` filter, 0.9 scale, closed-eye lines), **idle** (breath 1 to 1.03 over 3.2 s, seeded blink every 3 to 7 s), **sing** (glow ring in its glass colour, scale 1.12, mouth open, two light arcs rise from it; length equals the note), **glad** (two 14 px hops), **thinking** (tilt 8 degrees, used when it waits in the choice and resting scenes), **hint** (a hop and a gold halo). Recognisable by silhouette: Badger (white face stripes, round ears), Hedgehog (spiked crown of darker amber), Hare (tall ears), Fox (pointed ears, white cheek and tail tip), Owl (round eyes, ear tufts, chevron chest), Robin (round, rose breast, thin legs), Wren (tiny, tail cocked up), Bat (spread wings, small ears).
 **Mommy, Daddy, Mia, Luke** (ending only): same glass style at 140 px, three states each (standing, hands together, glad); clothes as in 2.1, full length.
@@ -717,7 +724,7 @@ Reduced motion (`prefers-reduced-motion`): no sway, no flame flicker, no drips, 
 - `README.md`: a short description and the controls; remove "standalone iPad web game split out" wording that does not describe the game.
 
 ### 6.10 The staff reveal (start of Chapter 4)
-On the organ desk board the coloured row bands fade out over 700 ms. Five of the horizontal lead lines thicken from 4 to 6 px and brighten to `--parchment`, the rest of the lead dissolves, so what remains is exactly a staff in the lead the child already knows. The treble clef draws itself in 900 ms (stroke-dashoffset) with its curl circling the second line (the G line) while `c4.clef` is spoken, and the Owl hops onto that line. Two short ledger stubs appear under the bottom line for Do and Re's places. Even degrees (Do, Mi, Sol, Ti) sit on a line, odd degrees (Re, Fa, La, high Do) sit in a space (Re hangs under the bottom line, high Do sits in the third space). Staff geometry: rows are 18 px apart at u = 1 (`y(d) = baseY - d * 18`), so the five lead lines (36 px apart) are at degrees 2, 4, 6, 8 and 10; only 2, 4 and 6 ever carry a note head in this game, the two upper lines are drawn empty to complete the staff. Heads are never placed above degree 7.
+On the organ desk board the coloured row bands fade out over 700 ms. Five of the horizontal lead lines thicken from 4 to 6 px and brighten to `--parchment`, the rest of the lead dissolves, so what remains is exactly a staff in the lead the child already knows. The treble clef draws itself in 900 ms (stroke-dashoffset) with its curl circling the second line (the G line) while `c4.clef` is spoken, and the Owl hops onto that line. One short ledger stub appears under the staff for Do's place; Re simply hangs below the bottom line. Even degrees (Do, Mi, Sol, Ti) sit on a line, odd degrees (Re, Fa, La, high Do) sit in a space (Re hangs under the bottom line, high Do sits in the third space). Staff geometry: rows are 18 px apart at u = 1 (`y(d) = baseY - d * 18`), so the five lead lines (36 px apart) are at degrees 2, 4, 6, 8 and 10; only 2, 4 and 6 ever carry a note head in this game, the two upper lines are drawn empty to complete the staff. Heads are never placed above degree 7.
 (Test: `staffPos(d) === d` and `isOnLine(d) === (d % 2 === 0)` for `d` in 0..7.)
 
 ## 7. Sound spec
@@ -753,7 +760,7 @@ All sound goes through `withMix(audio, fn)` from `src/sound.js` (never directly 
 
 ## 8. Save schema and migration
 
-Storage key stays `sparkle-games:twinkle-tunes` (literal in `src/games/twinkle-tunes/save.js`; the gate greps `src/games/twinkle-tunes` for `'sparkle-...'` string literals and writes broken data there, so keep exactly one such literal and no other `'sparkle-...'` string in that folder).
+Storage key stays `sparkle-games:twinkle-tunes` (literal in `src/games/twinkle-tunes/logic/save.js`; the gate greps `src/games/twinkle-tunes` for `'sparkle-...'` string literals and writes broken data there, so keep exactly one such literal and no other `'sparkle-...'` string in that folder).
 
 ### 8.1 Version 2
 ```js
@@ -772,6 +779,7 @@ Storage key stays `sparkle-games:twinkle-tunes` (literal in `src/games/twinkle-t
   songs: [],                      // her own songs: { id, notes, lens } up to 16
   carols: [],                     // finished public-domain tunes (ids)
   heart: null,                    // the Great Song: { notes, lens, chords } once the ending has been seen
+  replay: null,                   // { puzzle, work } while a finished puzzle is replayed from the Window, else null
   prefs: { voice: 'glass', speech: true, ambience: true, duet: false }
 }
 ```
@@ -780,7 +788,7 @@ Everything is small JSON; total well under 8 kB.
 ### 8.2 Sanitising (never trust `v`, never throw)
 `sanitize(raw)` builds a fresh default and copies in only what has the right type:
 - `raw` not a plain object: default (a new game).
-- `chapter`: an integer 1 to 7 else 1. `scene`: one of the six strings else `'story'`. `page`: integer 0 to 20 else 0. `puzzle`: a known id whose chapter equals `chapter` else null (and then `scene` falls back to `'story'` if it was `'puzzle'`).
+- `chapter`: an integer 1 to 7 else 1. `scene`: one of the six strings else `'story'`. `page`: integer 0 to 20 else 0. `puzzle`: a known id whose chapter equals `chapter` else null (and then `scene` falls back to `'story'` if it was `'puzzle'`). `replay`: null, or `{ puzzle, work }` with a known puzzle id that has a valid entry in `done`, `work` sanitised like the main one.
 - `work.notes` and `lens`: arrays of integers 0..7 and 1..2, trimmed to the puzzle's slot count; `chords`: values in `I`, `IV`, `V`; `order`: a permutation of the puzzle's shard indexes or empty; `hints`: integer 0 to 99.
 - `done`: only keys of known puzzle ids, each value sanitised like `work`, and only if that answer passes `check(puzzle, answer)` (a corrupted answer is dropped, the pane goes dark; never a crash).
 - `awake`: unique integers 0..7. `choices`: each one of the two creature ids offered by that chapter or null. `mended`: booleans. `songs`: at most 16 entries with `notes` (1 to 16 integers 0..7) and `lens` of the same length; ids regenerated if duplicated. `carols`: unique ids from the ten carols. `heart`: sanitised like `done.p18` or null. `prefs.voice`: one of the five instrument ids else `glass`; the others booleans.
@@ -789,9 +797,10 @@ Everything is small JSON; total well under 8 kB.
 Autosave (debounced 150 ms, and immediately on `visibilitychange` hidden and `pagehide`) after: placing, undoing, solving, waking a singer, a choice, mending, keeping a song, finishing a carol, changing a preference, changing scene.
 
 ### 8.3 Resume
+- Reload in a replay: back in that replay (see 5.2).
 - Reload on a puzzle: `scene 'puzzle'`, `puzzle` set and `work` restored (jewels reappear on their slots, hints counter kept). The target tune does not auto-play on restore; Audrey takes the *listening* pose and the Lamp is the first suggestion (Pip glances at it).
 - Reload in the story, the wake scene, a choice or the ending: back to that page.
-- Title **Continue** shows only when `started` is true; **New game** (only with a started save) opens a small picture-and-voice confirm (`new.ask`, a dark window and a lantern icon, two equal buttons, **Yes, start again** and **Keep my story**) and, on yes, writes the default and starts at the first opening page. **Begin** shows when there is no started save.
+- Title **Continue** shows only when `started` is true; **New game** (only with a started save) opens a small picture-and-voice confirm (`new.ask`, a dark window and a lantern icon, two equal buttons, **Yes, start again** and **Keep my story**) and, on yes, resets the story fields (`started`, `chapter`, `scene`, `page`, `puzzle`, `work`, `done`, `awake`, `choices`, `mended`, `heart`, `replay`) and starts at the first opening page. **Her own songs, her finished carols and her preferences are kept** (that is what `new.ask` promises). The window's lit panes and corner quatrefoils go dark again; the border ring of her songs stays lit. **Begin** shows when there is no started save.
 
 ### 8.4 Migration from v1
 v1 is `{ v: 1, voice, shelf, done: [songIds], echoTier, duet? }` (detected by a numeric `shelf` or `echoTier` or an array `done`, not by `v`).
@@ -807,7 +816,7 @@ The migrated value is written back as v2 on the first autosave. A test feeds a r
 ## 9. Modules, tests, hook, play script
 
 ### 9.1 Files
-Delete: `src/kit/wood.js`, `src/kit/physics.js`, `src/games/twinkle-tunes/room.js`, `show.js`, `art.js`, `echo.js`, `keys.js`, `tunes.js` (its `advanceTune` moves into `carols.js`), `style.css` (rewritten), `public/fonts/fredoka-700.woff2`, `public/fonts/OFL.txt`, the `matter-js` dependency in `package.json` and the lockfile, and the tests `test/kit-physics.test.js`, `test/kit-wood.test.js`, `test/twinkle-tunes-echo.test.js`, `test/twinkle-tunes-room.test.js`, `test/twinkle-tunes-keys.test.js`, plus whatever in `test/twinkle-tunes.test.js` and `test/twinkle-tunes-progress.test.js` refers to removed code. Keep `src/kit/touch.js`, `src/kit/motion.js`, `src/press.js` and their tests, and every `voice-*` and `audio-session` test. Do not touch `public/voice/**`, `src/voice/**` (except the one narrator entry), `src/audio.js`, `src/gesture.js`, `src/guards.js`, `src/pwa.js`, `src/sound.js`, `vercel.json`.
+Delete: `src/kit/wood.js`, `src/kit/physics.js`, `src/games/twinkle-tunes/room.js`, `show.js`, `art.js`, `echo.js`, `keys.js`, `tunes.js` (its `advanceTune` moves into `carols.js`), `style.css` (rewritten), `src/style.css` (rewritten to the neutral shell, 6.2), `public/fonts/fredoka-700.woff2`, `public/fonts/OFL.txt`, the `matter-js` dependency in `package.json` and the lockfile, and the tests `test/kit-physics.test.js`, `test/kit-wood.test.js`, `test/twinkle-tunes-echo.test.js`, `test/twinkle-tunes-room.test.js`, `test/twinkle-tunes-keys.test.js`, plus whatever in `test/twinkle-tunes.test.js` and `test/twinkle-tunes-progress.test.js` refers to removed code. Keep `src/kit/touch.js`, `src/kit/motion.js`, `src/press.js` and their tests, and every `voice-*` and `audio-session` test. Do not touch `public/voice/**`, `src/voice/**` (except the one narrator entry), `src/audio.js`, `src/gesture.js`, `src/guards.js`, `src/pwa.js`, `src/sound.js`, `vercel.json`.
 Add `src/ready.js` (copy of `sparkle-studio/shared/ready.js`) and `test/ready.test.js` (copy of `shared/ready.test.js`). `src/main.js` ends with `whenStyled(() => mount(root, { audio, onHome }));` (keep guards, voice input, service worker, audio creation as now). The stage has a `ResizeObserver` that calls `layout()`; `window.resize` too.
 
 New files under `src/games/twinkle-tunes/`:
@@ -837,15 +846,15 @@ Also: `scripts/play.mjs` (9.4), `scripts/make-icons.mjs` (6.9), `public/` icon a
 Bundle: no new runtime dependency (`matter-js` goes); the target is well below 900 kB (the current total is 168 kB, 54 kB gzip).
 
 ### 9.2 Tests (`npm test`, node:test)
-1. `puzzles.test.js`: for all 18 puzzles, the stored solution passes `check`; the counted number of solutions equals the numbers in 4.5 (p02 140, p09 27085, p13 8, p14 146, p15 1, p16 4, p17 4, p18 180 over 300 melodies; the rest 1); no puzzle has 0; `solution2` of p02 passes; every `tray` degree is 0..7; every phrase/shard note is 0..7.
+1. `puzzles.test.js`: for all 18 puzzles, the stored solution passes `check`; the counted number of solutions equals the numbers in 4.5 (p02 140, p09 27085, p13 8, p14 146, p15 1, p16 4, p17 4, p18 180 over 300 melodies; the rest 1); no puzzle has 0; `solution2` of p02 passes; every note of every stored solution and every target is in that puzzle's `tray`; every `tray` degree is 0..7; every phrase/shard note is 0..7.
 2. `check.test.js`: each rule type has a passing and a failing case; `check` of an empty or wrong-length answer is false and never throws; harmonise and great reject a chord that does not hold the strong note.
 3. `solve.test.js`: `completions` from every prefix of a stored solution contains that solution; `hintNote` returns a creature that keeps the puzzle solvable (for each puzzle and each prefix, a completion exists after placing the hinted note).
 4. `hints.test.js`: ladder rises 1, 2, 3 and resets on a placement; idle schedule gives wiggles at 25 s and 85 s only, never a third; no wiggle while a finger is down.
 5. `lines.test.js`: every line is at most 12 words; no line contains the English verb "do" (the syllable "Do" capitalised is allowed); every `who` is a known speaker; `{X}` and `{Y}` appear only where listed; every puzzle has `ask` and `done` lines; `RESPELL` maps the seven syllables; no line is cut with an ellipsis; the longest line is `open.pip` (12).
-6. `staff.test.js`: `staffPos(d) === d`; lines for even `d`; the ledger need for `d` 0 and 1.
+6. `staff.test.js`: `staffPos(d) === d`; lines for even `d`; a ledger stub only for `d` 0.
 7. `save.test.js`: default; v1 migration (a real v1 payload); the two gate payloads; truncated JSON; storage that throws on get, set and remove; unknown chapter and puzzle ids; an answer that fails `check` is dropped; `songs` capped at 16; round trip of a full save.
 8. `carols.test.js`: the ten carols' degrees are 0..7, no `farm` or `moon`, `advanceTune` and `phraseOwner` behave as before (ported tests).
-9. `layout.test.js`: for 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844, no two rects of the table intersect, every control is at least 64 px, everything lies inside the safe area; labels of 15 px or more fit their tile (measured by a font-metrics stub with the longest label per tile).
+9. `layout.test.js`: run `problems()` from `docs/design/layout.mjs` (moved to `logic/layout-table.js`) for the five modes and variants (no overlaps, nothing outside the screen, every control at least 64 px); then for 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844 check the scaled and centred rects stay inside the safe area; labels of 15 px or more fit their tile (measured by a font-metrics stub with the longest label per tile).
 10. `ready.test.js` (copied), the existing voice, audio, touch and motion tests unchanged.
 11. A browser test in `scripts/play.mjs` (9.4), run by the gate.
 12. Visual checks by the engineer, at 1024x768, 768x1024, 1366x1024, 744x1133, 390x844: no overlap, no clipped text, the longest line in every text holder (`open.pip`, `p06.ask`, the longest chip word `Question ends away from home`), Audrey at about a quarter of the screen height or more from 744 wide, Pip never covers her face, nothing covers the moon on the title.
@@ -866,13 +875,13 @@ window.__sparkleTest = {
   solution(),         // the stored solution of the open puzzle, or null
 }
 ```
-`next()` uses the same search as the hint ladder (a completion consistent with what is on the board, else the stored solution), so it works from any state, including after a reload.
+`next()` covers **every** screen: title (`begin` or `continue`), story and ending pages (`next`), wake (the next dull lump among Badger, Hare, Owl, then `go`), choice (the soft friend), puzzle (below), pane card (`next`), resting (`nextChapter`), confirm (`yes`). In a puzzle it uses the same search as the hint ladder (a completion consistent with what is on the board, else the stored solution), so it works from any state, including after a reload.
 
 ### 9.4 `scripts/play.mjs` (the gate contract)
 `export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved, continued, reset }`.
 1. Wait for `__sparkleTest` (poll `window.__sparkleTest` for up to 5 s). `shot('title')`. Assert `state().screen === 'title'`.
 2. Fresh storage: tap `begin`. Tap `next` through the seven opening pages (assert the screen becomes `wake`). In `wake`, tap `{ lump: 0 }`, `{ lump: 2 }`, `{ lump: 4 }` (Badger, Hare, Owl), tap `go`.
-3. `puzzleLoop(id)`: while `state().screen === 'puzzle'` and not `solved`: `const a = __sparkleTest.next()`; perform it with `tap` or `drag` (real pointer input), wait 250 ms; assert progress or fail with `state()`. When the pane card shows (`screen === 'pane'`), `shot('pane')`, tap `next`.
+3. `act()`: `const a = __sparkleTest.next()`; perform it with `tap` or `drag` (real pointer input); then `await page.waitForFunction(before => JSON.stringify(__sparkleTest.state()) !== before, before, { timeout: 3000 })` (a change of state, never a fixed sleep: the p02 wake-in of the singers can swallow a tap that comes too early, so `act()` repeats `next()` until the state changes). Loop `act()` until the puzzle is `solved`; assert progress or fail with `state()`. When the pane card shows (`screen === 'pane'`), `shot('pane')`, tap `next`.
 4. Solve **p01** (sort: two drags) and **p02** (four taps on creatures). `solved = 2`. Take screenshots at each step (title, wake, p01, pane, p02).
 5. Open p03, place one jewel by `next()` (one drag). Assert `state().save.work` records it (and is not `solved`). `await reload()`.
 6. After reload assert `screen === 'title'` and a `continue` rect exists; tap it; assert `screen === 'puzzle'`, `puzzle === 'p03'`, `filled` is what it was; set `continued = true`.
@@ -889,7 +898,7 @@ The repo must build at each commit where practical; never amend, squash or rebas
 - **A question to talk about.** "Which friend do you want to hear first, and why? What does the quiet one sound like when the loud one stops?"
 - **Away from the screen.** Hum a tune together and take turns finishing each other's phrases: one asks (stop on a note that wants to go on), one answers (come home on Do).
 - **Credits.** Tunes are public domain. Fonts: Uncial Antiqua and Andika (SIL Open Font Licence, see the licence files). The voices are made by a computer (Supertonic 3).
-- **Note names, for a grown-up.** Do C, Re D, Mi E, Fa F, Sol G, La A, Ti B. On the staff, E G B sit on lines and F A C in spaces. The treble clef's curl circles the G line.
+- **Note names, for a grown-up.** Do C, Re D, Mi E, Fa F, Sol G, La A, Ti B. On the staff, E G B sit on lines and F A C in spaces. The treble clef's curl circles the G line (the clef is a decorated old letter G).
 
 ### 9.7 Accessibility
 Every control is a real `button` with an accessible name that matches its visible word (creatures: "Badger, sings Do"; jewels: "Badger in slot 3"; chips: their sentence with "kept" or "not yet"). The spoken or shown line sits in one `aria-live="polite"` region. Colour is never the only cue (silhouette, pips, height, check marks on kept chips, perch order). Focus rings are amber 3 px outlines. All drag actions have the tap equivalent of 3.2. Reduced motion is honoured (6.7).

@@ -1,0 +1,79 @@
+<!doctype html><meta charset=utf-8><style>
+html,body{margin:0;background:#0b0a14;overflow:hidden}
+#w{position:relative;width:1024px;height:768px;background:radial-gradient(ellipse at 50% 30%,#242044 0%,#12102a 75%)}
+svg,canvas{position:absolute;left:0;top:0}
+</style><div id=w>
+<canvas id=c width=1024 height=768></canvas>
+<svg id=s width=1024 height=768 viewBox="0 0 1024 768">
+<defs>
+ <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="glass" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="3" seed="7" result="streak"/>
+  <feColorMatrix in="streak" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.9 0.9 0 0 -0.98" result="lite"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="1" seed="2" result="grain"/>
+  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 0.62" result="dark"/>
+  <feComposite in="lite" in2="SourceGraphic" operator="in" result="l2"/>
+  <feComposite in="dark" in2="SourceGraphic" operator="in" result="d2"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="l2"/><feMergeNode in="d2"/></feMerge>
+ </filter>
+ <filter id="glassDark" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="2" seed="11" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.6  0 0 0 0 0.9  0.5 0.5 0 0 -0.62" result="sheen"/>
+  <feComposite in="sheen" in2="SourceGraphic" operator="in" result="s2"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge>
+ </filter>
+ <radialGradient id="gR" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#ff7a7a"/><stop offset=".55" stop-color="#c8203a"/><stop offset="1" stop-color="#6e0a22"/></radialGradient>
+ <radialGradient id="gA" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#e8891a"/><stop offset="1" stop-color="#8a4208"/></radialGradient>
+ <radialGradient id="gE" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#7be8a8"/><stop offset=".55" stop-color="#1e9a5a"/><stop offset="1" stop-color="#0a4a2c"/></radialGradient>
+ <radialGradient id="gC" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#7aa8ff"/><stop offset=".55" stop-color="#2457c9"/><stop offset="1" stop-color="#0e2468"/></radialGradient>
+ <radialGradient id="gV" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#c9a0ff"/><stop offset=".55" stop-color="#7b3fc4"/><stop offset="1" stop-color="#341068"/></radialGradient>
+ <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C4F8F"/><stop offset="1" stop-color="#BFD8F2"/></linearGradient></defs>
+<g id="open1"><path d="M40 520 V250 Q40 160 110 140 Q180 160 180 250 V520Z" fill="url(#sky)" stroke="#07060c" stroke-width="10"/>
+ <g stroke="#2a2740" stroke-width="10"><line x1="40" y1="200" x2="180" y2="210"/><line x1="40" y1="234" x2="180" y2="244"/><line x1="40" y1="268" x2="180" y2="278"/><line x1="40" y1="302" x2="180" y2="312"/><line x1="40" y1="336" x2="180" y2="346"/><line x1="40" y1="370" x2="180" y2="380"/><line x1="40" y1="404" x2="180" y2="414"/><line x1="40" y1="438" x2="180" y2="448"/><line x1="40" y1="472" x2="180" y2="482"/><line x1="40" y1="506" x2="180" y2="516"/></g></g>
+<g transform="translate(784,0)"><use href="#open1"/></g>
+<g transform="translate(262,70) scale(.78)">
+ <!-- lancet window 600 x 470 -->
+ <path id="frame" d="M0 470 V190 Q0 40 300 0 Q600 40 600 190 V470 Z" fill="#05040a" stroke="#2a2740" stroke-width="3"/>
+ <g id="panes"></g>
+ <g id="lead" fill="none" stroke="#07060c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" filter="url(#wob)"></g>
+ <g id="sheen" fill="none" stroke="#4a4668" stroke-width="1.6" opacity=".55" transform="translate(-1.6,-1.6)"></g>
+ <g id="solder"></g>
+ <path d="M0 470 V190 Q0 40 300 0 Q600 40 600 190 V470 Z" fill="none" stroke="#0a0912" stroke-width="16" filter="url(#wob)"/>
+</g>
+</svg></div>
+<script>
+const G=['gR','gA','gE','gC','gV'];
+const cells=[];const W=600,H=470;
+// voronoi-ish: irregular grid of quads
+const cols=5,rows=6;const pts=[];
+function rnd(i){let t=Math.sin(i*127.1)*43758.5453;return t-Math.floor(t)}
+for(let r=0;r<=rows;r++){pts[r]=[];for(let c=0;c<=cols;c++){const x=c*W/cols+(c>0&&c<cols?(rnd(r*9+c)-.5)*34:0);const y=r*H/rows+(r>0&&r<rows?(rnd(r*13+c+50)-.5)*30:0);pts[r][c]=[x,y]}}
+const panes=document.getElementById('panes'),lead=document.getElementById('lead'),sheen=document.getElementById('sheen'),sold=document.getElementById('solder');
+const clip=document.createElementNS('http://www.w3.org/2000/svg','clipPath');clip.id='cl';clip.innerHTML='<path d="M0 470 V190 Q0 40 300 0 Q600 40 600 190 V470 Z"/>';document.querySelector('defs').append(clip);
+panes.setAttribute('clip-path','url(#cl)');lead.setAttribute('clip-path','url(#cl)');sheen.setAttribute('clip-path','url(#cl)');
+let i=0;const polys=[];
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p=[pts[r][c],pts[r][c+1],pts[r+1][c+1],pts[r+1][c]];const d='M'+p.map(a=>a.join(' ')).join(' L')+'Z';
+ const lit=(i*7+3)%11!==0; const g=G[(i*3+r)%5];
+ panes.insertAdjacentHTML('beforeend',`<path d="${d}" fill="${lit?`url(#${g})`:'#14132a'}" filter="url(#${lit?'glass':'glassDark'})"/>`+(lit?`<ellipse cx="${(p[0][0]+p[2][0])/2-8}" cy="${(p[0][1]+p[2][1])/2-8}" rx="26" ry="18" fill="url(#hot)"/>`:''));
+ lead.insertAdjacentHTML('beforeend',`<path d="${d}"/>`);sheen.insertAdjacentHTML('beforeend',`<path d="${d}"/>`);
+ polys.push({p,g,lit});i++}
+for(let r=1;r<rows;r++)for(let c=1;c<cols;c++){const [x,y]=pts[r][c];sold.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="6.5" fill="#6d6a80" stroke="#07060c" stroke-width="1.5"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#c9c6dc" opacity=".7"/>`)}
+// light spill on a floor (canvas, low-res blur)
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const COL={gR:'#ff3050',gA:'#ff9a20',gE:'#20d070',gC:'#3070ff',gV:'#a050ff'};
+const off=document.createElement('canvas');off.width=96;off.height=72;const o=off.getContext('2d');
+o.globalCompositeOperation='lighter';
+// project window quad onto floor: floor y from 560..768, shear + squash
+for(const {p,g,lit} of polys){if(!lit)continue;o.fillStyle=COL[g];o.globalAlpha=.30;o.beginPath();
+ p.forEach(([x,y],k)=>{const u=(x+212)/1024, v=1-(y/470);const fx=(0.22+u*0.56 + (v-.3)*0.25)*96; const fy=(0.62+ (1-v)*0.0 + v*0.3)*72;k?o.lineTo(fx,fy):o.moveTo(fx,fy)});o.closePath();o.fill()}
+ctx.fillStyle='#1a1830';ctx.fillRect(0,540,1024,228);
+const bl=ctx.createRadialGradient(512,270,40,512,270,520);bl.addColorStop(0,'rgba(255,170,90,.28)');bl.addColorStop(.5,'rgba(120,60,200,.12)');bl.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=bl;ctx.fillRect(0,0,1024,768);
+// stone floor tiles
+ctx.strokeStyle='#0a0912';ctx.lineWidth=2;for(let y=560;y<768;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1024,y);ctx.stroke()}
+ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,440,1024,328);ctx.globalAlpha=.6;ctx.drawImage(off,-6,446,1034,330);
+// rays
+ctx.globalAlpha=.07;const gr=ctx.createLinearGradient(512,60,512,600);gr.addColorStop(0,'#ffd9a0');gr.addColorStop(1,'#ffd9a000');ctx.fillStyle=gr;
+for(const x of [300,430,560,700]){ctx.beginPath();ctx.moveTo(x,120);ctx.lineTo(x+60,120);ctx.lineTo(x+60+130,620);ctx.lineTo(x-20+90,620);ctx.fill()}
+</script>

@@ -25,7 +25,7 @@ export const PUZZLES = [
   { id: 'p02', chapter: 1, n: 2, kind: 'rule', diff: 2, idea: 'a staircase goes up or down',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 4, rules: [{ t: 'monotone' }], feedback: 'whole',
     solution: { notes: [1, 3, 4, 6] }, solution2: { notes: [7, 5, 2, 0] } },
-  { id: 'p03', chapter: 1, n: 3, kind: 'sort', diff: 3, idea: 'eight steps make a scale',
+  { id: 'p03', chapter: 1, n: 3, kind: 'sort', diff: 3, idea: 'eight notes make a scale',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], start: [3, 7, 1, 5, 0, 6, 2, 4], dir: 'up', feedback: 'slot',
     solution: [0, 1, 2, 3, 4, 5, 6, 7] },
   // ---- Chapter 2: The Bell Tower -------------------------------------------
