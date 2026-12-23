@@ -538,3 +538,178 @@ Free play has no goal and no end; the Home button is always there.
 
 ### 5.6 Keeping and finding it again
 Every action that changes her window, songs, progress or choices autosaves (section 8). Title shows **Continue** with a small picture of where she is (the chapter's place in a lead-framed vignette and the chapter name in Andika). The Window and Free play never need a story save to exist.
+
+## 6. Art spec
+
+Everything is drawn in code (SVG for shapes, characters, UI and the window; canvas 2D for light). No images, no emoji, no external requests. Two reference files are checked in and were screenshotted in Chrome (Metal ANGLE) and WebKit, where they look the same:
+- `docs/design/art/glass-proto.html`: a lancet window with lead came, jewel glass, solder, bloom and floor spill (the recipe in 6.3).
+- `docs/design/art/creatures.mjs`: constructions for the eight singers, Pip and Audrey (6.6). They are starting points. The build must go through at least four look-and-improve rounds on them and on every scene (draw, screenshot at 1024x768, 768x1024 and 390x844, look, redraw).
+
+### 6.1 Palette (CSS custom properties on `.tt`)
+| Token | Hex | Use |
+|---|---|---|
+| `--lead` | `#07060C` | lead came, character outlines, button borders |
+| `--ink-0` / `--ink-1` / `--ink-2` / `--ink-3` | `#05040A` / `#0B0A14` / `#14132A` / `#1A1838` | deepest dark, night wall, unlit glass, mid wall |
+| `--stone-1` / `--stone-2` / `--stone-3` | `#2A2740` / `#3E3A5C` / `#5A5580` | stone shadow, mid, lit |
+| `--sheen` | `#4A4668` | the highlight line on lead and the solder |
+| `--parchment` | `#F4ECD8` | text on dark, icon strokes |
+| `--ruby` `--amber` `--topaz` `--emerald` `--cobalt` `--violet` `--rose` `--moon` | `#C8203A` `#E8891A` `#F2C21E` `#1E9A5A` `#2457C9` `#7B3FC4` `#C23A8E` `#EDE6D0` | the eight singers' glass (section 2.1). Each has a light and a dark tone: ruby `#FF7A7A`/`#6E0A22`, amber `#FFD27A`/`#8A4208`, topaz `#FFF09A`/`#8C6A06`, emerald `#7BE8A8`/`#0A4A2C`, cobalt `#7AA8FF`/`#0E2468`, violet `#C9A0FF`/`#341068`, rose `#FF9AD0`/`#5E0F42`, moon `#FFFFFF`/`#8E8670` |
+| `--gold` | `#E2BD5F` | silver-stain gold: Audrey's hair (matches `cast.js` golden blonde), gold buttons, title lettering |
+| `--teal` / `--cream` / `--navy` / `--brown` | `#1F8A8A` / `#EFE3C4` / `#1E2A52` / `#6E4A2C` | Audrey's coat, scarf, trousers, boots |
+| `--skin` | `#F2D0B1` | `SKIN` from `cast.js` |
+| `--candle` / `--lamp` / `--moonlight` / `--dawn` | `#FFB45A` / `#FFD27A` / `#D8E6FF` / `#F6C9A0` | light colours (6.3) |
+Scene skies and walls (top to bottom gradients):
+| Scene | Sky or wall | Light colour on stone |
+|---|---|---|
+| Title / Ch 6 | `#0B0A14` to `#2B1B5A` with stars | `--moonlight` |
+| Ch 1 porch (dawn, drizzle) | `#2E3550` to `#C58A7A` at the horizon | `--dawn` |
+| Ch 2 tower (bright morning) | `#2C4F8F` to `#BFD8F2`, white cloud shapes | `#FFF2D0` |
+| Ch 3 garden (golden hour) | `#E8A058` to `#F7D79A`, deep violet shadows `#3A2A5A` | `#FFC067` |
+| Ch 4 loft (dusk, lamps) | `#2A1A4A` to `#7A3F6A`, fog `#8F7FB0` | `--lamp` |
+| Ch 5 crypt (night, candles) | `#0A0F1E` to `#16234A`, moon grate `#3A5A9A` | `--candle` and `--moonlight` |
+
+### 6.2 Fonts and type
+- Display: `@fontsource/uncial-antiqua` 5.3.1, file `files/uncial-antiqua-latin-400-normal.woff2` (19.9 kB). **Title lettering only.**
+- Everything else: `@fontsource/andika` 5.3.1, files `andika-latin-400-normal.woff2` (19.2 kB) and `andika-latin-700-normal.woff2` (19.5 kB).
+- Get the woff2 and the `LICENSE` of each package with `npm pack` in a temp folder (as the Bible says). Copy to `public/fonts/`: `uncial-antiqua-latin-400-normal.woff2`, `andika-latin-400-normal.woff2`, `andika-latin-700-normal.woff2`; licence texts `public/fonts/OFL-UncialAntiqua.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `OFL.txt`.
+- `public/sw.js` `REQUIRED`: replace the fredoka line with the three new font paths (`/fonts/uncial-antiqua-latin-400-normal.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`). The gate checks that the service worker installs; a missing file fails it.
+- `@font-face` in `src/games/twinkle-tunes/style.css` with `font-display: swap` and `unicode-range` left off (the files are Latin subsets). Font stacks: `"Andika", system-ui, sans-serif`; `"Uncial Antiqua", "Andika", serif`.
+- Type scale at the 1024 reference: story and instruction text 26 px / 1.3 Andika 400 (never below 24); button labels 16 px Andika 700 (never below 15); rule-chip words 16 px 700; creature name tag 18 px 700; grown-ups note 20 px; title lettering 104 px Uncial.
+
+### 6.3 Rendering technique, with recipes
+**Layer stack per scene (back to front)**
+1. `bg`: SVG, static: sky or wall gradient, stone (R1), far shapes. Rasterised once to a canvas at layout time (`drawImage` of an SVG blob URL) so frames cost nothing.
+2. `mid`: SVG, static: the place itself (arches, bells, garden columns) and its lead windows.
+3. `glassLit`: SVG, rarely changes: lit panes (R3) of the scene's own windows.
+4. `bloom`: canvas, additive (R4).
+5. `props` and `characters`: SVG groups, animated by `transform` and `opacity` only.
+6. `board` and `choir`: DOM and SVG, interactive.
+7. `spill`: canvas, additive light on the floor and on characters' edges (R5), drawn *over* the floor, under the choir.
+8. `rays` and `motes`: canvas, additive (R6, R7).
+9. `vignette`: one radial gradient (R8).
+10. `hud`: DOM buttons.
+Only `bloom`, `spill`, `rays`, `motes` redraw per frame, at one quarter resolution where they are soft, and only while the page is visible and motion is allowed. No CSS `filter` or `mix-blend-mode` on animated elements (WebKit); SVG filters on static layers only.
+
+**R1 Stone.** A tiling ashlar course: blocks 128 x 68 px, irregular joints (jitter +/-5 px, seeded), mortar `#05040A` at 2.4 px, 70 percent. Fill = a vertical gradient from `--stone-3` (lit side) to `--stone-1`, modulated by noise: `feTurbulence type=fractalNoise baseFrequency=0.9 numOctaves=3`, then `feColorMatrix` to grey at 0.10 alpha, `feBlend multiply`. A second faint turbulence (frequency 0.018) darkens blocks unevenly. Light falls from the scene's light source with a radial gradient overlay (`stop-opacity` 0.35 at the source to 0).
+
+**R2 Lead came.** Window lead: stroke `--lead`, width 8 (board and rose window 6), `stroke-linejoin: round`, `linecap: round`, and the hand-cut wobble filter below. Highlight: the same path again, `--sheen`, width 1.6, opacity 0.55, translated (-1.6, -1.6). At every joint: a solder blob, circle r 6.5, fill `#6D6A80`, stroke `--lead` 1.5, with a 2-unit highlight dot `#C9C6DC` at 0.7. Character outlines: lead 3 to 3.5 units on a 100-unit figure. Add the wobble only to big static windows:
+```svg
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+```
+**R3 Jewel glass.** Each pane is a polygon filled with a three-stop radial gradient (`cx 45% cy 40% r 75%`): light tone at 0, glass tone at .55, dark tone at 1 (6.1). A soft hot spot: an ellipse in the upper-left of the pane filled with `radial-gradient white 0.42 to 0`. Then the cathedral-glass texture filter, applied to the pane group:
+```svg
+<filter id="glass" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="3" seed="7" result="streak"/>
+  <feColorMatrix in="streak" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.9 0.9 0 0 -0.98" result="lite"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="1" seed="2" result="grain"/>
+  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 0.62" result="dark"/>
+  <feComposite in="lite" in2="SourceGraphic" operator="in" result="l2"/>
+  <feComposite in="dark" in2="SourceGraphic" operator="in" result="d2"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="l2"/><feMergeNode in="d2"/></feMerge>
+</filter>
+```
+Three to five seed bubbles per big pane (ellipse r 1.2 to 2.5, `#FFF` at 0.35, seeded). **Unlit glass** uses a different filter, never `glass` (the white streaks turn it grey): fill `--ink-2` (`#14132A`), filter `glassDark` (turbulence 0.02/0.06, colour `#8C99E6` at alpha `0.5*n+0.5*n - 0.62`, composited `in` and merged over the source) for a faint cold sheen. These two filters, the lead and the gradients are what `glass-proto.html` shows.
+
+**R4 Bloom.** Canvas 2D, `globalCompositeOperation = 'lighter'`. For each lit window: a radial gradient from the window centre, radius 1.4 x its larger side, `rgba(255,170,90,.28)` to `rgba(120,60,200,.12)` at 50 percent to 0. For each lit pane a halo of its glass colour, radius 1.5 x the pane, alpha 0.14. Drawn at quarter resolution and scaled up (smooth), so it is soft in both engines. (`ctx.filter` is not used: Safari support is uneven.)
+
+**R5 Spill (coloured light on the stone floor).** Per window: an offscreen canvas of 96 x 72 px, `lighter`. Each lit pane polygon is projected by a fixed shear-and-squash toward the floor (`fx = (0.22 + u*0.56 + (v-0.3)*0.25) * 96`, `fy = (0.62 + v*0.3) * 72`, where `u` runs 0..1 along the window width and `v` 0..1 up its height), filled with its glass colour at alpha 0.30. Draw the offscreen onto the screen canvas with `drawImage` scaled to the floor rectangle, and once more at 0.6 alpha shifted (-6, +6) for the soft edge. Redraw only when a pane lights or changes. Animate by translating the drawn image 6 px over 14 s (ease in-out) with the rays. Spill also falls faintly (alpha 0.12) on the sides of characters nearest the window: draw a colour wash in the character's `<g>` with `lighter` is not possible in SVG; instead add one extra polygon per character, filled with the nearest pane's colour at 0.18, clipped to the character's outline.
+
+**R6 Rays.** Four trapezoids from the window to the floor, `linear-gradient` from the light colour at alpha 0.07 to 0, additive, sway +/-1.5 degrees over 14 s. Three for Chapters 1 to 3, two (lamp) for Chapter 4, one (grate) for Chapter 5, four (moon) for Chapter 6.
+
+**R7 Motes.** 36 particles, radius 0.8 to 2.2 px, alpha 0.15 to 0.5, drift at most 6 px/s with a slow sine, wrap at the edges, tinted by the scene's light colour; 18 on phone widths.
+
+**R8 Vignette.** A final radial gradient, transparent to 55 percent, `rgba(3,2,8,0.55)` at the corners.
+
+**R9 Grisaille and silver stain (characters).** Faces and fine detail use the dark brown `#2A1A14` at 1.6 to 2 px with round caps (eyes: dark disc and a white highlight; brows: short arcs `#6A4A30`; mouth: a small curve; cheeks: a 45 percent `#E9967A` ellipse). No lashes, no lip colour, rounder cheeks, short neck. Hair uses the gold gradient with 45-degree hatch lines (pattern, alpha 0.12) to look like silver stain on glass. Outfits are three or four glass facets each, split by thin lead.
+
+**R10 Hand-cut feel.** Static windows get the wobble filter; characters get seeded +/-0.6 unit jitter on every polygon vertex when built (so each singer is slightly irregular but stable between frames). Pane glass edges get a 2 px inner dark stroke (`rgba(0,0,0,.35)`) under the lead.
+
+### 6.4 Layouts and compositions
+**Unit.** `u = min(W / 1024, H / 768)` for landscape (W >= H), `min(W / 768, H / 1024)` for portrait, phone (`min(W,H) < 560`) uses `u = W / 390` in portrait. All sizes below are at u = 1. `layout()` writes `--u`, `--mode` (`land`, `port`, `phone`) and the rects below as CSS variables on `.tt`; it runs from `whenStyled` and a `ResizeObserver` on the stage. Insets: `env(safe-area-inset-*)` added to every edge. No page scroll. Rects below are x, y, w, h.
+
+| Item | Landscape 1024 x 768 | Portrait 768 x 1024 | Phone 390 x 844 |
+|---|---|---|---|
+| Home | 24, 24, 84, 84 | 24, 24, 84, 84 | 12, 12, 72, 72 |
+| Window / Sound | right edge -24: 72 each, y 24, 16 apart | same | 64 each, y 12 |
+| Chapter title | lettered in the stone at x 130 to 700, y 40, 32 px Andika 700 (not a box) | x 130 to 600, y 40 | y 90, centred, 20 px |
+| Board | 300, 118, 690, 326 | 24, 130, 720, 380 | 12, 100, 366, 300 (slots in two rows of 4) |
+| Controls (Lamp, Sing it, Undo, Hint), 84 each, labels beneath | 300, 460, spaced 48 apart, 84 x 106 | 24, 526, spaced 40 | 12, 410, 4 x 84 with 12 gaps, 84 x 104 |
+| Choir (8 perches, at most) | 270, 620, 736 x 124 (92 per creature) | 24, 880, 720 x 124 (90 each) | two rows of 4: 12, 540, 366 x 190 (92 each) |
+| Audrey (standing) | 20, 450, 250 x 300 (about 39 percent of H) | 24, 590, 250 x 300 (29 percent of H) | 12, 440, 150 x 180 |
+| Pip | 252, 100 (perches on the board's corner), 70 | 20, 126 | 20, 90 |
+| Ask line | spoken and shown in a lead-edged parchment strip under the chapter title, x 300 to 990, y 84, 26 px, up to two lines | x 24 to 744, y 84 | y 140, x 12 to 378 |
+Audrey's head never sits behind the board or the choir. In Chapter 1 steps the board is wider and lower (x 300 to 990, y 220 to 560).
+For 1366 x 1024 and 744 x 1133 the same rules apply with `u` (landscape and portrait respectively); check the text holders against the longest line (`open.pip`, 12 words) and the longest chip word at every size.
+
+**Scene compositions** (landscape; portrait follows in the same sentence)
+1. **Title.** Night sky `#0B0A14` to `#2B1B5A` with 60 small stars; moon (cream, r 46, halo) at (0.82W, 0.14H), nothing may cover it. A hill climbs from the left; the hill chapel's stone gable stands at x 0.30W to 0.76W, base at 0.74H, 0.50H tall. In the gable the rose window (r 0.12H) is dark but for four lit shards that glow. Beneath it, in a pointed-arch transom over the porch door, **"Twinkle Tunes" is lettered in gold glass** (Uncial, 104 px on two lines "Twinkle" and "Tunes" so it fits a 400 px transom; stroke `--lead` 8 px with `paint-order: stroke`, amber `--gold` to `--amber` gradient, soft bloom behind). A warm lantern glow at the door. Audrey (276 px tall) stands on the path at lower left, lantern raised, Pip on her shoulder, her face never covered. Buttons stack at lower right on dark hillside: **Begin** or **Continue** (96 tall, 300 wide) at (0.62W, 0.66H); under it **Free play** (80 tall) and **New game** (80 tall, only with a save); Home top-left; **Grown-ups** (72) top-right. Portrait: moon top-right (0.78W, 0.10H); gable centred, rose at 0.27H, transom at 0.46H; Audrey 307 px tall bottom-left; buttons stacked bottom-right at 0.50W to 0.96W.
+2. **Opening 1 to 7** (each a lead-framed picture on the same night sky, tap to turn): (1) storm over the chapel, lightning in violet, rose window cracking, rain streaks; (2) the window whole and singing, eight beams of colour falling in a fan, notes as ribbons; (3) the broken window, glass on the floor, grey; (4) Audrey climbing the hill path in morning light with her lantern; (5) Audrey close, listening, hand at ear; (6) glass on the porch floor, one glint, a small beak; (7) Pip on a shard facing Audrey. Text in a lead-edged parchment strip, bottom, 26 px, with the **Next** arrow button (84, right) and a small **Skip** (72 x 72, labelled "Skip", left of Next).
+3. **Ch 1, the porch (dawn).** Grey-gold sky behind a stone arch; wet flagstones with puddles that reflect the sky (a flipped, dimmed copy); the leaded door transom above. A drift of rain streaks (30 lines, slow) thinning as the chapter goes on. Foreground: broken glass shards in the lower third (six large shards that glint). The Board hangs on the arch's inner wall as a pane of the spared old glass. Light from low sun left: `--dawn`, rays 3. Wake scene: eight dull glass lumps in two rows of four on the flagstones (each 96 px), Audrey left, Pip on her shoulder.
+4. **Ch 2, the bell tower.** Louvred arch windows with real sky and moving clouds behind; two great bells hang in the mid-ground and sway very slightly with the wind (3 degree, 6 s). Timber beams, rope. White-gold sun through the louvres casts slatted light on the floor (spill from slits: 7 bars). Wind lines (4 long thin curves) drift. The Board is a window-sized louvre-frame on the right wall.
+5. **Ch 3, the cloister garden.** A covered walk of pointed arches around a green court, long amber light from low left, deep violet shadows, a central well, puddles, drips from the eaves falling every 1.2 to 2.5 s with a small ring. Lavender and rosemary bushes in the court; a stone bench. The Board sits in the arch bay on the right. Beat dots (drips) light under the Board's columns in beats mode.
+6. **Ch 4, the organ loft.** A wooden gallery with the organ's pipe case at the back (gilt pipes, `--gold`), two oil lamps swinging gently, fog through the arches below showing the nave in violet, one tall lancet window behind with dusk colours. The Board is the organ's music desk (a leaded panel with a stone frame in wood: use `--brown` frame). The staff drawn *is* the lead: lines at y positions of the Board's rows.
+7. **Ch 5, the crypt.** Low groin vaults, thick round pillars, a barred grate high in the wall with a moon beam falling, nine candles on stone brackets flickering (scale 0.96 to 1.06, 1.2 s, random seeded phase), a still pool in the floor reflecting. Echo rings spread from drips. The Board is a niche in the wall with a pointed arch.
+8. **Ch 6, the great nave.** The rose window large in the east wall (dark for the panes she has not lit), moonlight through the clerestory in four shafts, long arcades, a floor of black and white stone with the window's spill growing as panes are lit. The Board is the lower lancet pair of the great window (so it is also a window). The Choir stands on the altar steps.
+9. **Choice (Ch 2 to 5).** The chapter scene stays; two creatures enter from either side, each 150 px tall on a lit patch of floor, the loud one at the left, the soft one at the right (portrait: top and bottom of the left column). Each is a tap target 150 x 170; Audrey in the middle, listening. A thin sound ribbon from each (loud ribbon thick and bright, soft ribbon thin and dim).
+10. **Pane card.** The scene dims 40 percent; a square stone card, 78 percent of the shorter side, bottom-anchored, with the rose window; the new pane flares; the line is shown below in the strip; **Next** bottom-right.
+11. **Resting scene (chapter end).** Same place as the chapter at golden stillness; Audrey sits on the step looking up at the window with Pip beside her; a large rose window fills the upper two thirds (width 70 percent of the shorter side) and its spill covers the floor. The waiting friend sits at the lower left, soft glow. Three equal buttons (84 tall, 220 wide, same weight and glass) in a row at the bottom: **Stay and look**, **Next chapter**, **Free play**. Portrait: stack of three at the bottom, 84 tall each, 24 apart.
+12. **Window.** Nave wall at night; the rose window 74 percent of the shorter side, centred at (0.5W, 0.44H); floor spill below; Pip on a sconce at lower right; three buttons bottom (Free play, Play again, Back).
+13. **Free play.** The nave, her rose window behind, the Choir across the bottom 24 percent of the height, the tabs (Play, Loom, Carols) above the Choir at the left; in Loom the staff board occupies the middle; in Carols the shelves of medallions replace the board.
+14. **Ending.** Dawn arrives in the nave: sunrise through the finished rose window, colours across the whole floor, motes golden. Audrey stands small in the aisle looking up, back three-quarters; the door at the far end is open with Mommy, Daddy, Mia and Luke in it, small (140 px), their breath faintly visible. The camera never moves. Buttons appear last, after the final line: Stay and look, Free play, Begin again.
+15. **Grown-ups note.** A dim overlay with a leaded parchment panel (text 20 px) on a scrolling-free layout (two columns on landscape, one column on portrait; if it does not fit, the font steps down to 18 px, never scrolls), a **Close** button (84) at its corner.
+
+### 6.5 Buttons, frames and chips
+- **Lancet tile** (all icon buttons): a rectangle with a pointed arch top (peak 18 px above the shoulders), corner radius 10 on the bottom. Lead border 5 px `--lead`, inner sheen line 1.6 px `--sheen`. Glass: vertical gradient `#2A2750` to `#1A1838` with a small hot spot; the icon is etched in `--parchment` strokes 2.6 px (grisaille style) with a 3 px glow. Label under the tile on a short lead strip, Andika 700 16 px `--parchment`. Size 84 x 84 (72 for Window, Sound). **Pressed**: the glass fills with an amber radial `#FFD27A` to `#E8891A` (alpha 0.85) over 90 ms, scale 0.96, the lead thickens by 1 px; released it eases back over 240 ms. **Selected** (a toggle): amber rim 3 px and a small lit cabochon at the top of the arch.
+- **Primary tile** (Begin, Continue, Next, Go): 96 tall, double lead, amber gold glass with a hot spot, the label in lead-black Andika 700 24 px; the arrow in Next is a lead-black chevron. Min width 220.
+- **Home**: icon of a tiny chapel door with a pointed arch and a lit lantern above it. The same lancet tile, always top-left.
+- **Board frame**: an arched stone surround (R1 stone), inner lead border 8, two carved mouldings (2 px highlight lines inset 10 and 18 px), small rosettes in the top corners. The inner field is `--ink-2`.
+- **Slot**: a leaded cell, `--ink-1` glass, 96 x 96, a lead border 4 px; the cursor ring is a pulsing amber outline (1.4 s, opacity 0.5 to 1). A filled slot holds a **jewel**: a cabochon (circle r 40, three-stop gradient of the creature's glass, hot spot) with the creature's face drawn small (r 20) and its pips (r 2.2 dots) as a row at the bottom edge.
+- **Chip**: lozenge 72 tall, lead border 4, parchment word, picture left. Kept chip: amber ring 3 px plus a check glyph (lead-black on a gold cabochon) at its right.
+- **Shard** (order puzzle): an irregular quadrilateral of glass, 96 x 110, colour of its first creature, a bead contour drawn as 4 to 9 dots with a hairline.
+- **Perch** (Choir): a glass plinth 92 x 30 with a pointed-arch niche behind each creature (lit softly from the creature's glass colour), pips below. Creature name tag appears above the creature on tap, 18 px 700.
+
+### 6.6 Characters, states, sizes
+All characters are SVG groups of glass facets with lead outlines, built from `docs/design/art/creatures.mjs`. Each state is a different `<g>` transform or swapped facet (arm, mouth, eyes) inside one SVG, so changing state costs no layout.
+**Audrey** (100 x 200 unit figure; 250 px tall at u = 1; 307 px in portrait titles; always the same golden-blonde ponytail, teal coat, cream scarf, navy trousers, brown boots, brass lantern in the left hand). Faces are natural: round dark eyes with a white highlight, no lashes, no lip colour, rounder cheeks, short neck. States: **idle** (breath scale 1 to 1.012 over 4 s, blink every 4 to 6 s, lantern sways 2 degrees), **listening** (head tilted 8 degrees to her left, right hand cupped to her ear, lantern lowered; the Lamp plays), **thinking** (right hand to chin, head tilted -6 degrees, eyes up-right), **glad** (small 10 px hop, wide smile, free hand lifted), **singing** (mouth an open ellipse for the length of a note), **pointing** (right arm out toward a creature, for hints), **walking** (two leg frames swapped every 180 ms, 3 px bob, used on the title and opening 4), **sitting** (resting scene and ending: legs bent, lantern on the step). Never any sleeve, trouser or skirt shorter than ankles or wrists.
+**Pip** (70 px, at the same style): **idle** (hop-turn every 6 s), **listening** (head cocked, one eye large), **glad** (two flutter hops), **thinking** (tilts the other way), **wiggle** (two bobs toward the Lamp), **asleep** (tucked, eyes lines), **flying** (wings two frames; carries a jewel in its beak for the hint ladder).
+**The eight singers** (92 px tall in the Choir; 150 px in choice scenes; 190 px in the wake scene when woken). States: **asleep** (glass lump, `glassDark` filter, 0.9 scale, closed-eye lines), **idle** (breath 1 to 1.03 over 3.2 s, seeded blink every 3 to 7 s), **sing** (glow ring in its glass colour, scale 1.12, mouth open, two light arcs rise from it; length equals the note), **glad** (two 14 px hops), **thinking** (tilt 8 degrees, used when it waits in the choice and resting scenes), **hint** (a hop and a gold halo). Recognisable by silhouette: Badger (white face stripes, round ears), Hedgehog (spiked crown of darker amber), Hare (tall ears), Fox (pointed ears, white cheek and tail tip), Owl (round eyes, ear tufts, chevron chest), Robin (round, rose breast, thin legs), Wren (tiny, tail cocked up), Bat (spread wings, small ears).
+**Mommy, Daddy, Mia, Luke** (ending only): same glass style at 140 px, three states each (standing, hands together, glad); clothes as in 2.1, full length.
+Faces of every child and grown-up: round eyes, no lashes, no lip colour.
+
+### 6.7 Motion list
+| Motion | What | Time | Notes |
+|---|---|---|---|
+| Idle breath | all characters, scale 1 to 1.012 or 1.03 | 3.2 to 4 s loop | |
+| Blink | eyes squash to 10 percent height | 120 ms every 3 to 7 s, seeded | |
+| Pane shimmer | lit panes' hot spot opacity 0.9 to 1.0 | 6 s loop, phase per pane | `opacity` only |
+| Ray sway | rays rotate +/-1.5 degrees | 14 s ease in-out | |
+| Motes | 36 particles drift | continuous | |
+| Candle flame (Ch 5) | scale 0.96 to 1.06 | 1.2 s, seeded | |
+| Lamp sway (Ch 4) | two lamps 2 degrees | 5 s | |
+| Bells (Ch 2) | 3 degrees | 6 s | |
+| Rain (Ch 1) | 30 short streaks | fade out across the chapter | |
+| Drips (Ch 3, 5) | drop falls 40 px, ring expands | every 1.2 to 2.5 s | |
+| Jewel fly-in | placed jewel from creature to slot | 160 ms ease-out | |
+| Creature hop | 14 px up and back | 260 ms | on tap |
+| Sing | glow ring grows 0 to 1.4 r and fades | note length, min 350 ms | |
+| Swap (steps) | two creatures arc past each other | 280 ms | |
+| Pane stream | jewels lift and stream along a curve to the Window icon | 800 ms | |
+| Pane flare | the lit pane brightens to 1.6 and settles | 900 ms | |
+| Card slide | the pane card rises from the bottom | 420 ms ease-out | |
+| Pip hint wiggle | two bobs toward the Lamp | 900 ms | at 25 s idle |
+| Stretch (long jewel) | width 1 to 2 slots | 180 ms | |
+Reduced motion (`prefers-reduced-motion`): no sway, no flame flicker, no drips, no motes drift (static motes), no hops; transitions are 150 ms crossfades; creatures still show a glow ring while singing. Loops pause on `visibilitychange` hidden and resume on visible.
+
+### 6.8 Scene transitions
+**Lead wipe**: a net of lead lines (a branching SVG path set, stroke `--lead` 8) draws across the screen from the side the story moves toward in 300 ms (`stroke-dashoffset`), the old scene dims, the new scene fades in behind the net in 300 ms, and the net fades away in 200 ms. Total 500 ms, input is accepted at once. Between puzzles of one chapter only a 160 ms crossfade of the board contents and an Audrey *listening* pose. Reduced motion: 150 ms crossfade.
+
+### 6.9 Icon and branding (all in the new style)
+- **App icon** (`scripts/make-icons.mjs` rewritten: delete the old paper, birch, oak, walnut, sage, ochre drawing; the script rasterises in software with its own `blend`, so write the new drawing with polar loops): background radial `#1A1838` at the centre to `#0B0A14`; a rose window disc of radius 0.34 of the canvas: centre moonstone (r 0.07), six petals (ruby, amber, topaz, emerald, cobalt, violet) between r 0.07 and 0.18, twelve lights between 0.19 and 0.30 alternating the same six colours, lead lines 2 percent of the canvas width in `#07060C`, a soft additive bloom of the same colours outside the disc, and a small 4-point star glint on the upper-left of the centre. Maskable 512: the same drawing but the disc radius 0.28 (inside the 80 percent safe zone). Output: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180).
+- `public/favicon.svg` (viewBox 64): the rose window reduced to a circle, six petals and a centre, lead 2.5, on `#0B0A14` rounded square.
+- `manifest.webmanifest`: `name "Twinkle Tunes"`, `short_name "Twinkle"`, `description "A stained-glass music game: listen, and light the chapel window with tunes."`, `background_color "#0B0A14"`, `theme_color "#1A1838"`.
+- `index.html`: `<meta name="theme-color" content="#1A1838">`, `html, body { background: #0B0A14; }`, the same description.
+- `src/games/twinkle-tunes/meta.js`: `name: 'Twinkle Tunes'`, `hue: '#7B3FC4'`, and a 160 x 150 `icon`: a lancet window silhouette (pointed arch) on `#0B0A14`, six jewel panes in two rows with lead 3, a faint glow beneath, three tiny gold note shapes drifting above.
+- `README.md`: a short description and the controls; remove "standalone iPad web game split out" wording that does not describe the game.
