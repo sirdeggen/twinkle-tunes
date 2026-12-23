@@ -94,7 +94,7 @@ export function enter(app, { chapter = null } = {}) {
     ps(); app.say(`c${n}.rest`, askText);
     if (n === 1) app.after(3600, () => { if (app.screen === 'rest') app.say('c1.scale', askText); });
     if (waited && !app.save.mended[`c${n}`]) app.after(6200, () => { if (app.screen === 'rest') { app.say('rest.mend', askText); friend.classList.add('wiggle'); } });
-    if (pauseDue(app.sitting, n, app.pauseOffered)) { app.pauseOffered = true; app.after(waited ? 12000 : 7400, () => { if (app.screen === 'rest') { app.say('rest.pause', askText); dim.classList.add('on'); pip.dataset.state = 'asleep'; } }); }
+    if (pauseDue(app.sitting, n, app.pauseOffered)) { app.after(waited ? 12000 : 7400, () => { if (app.screen === 'rest') { app.pauseOffered = true; app.say('rest.pause', askText); dim.classList.add('on'); pip.dataset.state = 'asleep'; } }); }
     app.sound.fanfare?.('rest');
   };
   return s;

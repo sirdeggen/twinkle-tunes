@@ -77,7 +77,7 @@ export function enter(app, { from = 'title' } = {}) {
     loomBtns.keep.style.opacity = mode.notes.length >= 3 ? '1' : '0.45';
   }
   function keep() {
-    if (mode.notes.length < 3) return;
+    if (mode.notes.length < 3) { app.say('free.few', askText); loomBtns.keep.classList.remove('shake'); void loomBtns.keep.offsetWidth; loomBtns.keep.classList.add('shake'); return; }
     const song = { id: 's', notes: [...mode.notes], lens: [...mode.lens] };
     if (app.save.songs.length >= MAX_SONGS) { replaceDialog(song); return; }
     commitSong(song, null);
@@ -136,7 +136,7 @@ export function enter(app, { from = 'title' } = {}) {
     const k = mode.carol; if (!k) return;
     const pr = k.flat.phraseStarts; const start = pr[k.phrase]; const end = pr[k.phrase + 1] ?? k.flat.notes.length;
     const notes = k.flat.notes.slice(start, end); const lens = k.flat.beats.slice(start, end);
-    const sch = schedule(notes, lens.map((b) => Math.max(1, Math.round(b))), k.c.bpm);
+    const sch = schedule(notes, lens.map((b) => Math.max(0.5, b)), k.c.bpm);
     for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => sing(crs[e.note].el, e.dur * 1000)); }
     app.say('free.1', askText);
   }
@@ -155,7 +155,7 @@ export function enter(app, { from = 'title' } = {}) {
     for (const b of Object.values(loomBtns)) b.style.display = t === 'loom' ? '' : 'none';
     duet.style.display = t === 'carols' ? '' : 'none'; lampBtn.style.display = t === 'carols' ? '' : 'none';
     insts.forEach((b) => { b.style.display = t === 'play' ? '' : 'none'; });
-    app.say('free.1', askText); s.onLayout?.(); if (t === 'loom') loomRefresh(); if (t === 'carols') lightMedals();
+    app.say(t === 'loom' ? 'free.loom' : t === 'carols' ? 'free.carols' : 'free.1', askText); s.onLayout?.(); if (t === 'loom') loomRefresh(); if (t === 'carols') lightMedals();
   }
   function drawRose() { const size = roseEl.clientWidth || 400; roseEl.innerHTML = roseSvg(app.save, { size, frame: true }); s.light.setPanes(s.roseWin ?? 0, roseLightPanes(app.save)); }
 

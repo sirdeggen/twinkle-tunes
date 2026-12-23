@@ -44,7 +44,7 @@ export function baseScene(app, { place = 'porch', name = 'scene', variant = null
     const pop = document.createElement('div'); pop.className = 'popover';
     const prefs = app.save.prefs;
     const mk = (id, label, icon, on, fn) => { const b = tile({ id, label, icon, size: 84, outside: true, toggle: true }); setPressed(b, on); press(b, () => fn(b), { repeat: false }); return b; };
-    const voice = mk('voice', 'Voice', 'hear', prefs.speech, (b) => { prefs.speech = !prefs.speech; setPressed(b, prefs.speech); if (!prefs.speech) app.hush(); app.commit(); });
+    const voice = mk('voice', 'Voice', 'hear', prefs.speech, (b) => { prefs.speech = !prefs.speech; app.stage.dataset.speech = prefs.speech ? 'on' : 'off'; setPressed(b, prefs.speech); if (!prefs.speech) app.hush(); app.commit(); });
     const amb = mk('ambience', 'Ambience', 'sound', prefs.ambience, (b) => { prefs.ambience = !prefs.ambience; setPressed(b, prefs.ambience); app.sound.setAmbience(prefs.ambience); app.commit(); });
     const insts = VOICE_IDS.map((id) => { const b = mk(`inst-${id}`, INSTRUMENTS[id], id === 'bell' ? 'lamp' : id === 'harp' ? 'loom' : id === 'organ' ? 'play' : id === 'choir' ? 'carols' : 'sing', prefs.voice === id, () => { prefs.voice = id; app.sound.setVoice(id); app.sound.note(2); app.commit(); insts.forEach((x) => setPressed(x, x.dataset.id === `inst-${id}`)); }); return b; });
     pop.append(voice, amb, ...insts);
