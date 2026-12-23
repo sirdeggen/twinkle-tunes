@@ -48,6 +48,9 @@ export function defsSvg() {
   return `<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0"><defs>
 ${grads}
 ${Object.entries(PALETTES).map(([pl, set]) => set.map((t, i) => `<radialGradient id="f-${pl}-${i}" cx="50%" cy="38%" r="72%"><stop offset="0" stop-color="${t[0]}"/><stop offset=".55" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></radialGradient>`).join('')).join('')}
+<radialGradient id="smoke" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#8590C0"/><stop offset=".55" stop-color="#4C5788"/><stop offset="1" stop-color="#262C58"/></radialGradient>
+<linearGradient id="archStone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C79AA"/><stop offset=".5" stop-color="#47446F"/><stop offset="1" stop-color="#26233F"/></linearGradient>
+<radialGradient id="reveal" cx="50%" cy="50%" r="50%"><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset=".95" stop-color="#05040C" stop-opacity=".5"/><stop offset="1" stop-color="#05040C" stop-opacity=".85"/></radialGradient>
 <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".5" stop-color="#E2BD5F"/><stop offset="1" stop-color="#E8891A"/></linearGradient>
 <linearGradient id="tileGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3670"/><stop offset="1" stop-color="#1A1838"/></linearGradient>

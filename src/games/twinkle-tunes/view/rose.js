@@ -91,8 +91,8 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
     else if (save.done?.[pn.id]) { ans = save.done[pn.id]; info = paneInfo(pn.id, ans); }
     const d = pn.type === 'heart' ? `M${pt(P(65, 0))} A65 65 0 1 1 ${pt(P(65, 359.9))} Z` : pn.type === 'petal' ? petal(pn.r0, pn.r1, pn.a0, pn.a1) : sector(pn.r0, pn.r1, pn.a0, pn.a1, pn.type === 'song' ? 2.5 : 3);
     hits.push(`<path d="${d}" data-pane="${pn.id}" fill="transparent" style="pointer-events:all"/>`);
-    if (only && only !== pn.id && !(only === 'songs' && pn.type === 'song')) { dark.push(`<path d="${d}" fill="#14132A"/>`); lead.push(`<path d="${d}"/>`); continue; }
-    if (!info) { dark.push(`<path d="${d}" fill="#14132A"/>`); }
+    if (only && only !== pn.id && !(only === 'songs' && pn.type === 'song')) { dark.push(`<path d="${d}" fill="url(#smoke)"/>`); lead.push(`<path d="${d}"/>`); continue; }
+    if (!info) { dark.push(`<path d="${d}" fill="url(#smoke)"/>`); }
     else {
       const [c0] = info.colors; const flared = flare === pn.id;
       if (info.colors.length > 1 && pn.type !== 'song') {
@@ -115,7 +115,15 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
     const g = mended && waited ? CREATURES.find((x) => x.id === waited).glass : null;
     return `<path d="${quatrefoil(corner[i][0], corner[i][1], 24)}" fill="${g ? colorOf(g) : '#14132A'}" stroke="${LEAD}" stroke-width="5" stroke-linejoin="round"/>`;
   }).join('');
-  const frameSvg = frame ? `<path d="M-10 610 V60 L300 -34 L610 60 V610 Z" fill="#2E2B4A"/><path d="M-10 610 V60 L300 -34 L610 60 V610 Z" fill="none" stroke="${LEAD}" stroke-width="8"/>${quat}<circle cx="300" cy="300" r="300" fill="${ringStone}" stroke="${LEAD}" stroke-width="10"/><circle cx="300" cy="300" r="296" fill="none" stroke="#F4ECD8" stroke-width="1.6" opacity=".28"/>` : `<circle cx="300" cy="300" r="300" fill="${ringStone}" stroke="${LEAD}" stroke-width="10"/>`;
+  // the window is set into a deep stone arch: bevelled ashlar, voussoir joints, a shadowed reveal
+  const house = 'M-14 616 V64 L300 -44 L614 64 V616 Z';
+  const joints = Array.from({ length: 28 }, (_, k) => { const a = k * 360 / 28; const q0 = P(304, a); const q1 = P(392, a); return `M${pt(q0)} L${pt(q1)}`; }).join(' ');
+  const frameSvg = frame ? `<clipPath id="${id}-h"><path d="${house}"/></clipPath>
+    <path d="${house}" fill="url(#archStone)"/>
+    <g clip-path="url(#${id}-h)"><path d="${joints}" stroke="#12102A" stroke-width="3.4" opacity=".55" fill="none"/><path d="${joints}" stroke="#B4B0DC" stroke-width="1.2" opacity=".28" fill="none" transform="translate(1.6 1.6)"/><circle cx="300" cy="300" r="372" fill="none" stroke="#12102A" stroke-width="3" opacity=".5"/></g>
+    <path d="${house}" fill="none" stroke="#B8B4E0" stroke-width="3" opacity=".35" transform="translate(-2 -2)"/><path d="${house}" fill="none" stroke="${LEAD}" stroke-width="8"/>${quat}
+    <circle cx="300" cy="300" r="324" fill="none" stroke="#06050E" stroke-width="30" opacity=".6"/><circle cx="300" cy="300" r="314" fill="none" stroke="#06050E" stroke-width="2" />
+    <circle cx="300" cy="300" r="300" fill="${ringStone}" stroke="${LEAD}" stroke-width="10"/>` : `<circle cx="300" cy="300" r="300" fill="${ringStone}" stroke="${LEAD}" stroke-width="10"/>`;
   const vb = frame ? '-10 -36 620 656' : '0 0 600 600';
   const [vw, vh] = frame ? [620, 656] : [600, 600];
   return `<svg class="rose" width="${size}" height="${size * vh / vw}" viewBox="${vb}" aria-hidden="true" overflow="visible">
@@ -127,6 +135,7 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
     <g fill="none" stroke="${SHEEN}" stroke-width="1.4" opacity=".5" transform="translate(-1.4 -1.4)">${lead.join('')}</g>
     <g stroke="${LEAD}" stroke-width="5" fill="none"><circle cx="300" cy="300" r="68"/><circle cx="300" cy="300" r="151"/><circle cx="300" cy="300" r="252"/></g>
     ${solders.join('')}
+    ${frame ? '<circle cx="300" cy="300" r="298" fill="url(#reveal)" pointer-events="none"/>' : ''}
     ${flares.join('')}
     <g class="hits">${hits.join('')}</g>
   </svg>`;

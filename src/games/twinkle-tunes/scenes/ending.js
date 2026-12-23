@@ -21,17 +21,28 @@ export function enter(app, { page = null } = {}) {
   let i = Math.max(0, Math.min(LINES.length - 1, page ?? app.save.page ?? 0));
   const text = document.createElement('div'); text.className = 'story-text'; text.setAttribute('aria-live', 'polite'); s.hud.appendChild(text);
   const roseEl = document.createElement('div'); roseEl.className = 'rose-big'; s.content.appendChild(roseEl);
+  const dawnEl = document.createElement('div'); dawnEl.className = 'dawn'; s.content.appendChild(dawnEl);
   const door = document.createElement('div'); door.className = 'sidedoor'; s.content.appendChild(door);
   const family = ['mommy', 'daddy', 'mia', 'luke'].map((id, k) => { const el = personEl(id, k % 2 ? 'stand' : 'hands'); s.content.appendChild(el); return el; });
   const girl = girlEl('back'); const pip = pipEl('idle'); s.content.append(girl, pip);
   const next = primary({ id: 'next', label: 'Next', icon: 'nextDark' }); s.hud.appendChild(next);
-  const finals = [primary({ id: 'stay', label: 'Stay and look', icon: 'stay' }), primary({ id: 'free', label: 'Free play', icon: 'free' }), primary({ id: 'again', label: 'Begin the story again', icon: 'again' })];
+  const finals = [primary({ id: 'stay', label: 'Stay and look', icon: 'stay' }), primary({ id: 'free', label: 'Free play', icon: 'free' }), primary({ id: 'again', label: 'Begin again', icon: 'again' })];
   finals.forEach((b) => { b.classList.add('plain', 'rest-btn'); b.style.display = 'none'; s.hud.appendChild(b); });
   press(next, () => go(i + 1));
   press(finals[0], () => app.go('window', { from: 'title' })); press(finals[1], () => app.go('free', { from: 'title' }));
   press(finals[2], () => { app.overlayHandle = openConfirm(app, { onYes: () => { app.replaceSave(newStory(app.save)); app.commit({ started: true, chapter: 1, scene: 'story', page: 0 }); app.go('story', { page: 0 }); }, onKeep: () => {} }); });
   let finalShown = false;
-  function drawRose(flare = null) { const size = roseEl.clientWidth || 400; roseEl.innerHTML = roseSvg(app.save, { size, frame: true, flare }); s.light.setPanes(s.roseWin ?? 0, roseLightPanes(app.save)); }
+  function drawRose(flare = null) {
+    const size = roseEl.clientWidth || 400; roseEl.innerHTML = roseSvg(app.save, { size, frame: true, flare });
+    // the light climbs through the window over the first pages: more panes throw colour on the floor and the people
+    const all = roseLightPanes(app.save); const n = Math.max(1, Math.ceil(all.length * Math.min(1, (i + 1) / 5)));
+    s.light.setPanes(s.roseWin ?? 0, all.slice(0, n));
+  }
+  function dawn() {
+    const k = Math.min(1, i / 8);
+    s.el.style.setProperty('--dawn', k.toFixed(2)); s.el.dataset.page = String(i);
+    door.classList.toggle('open', i >= 3); family.forEach((f) => f.classList.toggle('in', i >= 3));
+  }
   function playSong() {
     const h = app.save.heart; if (!h) return;
     const info = paneInfo('p18', h); const sch = schedule(info.notes, info.notes.map(() => 1), 84);
@@ -43,7 +54,7 @@ export function enter(app, { page = null } = {}) {
     i = n; app.commit({ page: i }); show();
   }
   function show() {
-    app.say(LINES[i], text);
+    app.say(LINES[i], text); dawn(); drawRose(i === 1 ? 'heart' : null);
     if (i === 0) { playSong(); drawRose(null); }
     if (i === 1) { drawRose('heart'); app.sound.fanfare('ending'); family.forEach((f) => { f.dataset.state = 'glad'; app.after(1400, () => { f.dataset.state = 'hands'; }); }); }
     if (i === 5) family[0].dataset.state = 'glad';
@@ -56,28 +67,35 @@ export function enter(app, { page = null } = {}) {
   }
   s.onLayout = () => {
     const u = app.frame.u; const m = app.frame.mode; const W = app.W; const H = app.H;
-    const size = Math.min(W * (m === 'land' ? 0.46 : 0.88), (m === 'land' ? H * 0.72 : H * 0.5) * 620 / 656);
-    const rx = m === 'land' ? W * 0.42 : W / 2; const rtop = (m === 'land' ? 14 * u : 20 * u) + 36 * size / 620;
+    // the bottom band belongs to the words and the buttons; the picture stands on the floor line above it
+    const bh = 84 * u; const gap = 14 * u; const th = (m === 'phone' ? 112 : m === 'land' ? 84 : 100) * u; const nw = 220 * u; const nh = 96 * u;
+    const rowBtns = m !== 'phone'; const btnBlock = rowBtns ? bh : 2 * bh + 10 * u;
+    const floorLine = H - 24 * u - btnBlock - gap - th - 18 * u;
+    // buttons
+    const bw3 = Math.min(250 * u, (W - 48 * u - 2 * gap) / 3);
+    if (rowBtns) finals.forEach((b, k) => Object.assign(b.style, { left: `${(W - 3 * bw3 - 2 * gap) / 2 + k * (bw3 + gap)}px`, top: `${H - 24 * u - bh}px`, width: `${bw3}px`, height: `${bh}px`, minWidth: '0' }));
+    else { const hw = (W - 48 * u - 10 * u) / 2; Object.assign(finals[0].style, { left: `${24 * u}px`, top: `${H - 24 * u - 2 * bh - 10 * u}px`, width: `${hw}px`, height: `${bh}px`, minWidth: '0' }); Object.assign(finals[1].style, { left: `${24 * u + hw + 10 * u}px`, top: `${H - 24 * u - 2 * bh - 10 * u}px`, width: `${hw}px`, height: `${bh}px`, minWidth: '0' }); Object.assign(finals[2].style, { left: `${24 * u}px`, top: `${H - 24 * u - bh}px`, width: `${W - 48 * u}px`, height: `${bh}px`, minWidth: '0' }); }
+    Object.assign(next.style, { left: `${W - 24 * u - nw}px`, top: `${H - 24 * u - nh}px`, width: `${nw}px`, height: `${nh}px`, minWidth: '0' });
+    // the words: one band above the buttons, never over the picture
+    const ty = finalShown ? H - 24 * u - btnBlock - gap - th : H - 24 * u - nh - th - gap + (m === 'land' ? nh - th : 0);
+    const tw = !finalShown && m === 'land' ? W - 48 * u - nw - gap : W - 48 * u;
+    Object.assign(text.style, { left: `${24 * u}px`, top: `${m === 'land' && !finalShown ? H - 24 * u - th : ty}px`, width: `${tw}px`, height: `${th}px` });
+    // the window set in its arch, with the light climbing through it
+    const top0 = (m === 'land' ? 14 : 92) * u; const artH = floorLine - top0;
+    const size = Math.min(W * (m === 'land' ? 0.5 : m === 'port' ? 0.74 : 0.8), artH * (m === 'land' ? 0.98 : m === 'port' ? 0.74 : 0.74) * 620 / 656);
+    const rx = m === 'land' ? W * 0.4 : W / 2; const rtop = top0 + 36 * size / 620;
     Object.assign(roseEl.style, { left: `${rx - size / 2}px`, top: `${rtop - 36 * size / 620}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
-    const spec = s.painted.light; s.roseWin = spec.windows.length; spec.windows.push({ rect: { x: rx - size / 2, y: rtop, w: size, h: size }, bloom: ['rgba(255,214,150,.42)', 'rgba(255,150,120,.16)'], panes: [] });
-    spec.floor = { x: rx - size * 0.8, y: H * 0.5, w: size * 1.6, h: H * 0.6 }; spec.tint = '#FFD9A0'; s.light.set(spec); drawRose(null);
-    // the side door at the right, standing open on the morning, with the four in it
-    const dw = (m === 'phone' ? 150 : m === 'land' ? 250 : 270) * u; const dh = (m === 'land' ? 300 : m === 'phone' ? 180 : 250) * u; const dx = m === 'land' ? W - dw - 24 * u : W - dw - 14 * u; const dy = m === 'land' ? H * 0.42 : H * (m === 'port' ? 0.5 : 0.44);
+    const spec = s.painted.light; s.roseWin = spec.windows.length; spec.windows.push({ rect: { x: rx - size / 2, y: rtop, w: size, h: size }, bloom: ['rgba(255,214,150,.5)', 'rgba(255,150,120,.2)'], panes: [] });
+    spec.floor = { x: rx - size * 0.9, y: floorLine - size * 0.5, w: size * 1.8, h: Math.max(size * 0.9, H - floorLine + size * 0.3) }; spec.tint = '#FFD9A0'; s.light.set(spec); drawRose(null);
+    // the side door on the morning, and the family: parents taller than the children, each in their own pose
+    const dw = (m === 'land' ? 250 : m === 'phone' ? 150 : 250) * u; const dh = (m === 'land' ? 330 : m === 'phone' ? 190 : 290) * u;
+    const dx = W - dw - (m === 'land' ? 30 : 12) * u; const dy = floorLine - dh;
     Object.assign(door.style, { left: `${dx}px`, top: `${dy}px`, width: `${dw}px`, height: `${dh}px` });
-    const fh = 140 * u * (m === 'phone' ? 0.8 : 1); const fw = fh * 0.55;
-    family.forEach((el, k) => { const x = dx + (dw - 4 * fw) / 2 + k * fw; const y = dy + dh - fh - 6 * u; Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${fw}px`, height: `${fh}px`, zIndex: String(k < 2 ? 4 : 3) }); });
-    const gh = (m === 'land' ? 230 : m === 'port' ? 250 : 170) * u; const gw = gh * 0.62; const gx = W * 0.14; const thS = (m === 'phone' ? 124 : 100) * u; const gy = m === 'land' ? H - gh - 110 * u : H - gh - (finalShown ? 3 * 84 * u + 2 * 18 * u + thS + 30 * u : 96 * u + thS + 28 * u);
+    const kid = Math.min(dh * 0.5, 160 * u); const par = kid * 1.36; const hs = [par, par, kid, kid]; const xs = [0.08, 0.34, 0.6, 0.78];
+    family.forEach((el, k) => { const fh = hs[k]; const fw = fh * 0.55; const x = dx + dw * xs[k] - fw * 0.3; const y = floorLine - fh + (k >= 2 ? 10 * u : 0); Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${fw}px`, height: `${fh}px`, zIndex: String(k >= 2 ? 5 : 3) }); });
+    const gh = Math.min(floorLine - 10 * u - (m === 'land' ? 0 : size * 0.75), (m === 'land' ? 300 : m === 'port' ? 300 : 190) * u); const gw = gh * 0.62; const gx = m === 'land' ? W * 0.06 : W * (m === 'phone' ? 0.04 : 0.1); const gy = floorLine - gh + 8 * u;
     Object.assign(girl.style, { left: `${gx}px`, top: `${gy}px`, width: `${gw}px`, height: `${gh}px` });
     const ps = gh * 0.26; Object.assign(pip.style, { left: `${gx + gw * 0.95}px`, top: `${gy + gh - ps * 1.2}px`, width: `${ps}px`, height: `${ps * 0.96}px` });
-    const nw = 220 * u; const nh = 96 * u;
-    Object.assign(next.style, { left: `${W - 24 * u - nw}px`, top: `${H - 24 * u - nh}px`, width: `${nw}px`, height: `${nh}px`, minWidth: '0' });
-    const bh = 84 * u; const bw = 220 * u; const gap = 18 * u;
-    if (m === 'land') finals.forEach((b, k) => Object.assign(b.style, { left: `${W - 24 * u - 3 * bw - 2 * gap + k * (bw + gap)}px`, top: `${H - 24 * u - bh}px`, width: `${bw}px`, height: `${bh}px`, minWidth: '0' }));
-    else { const bw2 = Math.min(W - 48 * u, 320 * u); finals.forEach((b, k) => Object.assign(b.style, { left: `${W - 24 * u - bw2}px`, top: `${H - 24 * u - bh - (2 - k) * (bh + gap)}px`, width: `${bw2}px`, height: `${bh}px`, minWidth: '0' })); }
-    const th = (m === 'land' ? 90 : m === 'phone' ? 124 : 100) * u; const sx = 24 * u + (m === 'land' ? 0 : 0);
-    if (finalShown && m !== 'land') Object.assign(text.style, { left: `${24 * u}px`, top: `${H - 24 * u - 3 * bh - 2 * gap - th - 14 * u}px`, width: `${W - 48 * u}px`, height: `${th}px` });
-    else if (m === 'land') Object.assign(text.style, { left: `${sx + 100 * u}px`, top: `${H - 24 * u - th}px`, width: `${W - sx - 100 * u - (finalShown ? 3 * bw + 2 * gap + 40 * u : nw + 40 * u)}px`, height: `${th}px` });
-    else Object.assign(text.style, { left: `${24 * u}px`, top: `${H - 24 * u - nh - th - 14 * u}px`, width: `${W - 48 * u}px`, height: `${th}px` });
   };
   s.hookState = () => ({ screen: app.overlay || 'ending', page: i, final: finalShown });
   s.rectOf = (t) => { const e = typeof t === 'string' ? ({ next, stay: finals[0], free: finals[1], again: finals[2], home: s.buttons.home }[t]) : null; if (!e || e.style.display === 'none') return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height, cx: q.left + q.width / 2, cy: q.top + q.height / 2 }; };

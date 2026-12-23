@@ -3,7 +3,7 @@
 // while the page is visible and motion is allowed; the spill is cached until a pane lights.
 import { rng } from './glass.js';
 
-const SCALE = 0.25;
+const SCALE = 0.5;
 
 export function createLight(host) {
   const canvas = document.createElement('canvas');
@@ -11,16 +11,13 @@ export function createLight(host) {
   canvas.setAttribute('aria-hidden', 'true');
   host.appendChild(canvas);
   const ctx = canvas.getContext('2d');
-  const spill = document.createElement('canvas');
-  spill.width = 96; spill.height = 72;
   let spec = null; let W = 0; let H = 0; let raf = 0; let last = 0; let t0 = 0;
-  let motes = []; let spillDirty = true; let flashes = [];
+  let motes = []; let flashes = [];
   const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function resize(w, h) {
     W = w; H = h;
     canvas.width = Math.max(8, Math.round(w * SCALE)); canvas.height = Math.max(8, Math.round(h * SCALE));
-    spillDirty = true;
     draw(0);
   }
 
@@ -30,28 +27,10 @@ export function createLight(host) {
     motes = Array.from({ length: W < 560 ? Math.round(n / 2) : n }, () => ({ x: r() * W, y: r() * H, r: 0.8 + r() * 1.4, a: 0.15 + r() * 0.35, ph: r() * 6.28, vx: (r() - 0.5) * 8, vy: (r() - 0.5) * 6 }));
   }
 
-  function set(next) { spec = next; buildMotes(); spillDirty = true; draw(0); }
+  function set(next) { spec = next; buildMotes(); draw(0); }
 
   /** Replace the lit panes of window i (normalised polygons in the window's own box). */
-  function setPanes(i, panes) { if (spec?.windows?.[i]) { spec.windows[i].panes = panes; spillDirty = true; if (!raf) draw(0); } }
-
-  function paintSpill() {
-    const o = spill.getContext('2d');
-    o.clearRect(0, 0, 96, 72);
-    o.globalCompositeOperation = 'lighter';
-    for (const win of spec?.windows || []) {
-      for (const p of win.panes || []) {
-        o.fillStyle = p.color; o.globalAlpha = p.alpha ?? 0.3; o.beginPath();
-        p.poly.forEach(([u, v], k) => {
-          const fx = (0.22 + u * 0.56 + (v - 0.3) * 0.25) * 96;
-          const fy = (0.62 + v * 0.3) * 72;
-          k ? o.lineTo(fx, fy) : o.moveTo(fx, fy);
-        });
-        o.closePath(); o.fill();
-      }
-    }
-    spillDirty = false;
-  }
+  function setPanes(i, panes) { if (spec?.windows?.[i]) { spec.windows[i].panes = panes; if (!raf) draw(0); } }
 
   function draw(now) {
     if (!spec || !W) return;
@@ -72,21 +51,29 @@ export function createLight(host) {
       ctx.fillStyle = g; ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
       for (const p of win.panes || []) {
         const pc = p.poly.reduce((a, [u, v]) => [a[0] + u / p.poly.length, a[1] + v / p.poly.length], [0, 0]);
-        const px = r.x + pc[0] * r.w; const py = r.y + (1 - pc[1]) * r.h; const pr = Math.max(r.w, r.h) * 0.22;
+        const px = r.x + pc[0] * r.w; const py = r.y + (1 - pc[1]) * r.h; const pr = Math.max(r.w, r.h) * 0.3;
         const h = ctx.createRadialGradient(px, py, 0, px, py, pr);
         h.addColorStop(0, p.color); h.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = 0.14; ctx.fillStyle = h; ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+        ctx.globalAlpha = 0.3; ctx.fillStyle = h; ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
       }
     }
     ctx.globalAlpha = 1;
     // spill on the floor
     const fl = spec.floor;
     if (fl && (spec.windows || []).some((w) => w.panes?.length)) {
-      if (spillDirty) paintSpill();
-      const sway = still0 ? 0 : Math.sin(t / 14 * 6.28) * 6;
-      ctx.imageSmoothingEnabled = true;
-      ctx.globalAlpha = 1; ctx.drawImage(spill, fl.x + sway, fl.y, fl.w, fl.h);
-      ctx.globalAlpha = 0.6; ctx.drawImage(spill, fl.x + sway - 6, fl.y + 6, fl.w, fl.h);
+      // the window's own panes, thrown across the floor as hard-edged coloured shafts that drift slowly
+      const sway = still0 ? 0 : Math.sin(t / 20 * 6.28) * 10;
+      for (const win of spec.windows || []) {
+        for (const p of win.panes || []) {
+          ctx.fillStyle = p.color; ctx.globalAlpha = Math.min(0.34, (p.alpha ?? 0.3) * 1.1); ctx.beginPath();
+          p.poly.forEach(([u, v], k) => {
+            const fx = fl.x + (0.22 + u * 0.56 + (v - 0.3) * 0.25) * fl.w + sway * (1 - v);
+            const fy = fl.y + (0.62 + v * 0.3) * fl.h;
+            k ? ctx.lineTo(fx, fy) : ctx.moveTo(fx, fy);
+          });
+          ctx.closePath(); ctx.fill();
+        }
+      }
       ctx.globalAlpha = 1;
     }
     // rays
