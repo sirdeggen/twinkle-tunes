@@ -43,3 +43,13 @@ test('on a phone the choir cells and chord cells leave room for 64 px friends', 
   }
   assert.ok(rows({ w: 366, h: 176 }, 4) >= 64);
 });
+
+test('on a tablet every puzzle leaves each of the eight friends a cell of 80 px or more', () => {
+  for (const mode of ['land', 'port']) {
+    for (const variant of [null, 'Tall']) {
+      const r = resolve(mode, variant); if (!r.choir) continue;
+      assert.ok(r.choir.w / 8 >= 80, `${mode} ${variant} choir cell is ${(r.choir.w / 8).toFixed(0)} wide`);
+      assert.ok(r.choir.h >= 120, `${mode} ${variant} choir is ${r.choir.h} tall`);
+    }
+  }
+});

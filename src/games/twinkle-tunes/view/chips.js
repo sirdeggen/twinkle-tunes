@@ -10,7 +10,7 @@ export const CHIPS = {
   p15: [{ text: 'Hare comes before Owl', rules: [0], pic: 'before' }, { text: 'Owl sits beside Robin', rules: [1], pic: 'beside' }, { text: 'Robin is not last', rules: [2], pic: 'notlast' }, { text: 'Ends higher than it starts', rules: [3], pic: 'higher' }, { text: 'Badger is not first', rules: [4], pic: 'notfirst' }],
   p16: [{ text: 'Each skips one friend', rules: [0], pic: 'stack' }],
   p17: [{ text: 'The chord holds the big bead', rules: [0], pic: 'inchord' }, { text: 'Last chord: Home', rules: [1], pic: 'home' }, { text: 'Use Away once', rules: [2], pic: 'hop' }],
-  p18: [{ text: 'Start and end on Do', rules: [0, 2], pic: 'door' }, { text: 'Question ends away from home', rules: [1], pic: 'question' }, { text: 'Answer starts like the question', rules: [3], pic: 'match' }, { text: 'No big jumps, no twins', rules: [4, 5], pic: 'hop' }, { text: 'Use 4 friends', rules: [6], pic: 'four' }, { text: 'The chord holds the tune\u2019s note', rules: [7], pic: 'inchord' }, { text: 'Question chord Almost, last chord Home', rules: [8, 9], pic: 'chords' }],
+  p18: [{ text: 'Start and end on Do', rules: [0, 2], pic: 'door' }, { text: 'Question ends away from home', rules: [1], pic: 'question' }, { text: 'Answer starts like the question', rules: [3], pic: 'match' }, { text: 'No big jumps, no twins', rules: [4, 5], pic: 'hop' }, { text: 'Use 4 friends', rules: [6], pic: 'four' }, { text: 'The chord holds the tune\u2019s note', rules: [7], pic: 'inchord' }, { text: 'Question chord Almost, last chord Home', rules: [8, 9], pic: 'chords', wide: true }],
 };
 
 const S = 'fill="none" stroke="#F4ECD8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
@@ -49,8 +49,8 @@ export function chipEl(c) {
 /** The chip rows for a puzzle: { el, update(work) } with live status. */
 export function createChips(p) {
   const defs = CHIPS[p.id] || [];
-  const el = document.createElement('div'); el.className = 'chips'; el.setAttribute('role', 'list');
-  const items = defs.map((c) => { const e = chipEl(c); e.setAttribute('role', 'listitem'); el.appendChild(e); return { c, e }; });
+  const el = document.createElement('div'); el.className = `chips${defs.length >= 6 ? ' grid' : ''}`; el.setAttribute('role', 'list');
+  const items = defs.map((c) => { const e = chipEl(c); e.setAttribute('role', 'listitem'); if (c.wide) e.classList.add('wide'); el.appendChild(e); return { c, e }; });
   function update(work, complete = true) {
     const st = ruleStatus(p, work, complete);
     for (const { c, e } of items) {

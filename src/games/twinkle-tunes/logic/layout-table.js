@@ -11,7 +11,8 @@ export const LAYOUT = {
     board: R(300, 160, 690, 360), chordTray: R(300, 528, 690, 66), choir: R(264, 600, 736, 144), audrey: R(16, 500, 240, 250),
   },
   landSteps: { board: R(300, 160, 690, 440), audrey: R(16, 500, 240, 250) },
-  landTall: { board: R(300, 160, 690, 432), chordTray: R(756, 604, 244, 112), choir: R(264, 604, 488, 140), audrey: R(16, 500, 240, 250) },
+  // the Great Song: a taller board, the chord glasses in a strip under it, and the whole width left for the choir
+  landTall: { board: R(300, 160, 690, 392), chordTray: R(300, 556, 690, 64), choir: R(264, 622, 736, 130), audrey: R(16, 500, 240, 250) },
   port: {
     home: R(24, 24, 84, 84), title: R(124, 28, 440, 32), sound: R(584, 24, 72, 72), window: R(672, 24, 72, 72),
     ask: R(24, 114, 720, 78),

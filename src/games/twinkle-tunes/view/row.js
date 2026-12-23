@@ -71,7 +71,7 @@ export function createRow(app, p, host, hooks) {
     chips.el.style.display = phone && chips.count > 4 ? 'none' : '';
     if (chips.count && !(phone && chips.count > 4)) {
       chips.el.style.width = `${fw}px`;
-      const chipH = (phone ? 40 : 44) * u;
+      const chipH = chips.el.classList.contains('grid') ? 38 : (phone ? 40 : 44) * u;
       chips.el.style.setProperty('--chip-h', `${chipH}px`);
       top = chips.el.offsetHeight || 0;
       // estimate rows from text length when not yet measured
