@@ -127,5 +127,5 @@ export function store(st, save) {
 /** New game: the story fields reset, her songs, carols and preferences stay. */
 export function newStory(save) {
   const s = defaultSave();
-  return { ...s, songs: save.songs, carols: save.carols, prefs: save.prefs };
+  return { ...s, songs: save.songs, carols: save.carols, heart: save.heart, prefs: save.prefs };
 }

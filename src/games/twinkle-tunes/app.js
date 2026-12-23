@@ -7,6 +7,8 @@ import { load, localStore, sanitize, store } from './logic/save.js';
 import { frameFor, resolve, place } from './logic/layout-table.js';
 import { defsSvg } from './view/glass.js';
 import { createSound } from './audio/sound.js';
+import { afterPuzzle } from './logic/flow.js';
+import { hushPointers } from '../../press.js';
 
 const WHO = { n: 'narrator', a: 'audrey', m: 'mommy', d: 'daddy', i: 'mia', l: 'luke' };
 
@@ -28,10 +30,12 @@ export function createApp(root, { audio, onHome, scenes }) {
   stage.appendChild(probe);
 
   const st = localStore();
+  stage.dataset.speech = 'on';
   const app = {
     audio, onHome, stage, overlayEl, W: 0, H: 0, frame: frameFor(1024, 768), variant: null, scene: null, screen: 'none', scenes,
     save: load(st), saved: true, voice: null, sound: createSound(audio), lastLine: null, alive: true, timers: new Set(),
   };
+  stage.dataset.speech = app.save.prefs.speech ? 'on' : 'off';
   app.voice = createVoice({ audio, game: 'twinkle-tunes' });
   app.sound = createSound(audio, () => app.save.prefs);
 
@@ -137,6 +141,7 @@ export function createApp(root, { audio, onHome, scenes }) {
     scenesEl.appendChild(next.el);
     next.layout?.();
     next.start?.();
+    hushPointers(450);
     if (oldEl) {
       oldEl.classList.add('leaving');
       const my = ++swapId;
@@ -152,13 +157,14 @@ export function createApp(root, { audio, onHome, scenes }) {
   /** Pick the story up where she left it (the Continue button, Back from the window). */
   app.resume = () => {
     const v = app.save;
-    if (v.replay) { app.go('puzzle', { id: v.replay.puzzle, replay: true, fresh: false }); return; }
+    if (v.replay) app.commit({ replay: null }); // a replay never hides where the story was
+    if (v.scene === 'ending' && v.page < 9 && v.done.p18) { app.go('ending', { page: v.page }); return; }
     if (v.chapter >= 7 || v.scene === 'ending') { app.go('window', { from: 'title' }); return; }
     switch (v.scene) {
       case 'story': app.go('story', { page: v.page }); break;
       case 'wake': app.go('wake'); break;
       case 'choice': app.go('opening', { chapter: v.chapter }); break;
-      case 'puzzle': if (v.puzzle) app.go('puzzle', { id: v.puzzle, fresh: false }); else app.go('wake'); break;
+      case 'puzzle': if (v.puzzle && v.done[v.puzzle]) { const nx = afterPuzzle(v.puzzle); if (nx.scene === 'puzzle') app.go('puzzle', { id: nx.id, fresh: true }); else if (nx.scene === 'rest') app.go('rest', { chapter: v.chapter }); else app.go('window', { from: 'title' }); } else if (v.puzzle) app.go('puzzle', { id: v.puzzle, fresh: false }); else app.go('wake'); break;
       case 'rest': app.go('rest', { chapter: v.chapter }); break;
       default: app.go('story', { page: 0 });
     }
