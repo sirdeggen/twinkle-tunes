@@ -104,7 +104,7 @@ Chapter 1 has no choice and Chapter 6 has none: the first meets everyone and the
 - **Chapter 1.** Porch scene. `c1.1`, `c1.2`, `c1.3`. Eight dull glass lumps; tapping one wakes that creature (it sings, its name line plays: `c1.badger` and so on; `c1.bat` then `c1.octave` for the Bat). Three awake brings the big **Go** button (`c1.go`); the remaining singers wake with their name lines at the first puzzle that uses them (p02 uses all eight). Puzzles p01 to p03. Resting scene with `c1.rest` then `c1.scale`.
 - **Chapter 2.** Tower. `c2.1`, choice (`c2.2`, `c2.2b`, then `c2.first`), `c2.step` before p04 (Pip hops one friend at a time, then over one friend, along the Choir). Puzzles p04 to p06; after p06, `p06.name`. Resting scene `c2.rest`.
 - **Chapter 3.** Garden. `c3.1`, choice (`c3.2`, `c3.2b`, `c3.first`), `c3.beat` before p07. Puzzles p07 to p09. Resting `c3.rest`.
-- **Chapter 4.** Loft. `c4.1`, choice, `c4.staff` and `c4.clef` before p10 while the lead lines turn into a staff (8.3). Puzzles p10 to p12. Resting `c4.rest`.
+- **Chapter 4.** Loft. `c4.1`, choice, `c4.staff` and `c4.clef` before p10 while the lead lines turn into a staff (6.10). Puzzles p10 to p12. Resting `c4.rest`.
 - **Chapter 5.** Crypt. `c5.1`, choice, `c5.phrase` before p13. Puzzles p13 to p15. Resting `c5.rest`.
 - **Chapter 6.** Nave. `c6.1`, `c6.2`, `c6.chord` before p16. Puzzles p16, p17, p18. After p18: the ending.
 - **Ending.** `end.1` to `end.7`, with `end.4` (Mommy), `end.mia`, `end.luke`, `end.daddy` spoken from the doorway and village; the final picture is the whole window singing every pane's tune in a slow round, then her Great Song. Equal three buttons: Stay and look, Free play, Begin the story again (asks once, see section 8).
@@ -282,7 +282,7 @@ Pressing **Hint** moves one rung up, per puzzle. Rungs reset when she places a j
 After about **25 seconds** with no input on a puzzle, Pip hops to the Lamp and bobs twice (no sound but a faint glass tick). It does this at most twice per puzzle (second time after another 60 s) and never speaks. The old 5-second auto-nudge is deleted.
 
 ### 3.7 Boards per kind (what the slots look like)
-All slot sizes are 96 x 96 px at the landscape reference (scaled by the layout unit `u`, 6.2).
+Slot size at the landscape reference is 96 x 96 px for up to 6 slots and 76 x 76 px for 7 or 8 (never below 64 after scaling by the layout unit `u`, 6.4).
 | Kind | Board | Slots | Cursor | Notes |
 |---|---|---|---|---|
 | `sort` | **Steps**: a little stone stair rising left to right, one perch per step. | N steps, creatures stand on them. | none | The thread of 3.4. |
@@ -348,7 +348,7 @@ Each entry: what she sees and does, the one new idea, why that difficulty.
 - **p08 Twinkle, Long and Short (5).** Eight beat columns, Choir Badger, Fox, Owl, Robin. Target `[0,0,4,4,5,5,4]`, lens `[1,1,1,1,1,1,2]` (first line of Twinkle Twinkle). Not named until she is done (`done` line is generic). Unique; she knows the tune, so listening is joined by memory.
 - **p09 Eight Beats Your Own Way (6).** Eight beat columns, Choir Badger to Robin, chips: "Fill 8 beats", "Start on Do", "End on Do", "No twins in a row", "A long note", "Two short notes". **27,085** answers (by script). Idea: now it is hers; the rules are the frame, the tune is her choice. The chosen tune is the pane's thread.
 
-**Chapter 4, the organ loft (the staff).** The lead lines of the board turn into a staff (8.3). Even degrees sit on lines, odd degrees in spaces (Do on its own little ledge below, Re hanging below the bottom line). Mnemonic shown once in the grown-ups note only.
+**Chapter 4, the organ loft (the staff).** The lead lines of the board turn into a staff (6.10). Even degrees sit on lines, odd degrees in spaces (Do on its own little ledge below, Re hanging below the bottom line). Mnemonic shown once in the grown-ups note only.
 - **p10 Who Lives Here? (6).** Staff with three dark heads on lines, `[2,4,6]`. Choir Re to Ti. She puts a creature under each head; its bead rises to its own place on the staff in that column and fills the head if right. Idea: lines and spaces; reading. Unique, slot feedback.
 - **p11 Write It Down (7).** The Lamp plays Do Re Mi Re Do. Empty staff of 5 columns. She taps a column, a bead appears at Do's place, and ▲ ▼ move it; each move sings the new note. Whole feedback. Idea: writing music; the staff as a map from ear to eye. Unique.
 - **p12 Pip's Arch (7).** An unheard tune on the staff `[0,2,4,7,6,4,2,0]`; no Lamp sound until she is done. Choir all eight. She reads and fills; when complete it sings, and she learns by ear whether she read well. Idea: sight-reading including a ledger line (Do) and a space on top (high Do). Unique.
@@ -634,14 +634,14 @@ Three to five seed bubbles per big pane (ellipse r 1.2 to 2.5, `#FFF` at 0.35, s
 |---|---|---|---|
 | Home | 24, 24, 84, 84 | 24, 24, 84, 84 | 12, 12, 72, 72 |
 | Window / Sound | right edge -24: 72 each, y 24, 16 apart | same | 64 each, y 12 |
-| Chapter title | lettered in the stone at x 130 to 700, y 40, 32 px Andika 700 (not a box) | x 130 to 600, y 40 | not shown (the chapter name is on the Window and resting scenes) |
-| Board | 300, 118, 690, 326 | 24, 130, 720, 380 | 12, 156, 366, 270 (slots in two rows of 4, 88 px each) |
+| Chapter title | lettered in the stone at x 130 to 700, y 28, 28 px Andika 700 (not a box) | x 130 to 600, y 28 | not shown (the chapter name is on the Window and resting scenes) |
+| Board | 300, 160, 690, 290 | 24, 150, 720, 360 | 12, 156, 366, 270 (slots in two rows of 4, 88 px each) |
 | Controls (Lamp, Sing it, Undo, Hint), 84 each, labels beneath | 300, 460, spaced 48 apart, 84 x 106 | 288, 526, spaced 40 (right of Audrey) | 12, 434, 4 x 84 with 10 gaps, 84 x 104 |
 | Choir (8 perches, at most) | 270, 620, 736 x 124 (92 per creature) | 24, 880, 720 x 124 (90 each) | two rows of 4 (one row if 4 or fewer): 12, 548, 366 x 168 (84 each) |
 | Audrey (standing) | 20, 450, 250 x 300 (about 39 percent of H) | 24, 560, 250 x 300 (29 percent of H) | 12, 716, 104 x 124 (the phone is usable, not the reference: the quarter-height rule applies from 744 wide) |
 | Pip | 252, 100 (perches on the board's corner), 70 | 20, 126 | 300, 716 (next to Audrey, 60 px) |
-| Ask line | spoken and shown in a lead-edged parchment strip under the chapter title, x 300 to 990, y 84, 26 px, up to two lines | x 24 to 744, y 84 | y 88, x 12 to 378 (two lines, 24 px) |
-Audrey's head never sits behind the board or the choir. In Chapter 1 steps the board is wider and lower (x 300 to 990, y 220 to 560).
+| Ask line | spoken and shown in a lead-edged parchment strip under the chapter title, x 300 to 990, y 66 to 150, 26 px, up to two lines | x 24 to 744, y 80 to 144 | y 88, x 12 to 378 (two lines, 24 px) |
+Audrey's head never sits behind the board or the choir. In Chapter 1 the steps board is taller (x 300 to 990, y 160 to 560, the controls move to y 570 and the Choir is not shown because the creatures stand on the steps).
 For 1366 x 1024 and 744 x 1133 the same rules apply with `u` (landscape and portrait respectively); check the text holders against the longest line (`open.pip`, 12 words) and the longest chip word at every size.
 
 **Scene compositions** (landscape; portrait follows in the same sentence)
@@ -713,3 +713,181 @@ Reduced motion (`prefers-reduced-motion`): no sway, no flame flicker, no drips, 
 - `index.html`: `<meta name="theme-color" content="#1A1838">`, `html, body { background: #0B0A14; }`, the same description.
 - `src/games/twinkle-tunes/meta.js`: `name: 'Twinkle Tunes'`, `hue: '#7B3FC4'`, and a 160 x 150 `icon`: a lancet window silhouette (pointed arch) on `#0B0A14`, six jewel panes in two rows with lead 3, a faint glow beneath, three tiny gold note shapes drifting above.
 - `README.md`: a short description and the controls; remove "standalone iPad web game split out" wording that does not describe the game.
+
+### 6.10 The staff reveal (start of Chapter 4)
+On the organ desk board the coloured row bands fade out over 700 ms. Five of the horizontal lead lines thicken from 4 to 6 px and brighten to `--parchment`, the rest of the lead dissolves, so what remains is exactly a staff in the lead the child already knows. The treble clef draws itself in 900 ms (stroke-dashoffset) with its curl circling the second line (the G line) while `c4.clef` is spoken, and the Owl hops onto that line. Two short ledger stubs appear under the bottom line for Do and Re's places. Even degrees (Do, Mi, Sol, Ti) sit on a line, odd degrees (Re, Fa, La, high Do) sit in a space (Re hangs under the bottom line, high Do sits in the third space). Staff geometry (rows, bottom to top): `y(d) = base - d * (gap / 2)` with `gap = 36 px` at u = 1, so the 8 rows are 18 px apart and the five lines at degrees 2, 4, 6 plus the two extra (8 and 10) never needed. Drawing: lines at degrees 2, 4, 6 and two more lines at 8 and 10 as faint blank lines to complete five; heads are never placed above degree 7.
+(Test: `staffPos(d) === d` and `isOnLine(d) === (d % 2 === 0)` for `d` in 0..7.)
+
+## 7. Sound spec
+
+All sound goes through `withMix(audio, fn)` from `src/sound.js` (never directly to the context), so a sleeping context cannot swallow a note. Nothing waits for sound: with the gate's muted browser, no AudioContext, a blocked voice model, or the Sound toggle off, every screen advances exactly the same.
+
+**Instruments** (rebuild `tones.js`: keep `createVoices(audio)`, held notes, `note()` scheduling, `release`, the 8-voice cap and the unplug-after-400 ms rule; replace the voice set):
+| Id | Name (aria and label) | Recipe |
+|---|---|---|
+| `glass` (default) | Glass harmonica | Sine partials at 1.00, 2.32, 4.25, 6.63 with gains 1, 0.28, 0.10, 0.04 (the stretched partials of a rubbed wine glass), attack 18 ms, release 1.4 s, 5.2 Hz vibrato at 0.35 percent depth fading in after 200 ms. Held while a finger is down. |
+| `bell` | Chapel bell | The existing `bell()` voice, partials tuned 1, 2.0, 2.4, 3.0, 4.1; long decay 2.2 s. |
+| `harp` | Harp | Plucked: triangle plus a 6 ms bandpassed noise burst, exponential decay 1.3 s, a second octave-up partial at 0.25. (Replaces `box`.) |
+| `organ` | Soft organ | Partials 1, 2, 3, 4 at 1, 0.5, 0.25, 0.12 through a 2.4 kHz low-pass, attack 60 ms, held, release 0.3 s. (Replaces `piano`.) |
+| `choir` | Choir | Two formant band-pass filters at 300 Hz and 870 Hz ("oo") over a saw at the note, attack 120 ms, release 0.5 s, 0.4 percent chorus. (Replaces `kitty`: no meow glide.) |
+`xylo` is deleted. Ids saved in `prefs.voice`; unknown ids fall back to `glass`.
+**Creature breath**: every creature's note begins with a 14 ms band-passed noise tick (centre `900 + 160 * degree` Hz, gain 0.02), so each friend has its own little character while the pitches stay pure.
+**Room**: the stone nave. Dry into a compressor (threshold -22 dB, knee 14, ratio 2.2, attack 12 ms, release 0.28 s, make-up 1.02); a send with 14 ms pre-delay; early reflections `[0.019, 0.29]`, `[0.031, 0.20]`, `[0.043, 0.14]`, `[0.061, 0.09]` (seconds, gain); four damped combs at 0.041, 0.047, 0.059, 0.073 s with feedback 0.74 and a 1.8 kHz low-pass in each loop (about a 3 s tail); wet level 0.46 through a 2.4 kHz low-pass. The crypt (Ch 5) uses feedback 0.8 and wet 0.55; the garden (Ch 3) feedback 0.6 and wet 0.3 (open air); the tower (Ch 2) 0.64 and 0.34.
+**Levels**: single notes peak about -14 dBFS before the room; chord notes (p16, p17, p18 and Home/Away/Almost) 0.6 each; narration at the engine's own level; ambience at about -34 dBFS and ducked to 40 percent over 200 ms while a voice line or a note plays, back over 800 ms after.
+**Interface sounds** (very quiet, never melodic):
+| Event | Sound |
+|---|---|
+| Place a jewel | the creature's note, plus a lead "tink" (sine 2.4 kHz, 40 ms decay, gain 0.05) |
+| Undo / take away | the tink at 1.6 kHz, 30 ms |
+| Button press | a glass tick (sine 1.1 kHz, 25 ms, gain 0.03) |
+| Choice friend appears | that friend's note, soft |
+| Pane relights | its tune plays once (quiet), then a shimmer: three sines at the pane's glass-colour creature's note x1, x2, x3 rising over 1.2 s, gain 0.04 |
+| Wedge complete (resting scene) | a soft open fifth (Do and Sol) pad for 4 s |
+| Scene change | the lead wipe makes a faint paper-like noise sweep (band-passed noise, 300 ms, gain 0.02) |
+| Ending | the pad opens into all eight friends together as a C major chord with the octave, 8 s fade |
+**Ambient beds** (toggle "Ambience", default on; all built from noise and sines, tuned to C and G so they never clash with the singers): Title: soft wind and one far chapel bell (C5) every 20 s. Ch 1: rain (pink noise through a 3 kHz low-pass, droplet ticks) thinning to nothing over the chapter. Ch 2: wind (band-pass 400 Hz Q 0.7, level moving at 0.08 Hz) and a distant bell hum (C3 + G3). Ch 3: drip plops (sine 600 to 900 Hz, 90 ms, matched to the visual drips) over a hush. Ch 4: lamp hum (100 Hz sine) and a soft organ drone (C2 + G2). Ch 5: low drone (C2 + G2) with a slow filter, faint candle crackle, drips with the long crypt reverb. Ch 6: a choir pad (C3, E3, G3 sines, 0.05 Hz level swell). Free play: the nave pad only.
+**Narration** (`createVoice({ audio, game: 'twinkle-tunes' })`): `voice.speak(text, { who, respell: RESPELL })` with `who` from the line's speaker (section 2.5); `voice.cancel()` on every navigation; `voice.prepare(...)` with the next scene's lines (lowest priority). One line at a time. The first line of a puzzle is the `.ask`; the Lamp repeats it. Tapping the line text or a small speaker icon (72 px, labelled "Hear") repeats it. A **Voice** toggle in the Sound popover switches speech off; every line stays on screen; silent play is complete. The credit line goes in the grown-ups note: `VOICE_CREDIT` from `src/sound.js`.
+**Sound popover** (the Sound button): Voice on/off, Ambience on/off, five instrument buttons, each a lancet tile with a label; opens over the scene, closes on tap outside.
+
+## 8. Save schema and migration
+
+Storage key stays `sparkle-games:twinkle-tunes` (literal in `src/games/twinkle-tunes/save.js`; the gate greps `src/games/twinkle-tunes` for `'sparkle-...'` string literals and writes broken data there, so keep exactly one such literal and no other `'sparkle-...'` string in that folder).
+
+### 8.1 Version 2
+```js
+{
+  v: 2,
+  started: false,                 // true once Begin was pressed in a v2 game
+  chapter: 1,                     // 1..6, or 7 when the ending has been seen
+  scene: 'story',                 // 'story' | 'wake' | 'choice' | 'puzzle' | 'rest' | 'ending'
+  page: 0,                        // opening page or ending line index, for 'story' and 'ending'
+  puzzle: null,                   // id such as 'p03' when a puzzle is open, else null
+  work: { notes: [], lens: [], chords: [], order: [], hints: 0 },   // her unfinished arrangement
+  done: {},                       // { p01: { notes: [...], lens: [...], chords: [...], order: [...] }, ... }
+  awake: [],                      // degrees 0..7 of the singers she has woken
+  choices: { c2: null, c3: null, c4: null, c5: null },   // the friend she went to first, a creature id, or null
+  mended: { c2: false, c3: false, c4: false, c5: false },
+  songs: [],                      // her own songs: { id, notes, lens } up to 16
+  carols: [],                     // finished public-domain tunes (ids)
+  heart: null,                    // the Great Song: { notes, lens, chords } once the ending has been seen
+  prefs: { voice: 'glass', speech: true, ambience: true, duet: false }
+}
+```
+Everything is small JSON; total well under 8 kB.
+
+### 8.2 Sanitising (never trust `v`, never throw)
+`sanitize(raw)` builds a fresh default and copies in only what has the right type:
+- `raw` not a plain object: default (a new game).
+- `chapter`: an integer 1 to 7 else 1. `scene`: one of the six strings else `'story'`. `page`: integer 0 to 20 else 0. `puzzle`: a known id whose chapter equals `chapter` else null (and then `scene` falls back to `'story'` if it was `'puzzle'`).
+- `work.notes` and `lens`: arrays of integers 0..7 and 1..2, trimmed to the puzzle's slot count; `chords`: values in `I`, `IV`, `V`; `order`: a permutation of the puzzle's shard indexes or empty; `hints`: integer 0 to 99.
+- `done`: only keys of known puzzle ids, each value sanitised like `work`, and only if that answer passes `check(puzzle, answer)` (a corrupted answer is dropped, the pane goes dark; never a crash).
+- `awake`: unique integers 0..7. `choices`: each one of the two creature ids offered by that chapter or null. `mended`: booleans. `songs`: at most 16 entries with `notes` (1 to 16 integers 0..7) and `lens` of the same length; ids regenerated if duplicated. `carols`: unique ids from the ten carols. `heart`: sanitised like `done.p18` or null. `prefs.voice`: one of the five instrument ids else `glass`; the others booleans.
+- The gate's bad saves are covered: `{"v":2,"chapter":"zz","done":7,"progress":null}` gives chapter 1, `done {}`, everything else default; truncated JSON `{"v":99,"x":[1,` throws in `JSON.parse` inside a try and gives a new game.
+- Storage that throws (the gate blocks `getItem`, `setItem`, `removeItem`): `localStore()` wraps access; if loading throws, use the in-memory default; if saving throws, keep playing and remember the state in memory (a `saved` flag in the hook shows `false`).
+Autosave (debounced 150 ms, and immediately on `visibilitychange` hidden and `pagehide`) after: placing, undoing, solving, waking a singer, a choice, mending, keeping a song, finishing a carol, changing a preference, changing scene.
+
+### 8.3 Resume
+- Reload on a puzzle: `scene 'puzzle'`, `puzzle` set and `work` restored (jewels reappear on their slots, hints counter kept). The target tune does not auto-play on restore; Audrey takes the *listening* pose and the Lamp is the first suggestion (Pip glances at it).
+- Reload in the story, the wake scene, a choice or the ending: back to that page.
+- Title **Continue** shows only when `started` is true; **New game** (only with a started save) opens a small picture-and-voice confirm (`new.ask`, a dark window and a lantern icon, two equal buttons, **Yes, start again** and **Keep my story**) and, on yes, writes the default and starts at the first opening page. **Begin** shows when there is no started save.
+
+### 8.4 Migration from v1
+v1 is `{ v: 1, voice, shelf, done: [songIds], echoTier, duet? }` (detected by a numeric `shelf` or `echoTier` or an array `done`, not by `v`).
+| v1 field | v2 |
+|---|---|
+| `voice` bell, box, piano, xylo, kitty | `prefs.voice` bell, harp, organ, glass, choir |
+| `done` song ids | `carols`, keeping only `star lamb boat buns bridge frere oldman joy bells lullaby` |
+| `duet` | `prefs.duet` |
+| `shelf`, `echoTier` | dropped |
+| (no story) | `started: false`, so the title shows **Begin**, and Free play opens her carols with their lit medallions |
+The migrated value is written back as v2 on the first autosave. A test feeds a real v1 payload.
+
+## 9. Modules, tests, hook, play script
+
+### 9.1 Files
+Delete: `src/kit/wood.js`, `src/kit/physics.js`, `src/games/twinkle-tunes/room.js`, `show.js`, `art.js`, `echo.js`, `keys.js`, `tunes.js` (its `advanceTune` moves into `carols.js`), `style.css` (rewritten), `public/fonts/fredoka-700.woff2`, `public/fonts/OFL.txt`, the `matter-js` dependency in `package.json` and the lockfile, and the tests `test/kit-physics.test.js`, `test/kit-wood.test.js`, `test/twinkle-tunes-echo.test.js`, `test/twinkle-tunes-room.test.js`, `test/twinkle-tunes-keys.test.js`, plus whatever in `test/twinkle-tunes.test.js` and `test/twinkle-tunes-progress.test.js` refers to removed code. Keep `src/kit/touch.js`, `src/kit/motion.js`, `src/press.js` and their tests, and every `voice-*` and `audio-session` test. Do not touch `public/voice/**`, `src/voice/**` (except the one narrator entry), `src/audio.js`, `src/gesture.js`, `src/guards.js`, `src/pwa.js`, `src/sound.js`, `vercel.json`.
+Add `src/ready.js` (copy of `sparkle-studio/shared/ready.js`) and `test/ready.test.js` (copy of `shared/ready.test.js`). `src/main.js` ends with `whenStyled(() => mount(root, { audio, onHome }));` (keep guards, voice input, service worker, audio creation as now). The stage has a `ResizeObserver` that calls `layout()`; `window.resize` too.
+
+New files under `src/games/twinkle-tunes/`:
+| File | Job |
+|---|---|
+| `game.js` | `mount(root, { audio, onHome })`: builds the stage, owns the scene state machine and the autosave, destroys timers and listeners on unmount. Under about 400 lines; the rest is split. |
+| `data/puzzles.js`, `data/lines.js`, `data/creatures.js`, `data/carols.js`, `data/chapters.js` | The verified data (4.6, 2.5), creature table (2.1), the ten carols (from the old `songs.js`, minus `farm` and `moon`), chapter table (2.2 and 5.4). |
+| `logic/check.js` | `check(puzzle, work)` and rule evaluators, a port of the reference in `docs/design/puzzles.mjs`. Pure. |
+| `logic/solve.js` | The search used by the hint ladder and the tests: `completions(puzzle, work)`, `anySolution`, `countSolutions`. Pure. |
+| `logic/hints.js` | The ladder state machine: `nextRung(state)`, `hintNote(puzzle, work)`, the 25 s idle schedule. Pure with an injected clock. |
+| `logic/staff.js` | `staffPos`, `isOnLine`, row y, ledger stubs. |
+| `logic/music.js` | `degreeFreq`, chord tones (`CHORDS`), `chordUnder`, phrase scheduling (from the old `music.js` and `songs.js`). |
+| `logic/save.js` | key, `defaultSave`, `sanitize`, `migrate`, `load`, `store`, guarded storage. |
+| `audio/voices.js`, `audio/room.js`, `audio/ambient.js`, `audio/ui.js` | Instruments (7), room, beds, interface sounds. |
+| `view/layout.js` | `layout()` and the rect table (6.4). |
+| `view/glass.js` | SVG helpers: `lead()`, `pane()`, filters (`glass`, `glassDark`, `wob`), gradients, solder. |
+| `view/light.js` | Canvas: bloom, spill, rays, motes, vignette, with `lighter` compositing. |
+| `view/stone.js`, `view/rose.js` | Stone background, the rose window (5.1) and its small icon. |
+| `view/creature.js`, `view/girl.js`, `view/pip.js`, `view/cast.js` | Characters with states (6.6). |
+| `view/board.js`, `view/choir.js`, `view/chips.js`, `view/staff.js`, `view/steps.js`, `view/shards.js`, `view/chords.js` | Interactive pieces (3.7). |
+| `view/hud.js`, `view/buttons.js` | Lancet tiles, primary tiles, popover. |
+| `scenes/title.js`, `story.js`, `wake.js`, `choice.js`, `puzzle.js`, `panecard.js`, `rest.js`, `window.js`, `free.js` (with `loom.js`, `carols.js`), `ending.js`, `notes.js` | One module per screen: `enter(ctx)`, `leave()`. |
+| `scenes/places/*.js` | Six place painters (porch, tower, garden, loft, crypt, nave): backdrop, mid, props, light spec. |
+| `dev/hook.js` | `window.__sparkleTest` (9.3). |
+| `style.css` | Tokens (6.1), `@font-face`, layout from `--u`, everything else is SVG. |
+Also: `scripts/play.mjs` (9.4), `scripts/make-icons.mjs` (6.9), `public/` icon and font changes, `README.md`.
+Bundle: no new runtime dependency (`matter-js` goes); the target is well below 900 kB (the current total is 168 kB, 54 kB gzip).
+
+### 9.2 Tests (`npm test`, node:test)
+1. `puzzles.test.js`: for all 18 puzzles, the stored solution passes `check`; the counted number of solutions equals the numbers in 4.5 (p02 140, p09 27085, p13 8, p14 146, p15 1, p16 4, p17 4, p18 180 over 300 melodies; the rest 1); no puzzle has 0; `solution2` of p02 passes; every `tray` degree is 0..7; every phrase/shard note is 0..7.
+2. `check.test.js`: each rule type has a passing and a failing case; `check` of an empty or wrong-length answer is false and never throws; harmonise and great reject a chord that does not hold the strong note.
+3. `solve.test.js`: `completions` from every prefix of a stored solution contains that solution; `hintNote` returns a creature that keeps the puzzle solvable (for each puzzle and each prefix, a completion exists after placing the hinted note).
+4. `hints.test.js`: ladder rises 1, 2, 3 and resets on a placement; idle schedule gives wiggles at 25 s and 85 s only, never a third; no wiggle while a finger is down.
+5. `lines.test.js`: every line is at most 12 words; no line contains the English verb "do" (the syllable "Do" capitalised is allowed); every `who` is a known speaker; `{X}` and `{Y}` appear only where listed; every puzzle has `ask` and `done` lines; `RESPELL` maps the seven syllables; no line is cut with an ellipsis; the longest line is `open.pip` (12).
+6. `staff.test.js`: `staffPos(d) === d`; lines for even `d`; the ledger need for `d` 0 and 1.
+7. `save.test.js`: default; v1 migration (a real v1 payload); the two gate payloads; truncated JSON; storage that throws on get, set and remove; unknown chapter and puzzle ids; an answer that fails `check` is dropped; `songs` capped at 16; round trip of a full save.
+8. `carols.test.js`: the ten carols' degrees are 0..7, no `farm` or `moon`, `advanceTune` and `phraseOwner` behave as before (ported tests).
+9. `layout.test.js`: for 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844, no two rects of the table intersect, every control is at least 64 px, everything lies inside the safe area; labels of 15 px or more fit their tile (measured by a font-metrics stub with the longest label per tile).
+10. `ready.test.js` (copied), the existing voice, audio, touch and motion tests unchanged.
+11. A browser test in `scripts/play.mjs` (9.4), run by the gate.
+12. Visual checks by the engineer, at 1024x768, 768x1024, 1366x1024, 744x1133, 390x844: no overlap, no clipped text, the longest line in every text holder (`open.pip`, `p06.ask`, the longest chip word `Question ends away from home`), Audrey at about a quarter of the screen height or more from 744 wide, Pip never covers her face, nothing covers the moon on the title.
+
+### 9.3 `window.__sparkleTest` (set in `dev/hook.js`, installed by `mount`, removed on unmount; it never changes the game)
+```js
+window.__sparkleTest = {
+  state(),            // { screen: 'title'|'story'|'wake'|'choice'|'puzzle'|'pane'|'rest'|'window'|'free'|'ending'|'notes'|'confirm',
+                      //   chapter, puzzle, kind, slots, filled, solved, awake, done: [ids], hints, mode: 'land'|'port'|'phone',
+                      //   saved: boolean, save: <sanitised save object copy> }
+  rect(target),       // { x, y, w, h, cx, cy } in viewport pixels, or null if not on screen. target is a name string:
+                      //   'begin' 'continue' 'new' 'free' 'grownups' 'home' 'next' 'skip' 'go' 'lamp' 'sing' 'undo' 'hint'
+                      //   'window' 'sound' 'stay' 'nextChapter' 'yes' 'keep' 'close'
+                      //   or an object: { slot: i } { creature: degree } { lump: i } { step: i } { cell: i } { chord: 'I'|'IV'|'V' }
+                      //   { shard: i } { choice: creatureId } { column: i } { up: true } { down: true } { short: true } { long: true }
+  next(),             // the next real input that moves the game toward the stored solution, never performing it:
+                      //   { type: 'tap', at: {x, y}, why } | { type: 'drag', from: {x, y}, to: {x, y}, why } | null
+  solution(),         // the stored solution of the open puzzle, or null
+}
+```
+`next()` uses the same search as the hint ladder (a completion consistent with what is on the board, else the stored solution), so it works from any state, including after a reload.
+
+### 9.4 `scripts/play.mjs` (the gate contract)
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved, continued, reset }`.
+1. Wait for `__sparkleTest` (poll `window.__sparkleTest` for up to 5 s). `shot('title')`. Assert `state().screen === 'title'`.
+2. Fresh storage: tap `begin`. Tap `next` through the seven opening pages (assert the screen becomes `wake`). In `wake`, tap `{ lump: 0 }`, `{ lump: 2 }`, `{ lump: 4 }` (Badger, Hare, Owl), tap `go`.
+3. `puzzleLoop(id)`: while `state().screen === 'puzzle'` and not `solved`: `const a = __sparkleTest.next()`; perform it with `tap` or `drag` (real pointer input), wait 250 ms; assert progress or fail with `state()`. When the pane card shows (`screen === 'pane'`), `shot('pane')`, tap `next`.
+4. Solve **p01** (sort: two drags) and **p02** (four taps on creatures). `solved = 2`. Take screenshots at each step (title, wake, p01, pane, p02).
+5. Open p03, place one jewel by `next()` (one drag). Assert `state().save.work` records it (and is not `solved`). `await reload()`.
+6. After reload assert `screen === 'title'` and a `continue` rect exists; tap it; assert `screen === 'puzzle'`, `puzzle === 'p03'`, `filled` is what it was; set `continued = true`.
+7. Return to the title (tap `home` is not possible: Home leaves to the hub; instead `await reload()`), tap `new`, assert `screen === 'confirm'`, tap `yes`, assert `screen === 'story'`, `state().save.done` empty and `chapter === 1`; set `reset = true`.
+8. Return `{ solved: 2, continued: true, reset: true }`. The whole run must finish in under about 50 seconds per cell (four cells share six minutes): no waits on audio; the lead wipe and the pane sequence accept the next tap immediately.
+Notes for the build: the gate blocks `.wasm` and `.onnx` and mutes audio; narration must fall back silently. It checks that every external request is absent, all targets reported small (under 60 px) as warnings, the page does not scroll, the first 80 `button`, `canvas` and `svg` elements have the same sizes with a 500 ms late stylesheet (so create the DOM in one deterministic order, no random element counts; seed everything), a broken or throwing storage does not blank the app, the service worker installs, and the offline reload is non-empty.
+
+### 9.5 Build order (each bullet is one to three commits; commit as you go)
+1. Fonts and tokens, `ready.js`, delete wood and physics, empty stage that builds; `sw.js` paths; icons and manifest colours. 2. `save.js` with sanitising and migration plus tests. 3. `check.js`, `solve.js`, puzzle data, tests with counts. 4. `lines.js` and its lint test. 5. `layout.js` and rect tests. 6. `glass.js`, `stone.js`, `light.js`: the porch backdrop with real light; look and improve round 1. 7. Audrey, Pip, then the eight singers, one commit each state; round 2. 8. Buttons, HUD, board, choir, slots; drag and tap placement. 9. Title scene and the story pages. 10. Wake scene and puzzle p01 end to end (steps). 11. Pane sequence and card, rose window, resting scene; round 3. 12. Hints, idle wiggle, undo. 13. p02, p03, then the other kinds one at a time: echo (p04 to p06, ghost beads), beats (p07 to p09), staff (p10 to p12, including the reveal), order (p13), chips and rule puzzles (p14, p15), chords (p16 to p18). Commit after each puzzle with its scene. 14. The other five places, one commit each, and their ambience. 15. Choice scenes and mending. 16. Window screen and replay. 17. Free play: Play, Carols, Loom, saved songs, replace flow. 18. Ending scene. 19. Sound: instruments, room, ambience, interface sounds. 20. Pause offer, grown-ups note, new game confirm. 21. `play.mjs`, `__sparkleTest`, gate; fix every WARN. 22. Round 4 of art at all five viewports; the Bible's repeated-defect checklist (labels in frames, Audrey size and consistency, no clipped lines, clothes and faces). 23. README, icons, hub tile.
+The repo must build at each commit where practical; never amend, squash or rebase; do not push.
+
+### 9.6 Grown-ups note (text for the corner panel)
+- **What this teaches.** Hearing high and low; the eight notes of a scale and their names (Do Re Mi); steps and skips; long and short notes; the five-line staff; phrases, and the feeling of question and answer; chords (Home, Away, Almost are the I, IV and V chords of C major); and making a tune under rules. Everything is in C major on the white keys, with real public-domain melodies (Ode to Joy, Twinkle Twinkle, Mary Had a Little Lamb, Jingle Bells, Frere Jacques and others).
+- **A question to talk about.** "Which friend do you want to hear first, and why? What does the quiet one sound like when the loud one stops?"
+- **Away from the screen.** Hum a tune together and take turns finishing each other's phrases: one asks (stop on a note that wants to go on), one answers (come home on Do).
+- **Credits.** Tunes are public domain. Fonts: Uncial Antiqua and Andika (SIL Open Font Licence, see the licence files). The voices are made by a computer (Supertonic 3).
+- **Note names, for a grown-up.** Do C, Re D, Mi E, Fa F, Sol G, La A, Ti B. On the staff, E G B sit on lines and F A C in spaces. The treble clef's curl circles the G line.
+
+### 9.7 Notes on the gate
+Reading `qa/gate.mjs` I found nothing to edit. Two things worth knowing: the gate grabs storage keys by a regex over all JS in `src/games/twinkle-tunes` (any other `'sparkle-...'` literal there would be written with garbage, harmless but wasteful), and its late-stylesheet check compares element sizes of the first 80 `button`, `canvas` and `svg` nodes, so the title must build the same nodes in the same order every time.
