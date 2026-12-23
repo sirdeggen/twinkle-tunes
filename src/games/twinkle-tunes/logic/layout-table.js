@@ -21,6 +21,9 @@ export const LAYOUT = {
     stones: R(288, 676, 184, 100), chordTray: R(288, 676, 456, 66),
     choir: R(24, 880, 720, 124), audrey: R(24, 590, 240, 290),
   },
+  // the shattered song: two shelf rows of big pieces need the tall board
+  landShards: { board: R(300, 160, 690, 440), audrey: R(16, 500, 240, 250) },
+  portShards: { board: R(24, 196, 720, 520), lamp: R(288, 730, 84, 106), sing: R(412, 730, 84, 106), undo: R(536, 730, 84, 106), hint: R(660, 730, 84, 106), audrey: R(24, 730, 240, 280) },
   portTall: { board: R(24, 196, 720, 430), lamp: R(288, 640, 84, 106), sing: R(412, 640, 84, 106), undo: R(536, 640, 84, 106), hint: R(660, 640, 84, 106), chordTray: R(288, 758, 456, 66), audrey: R(24, 650, 240, 230) },
   portSteps: { board: R(24, 196, 720, 520), lamp: R(288, 730, 84, 106), sing: R(412, 730, 84, 106), undo: R(536, 730, 84, 106), hint: R(660, 730, 84, 106), audrey: R(24, 730, 240, 280) },
   phone: {
@@ -70,7 +73,7 @@ export function resolve(mode, variant = null) {
 }
 export function problems() {
   const out = [];
-  for (const [mode, variant, group] of [['land', null, 'default'], ['land', 'Steps', 'steps'], ['land', 'Tall', 'tall'], ['port', null, 'default'], ['port', 'Steps', 'steps'], ['port', 'Tall', 'tall'], ['phone', null, 'default'], ['phone', 'Low', 'low'], ['phone', 'Beats', 'beats'], ['phone', 'Steps', 'steps'], ['phone', 'Shards', 'shards'], ['phone', 'Tall', 'tall']]) {
+  for (const [mode, variant, group] of [['land', null, 'default'], ['land', 'Steps', 'steps'], ['land', 'Shards', 'shards'], ['land', 'Tall', 'tall'], ['port', null, 'default'], ['port', 'Steps', 'steps'], ['port', 'Shards', 'shards'], ['port', 'Tall', 'tall'], ['phone', null, 'default'], ['phone', 'Low', 'low'], ['phone', 'Beats', 'beats'], ['phone', 'Steps', 'steps'], ['phone', 'Shards', 'shards'], ['phone', 'Tall', 'tall']]) {
     const [W, H] = REF[mode];
     const r = resolve(mode, variant);
     // stones, chordTray and the choir's chord row are used one at a time; check them against everything else separately
