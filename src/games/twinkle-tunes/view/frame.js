@@ -12,12 +12,20 @@ export function boardFrame(w, h, { palette = 'porch', t = 30, u = 1, seed = 3, l
   const inner = `M${ix} ${iy + 10} Q${ix} ${iy} ${ix + 10} ${iy} H${ix + iw - 10} Q${ix + iw} ${iy} ${ix + iw} ${iy + 10} V${iy + ih - 10} Q${ix + iw} ${iy + ih} ${ix + iw - 10} ${iy + ih} H${ix + 10} Q${ix} ${iy + ih} ${ix} ${iy + ih - 10} Z`;
   const stones = ashlar(0, 0, w, h, { seed, bw: 96 * u, bh: 52 * u, lit, dark, at: { x: w * 0.3, y: 0, r: w }, clip: false, id });
   const lattice = [];
-  const cw = 64 * u; const ch = 64 * u; let panes = '';
+  // a different pattern of lead for each place: diamonds, tall lozenges, roundels, quarries, small diamonds, wide lozenges
+  const PAT = { porch: ['diamond', 64, 64], tower: ['diamond', 50, 86], garden: ['round', 66, 66], loft: ['quarry', 58, 58], crypt: ['diamond', 44, 44], nave: ['diamond', 100, 54] };
+  const [shape, cwp, chp] = PAT[palette] || PAT.porch;
+  const cw = cwp * u; const ch = chp * u; let panes = '';
   const rr = rng(seed + 40);
-  for (let row = -1; row * ch * 0.5 < ih + ch; row++) {
+  if (shape === 'round') panes += `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="url(#f-${palette}-3)"/>`;
+  const rowStep = shape === 'diamond' ? ch * 0.5 : ch;
+  for (let row = -1; row * rowStep < ih + ch; row++) {
     for (let col = -1; col * cw < iw + cw; col++) {
-      const cx = ix + col * cw + (row % 2 ? cw / 2 : 0); const cy = iy + row * ch * 0.5;
-      const k = Math.floor(rr() * 4.2) % 4; const pts = [[cx, cy - ch / 2], [cx + cw / 2, cy], [cx, cy + ch / 2], [cx - cw / 2, cy]];
+      const off = shape === 'diamond' && row % 2 ? cw / 2 : shape === 'round' && row % 2 ? cw / 2 : 0;
+      const cx = ix + col * cw + off + (shape === 'quarry' ? cw / 2 : 0); const cy = iy + row * rowStep + (shape === 'quarry' ? ch / 2 : 0);
+      const k = Math.floor(rr() * 4.2) % 4;
+      if (shape === 'round') { const r = cw * 0.4; panes += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#f-${palette}-${k})"/>`; lattice.push(`M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`); continue; }
+      const pts = shape === 'quarry' ? [[cx - cw / 2, cy - ch / 2], [cx + cw / 2, cy - ch / 2], [cx + cw / 2, cy + ch / 2], [cx - cw / 2, cy + ch / 2]] : [[cx, cy - ch / 2], [cx + cw / 2, cy], [cx, cy + ch / 2], [cx - cw / 2, cy]];
       panes += `<polygon points="${pts.map((q) => q.join(',')).join(' ')}" fill="url(#f-${palette}-${k})"/>`;
       lattice.push(`M${pts[0].join(' ')} L${pts[1].join(' ')} L${pts[2].join(' ')} L${pts[3].join(' ')} Z`);
     }

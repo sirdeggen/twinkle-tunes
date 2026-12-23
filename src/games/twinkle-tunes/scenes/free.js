@@ -164,9 +164,9 @@ export function enter(app, { from = 'title' } = {}) {
     app.at(ask, app.askRect());
     const choirH = 150 * u; const cy = H - choirH - 8 * u;
     // rose behind everything, centred in the upper part
-    const avail = cy - (m === 'land' ? 84 * u : 190 * u) - (m === 'land' ? 0 : 130 * u);
+    const avail = cy - (m === 'land' ? 104 * u : 190 * u) - (m === 'land' ? 0 : 130 * u);
     const size = Math.min(W * (m === 'land' ? 0.5 : 0.82), avail * 620 / 656, Math.min(W, H) * 0.7);
-    const rx = m === 'land' ? W * 0.58 : W / 2; const rtop = (m === 'land' ? 84 * u : 190 * u) + 36 * size / 620;
+    const rx = m === 'land' ? W * 0.58 : W / 2; const rtop = (m === 'land' ? 104 * u : 190 * u) + 36 * size / 620;
     Object.assign(roseEl.style, { left: `${rx - size / 2}px`, top: `${rtop - 36 * size / 620}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
     const spec = s.painted.light; s.roseWin = spec.windows.length; spec.windows.push({ rect: { x: rx - size / 2, y: rtop, w: size, h: size }, bloom: ['rgba(255,200,140,.28)', 'rgba(140,80,220,.12)'], panes: [] });
     spec.floor = { x: rx - size * 0.7, y: H * 0.62, w: size * 1.4, h: H * 0.5 }; s.light.set(spec); drawRose();

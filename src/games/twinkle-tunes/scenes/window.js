@@ -51,7 +51,7 @@ export function enter(app, { from = 'title' } = {}) {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
     const bhT = 106 * u; const askH = (mode === 'land' ? 76 : mode === 'phone' ? 104 : 78) * u;
     let size; let rtop;
-    if (mode === 'land') { const top = app.rect('ask').y + askH + 10 * u; size = Math.min(Math.min(W, H) * 0.74, (H - bhT - 24 * u - 12 * u - top) * 620 / 656); rtop = top + 36 * size / 620; app.at(ask, app.ref(124, 66, 696, 76)); }
+    if (mode === 'land') { const top = app.rect('ask').y + askH + 26 * u; size = Math.min(Math.min(W, H) * 0.74, (H - bhT - 24 * u - 12 * u - top) * 620 / 656); rtop = top + 36 * size / 620; app.at(ask, app.ref(124, 66, 696, 76)); }
     else { const top = 72 * u; const avail = H - bhT - 24 * u - 12 * u - top - askH - 12 * u; size = Math.min(W * 0.84, avail * 620 / 656); rtop = top + 36 * size / 620 + 6; app.at(ask, { x: 24 * u, y: rtop + size * 1.02 + 8 * u, w: W - 48 * u, h: askH }); }
     const cy = rtop + size / 2;
     Object.assign(roseEl.style, { left: `${W / 2 - size / 2}px`, top: `${rtop - 36 * size / 620}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
