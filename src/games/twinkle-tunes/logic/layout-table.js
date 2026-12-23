@@ -1,5 +1,5 @@
-// Reference layout rectangles (x, y, w, h) at the reference sizes. The build scales them by u and centres them;
-// uniform scaling keeps every property checked here. Run: node docs/design/layout.mjs
+// Reference layout rectangles (x, y, w, h) at the reference sizes. The stage scales them by u and centres them;
+// uniform scaling keeps every property checked here. problems() is run by test/layout.test.js.
 export const REF = { land: [1024, 768], port: [768, 1024], phone: [390, 844] };
 const R = (x, y, w, h) => ({ x, y, w, h });
 export const LAYOUT = {
@@ -52,4 +52,22 @@ export function problems() {
   }
   return out;
 }
-if (import.meta.url === `file://${process.argv[1]}`) { const p = problems(); console.log(p.length ? p.join('\n') : 'LAYOUT OK'); process.exit(p.length ? 1 : 0); }
+
+/** Which of the three layouts a viewport uses. */
+export function modeFor(W, H) {
+  if (W >= H) return 'land';
+  return Math.min(W, H) < 560 ? 'phone' : 'port';
+}
+
+/** The unit, and where the reference box sits, for a viewport. */
+export function frameFor(W, H) {
+  const mode = modeFor(W, H);
+  const [rw, rh] = REF[mode];
+  const u = Math.min(W / rw, H / rh);
+  return { mode, u, ox: (W - rw * u) / 2, oy: (H - rh * u) / 2, W, H };
+}
+
+/** A reference rectangle scaled and centred for a viewport. */
+export function place(frame, r) {
+  return { x: frame.ox + r.x * frame.u, y: frame.oy + r.y * frame.u, w: r.w * frame.u, h: r.h * frame.u };
+}

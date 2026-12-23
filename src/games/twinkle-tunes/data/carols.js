@@ -5,7 +5,7 @@
 
 const p = (notes, beats, chord) => (chord ? { notes, beats, chord } : { notes, beats });
 
-export const SONGS = [
+export const CAROLS = [
   {
     id: 'star',
     label: 'Twinkle Twinkle Little Star',
@@ -65,18 +65,6 @@ export const SONGS = [
     ],
   },
   {
-    // Old MacDonald sits in F here, so it needs no black keys.
-    id: 'farm',
-    label: 'Old MacDonald',
-    bpm: 116,
-    phrases: [
-      p([3, 3, 3, 0, 1, 1, 0], [1, 1, 1, 1, 1, 1, 2], 'IV'),
-      p([5, 5, 4, 4, 3], [1, 1, 1, 1, 3]),
-      p([0, 3, 3, 3, 0, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 2], 'IV'),
-      p([5, 5, 4, 4, 3], [1, 1, 1, 1, 3]),
-    ],
-  },
-  {
     // The last line ("din, dan, don") is sung an octave up to stay on the keys.
     id: 'frere',
     label: 'Frère Jacques',
@@ -128,22 +116,6 @@ export const SONGS = [
     ],
   },
   {
-    // Au clair de la lune, in F so it needs no black keys.
-    id: 'moon',
-    label: 'Au Clair de la Lune',
-    bpm: 100,
-    phrases: [
-      p([3, 3, 3, 4, 5, 4], [1, 1, 1, 1, 2, 2]),
-      p([3, 5, 4, 4, 3], [1, 1, 1, 1, 4]),
-      p([3, 3, 3, 4, 5, 4], [1, 1, 1, 1, 2, 2]),
-      p([3, 5, 4, 4, 3], [1, 1, 1, 1, 4]),
-      p([4, 4, 4, 4, 1, 1], [1, 1, 1, 1, 2, 2], 'ii'),
-      p([4, 3, 2, 1, 0], [1, 1, 1, 1, 4]),
-      p([3, 3, 3, 4, 5, 4], [1, 1, 1, 1, 2, 2]),
-      p([3, 5, 4, 4, 3], [1, 1, 1, 1, 4]),
-    ],
-  },
-  {
     id: 'lullaby',
     label: 'Brahms Lullaby',
     bpm: 84,
@@ -162,16 +134,16 @@ export const SONGS = [
 ];
 
 export const SHELVES = [
-  { id: 'dawn', songs: ['star', 'lamb', 'boat'] },
-  { id: 'day', songs: ['buns', 'bridge', 'farm'] },
-  { id: 'sunset', songs: ['frere', 'oldman', 'joy'] },
-  { id: 'night', songs: ['bells', 'moon', 'lullaby'] },
+  { id: 'dawn', name: 'Dawn', songs: ['star', 'lamb', 'boat'] },
+  { id: 'day', name: 'Day', songs: ['buns', 'bridge', 'frere'] },
+  { id: 'sunset', name: 'Sunset', songs: ['oldman', 'joy'] },
+  { id: 'night', name: 'Night', songs: ['bells', 'lullaby'] },
 ];
 
-export const SONG_IDS = SONGS.map((song) => song.id);
+export const SONG_IDS = CAROLS.map((song) => song.id);
 
 export function songById(id) {
-  return SONGS.find((song) => song.id === id) || null;
+  return CAROLS.find((song) => song.id === id) || null;
 }
 
 export function shelfOf(id) {
@@ -213,19 +185,19 @@ export function scheduleRange(flat, from, to, bpm = flat.bpm) {
   return out;
 }
 
-// Dots for the note path: time runs left to right, higher friends sit higher.
-export function layoutPhrase(notes, beats, { width, height, pad = 16 }) {
-  const total = beats.reduce((sum, beat) => sum + beat, 0) || 1;
-  const innerW = Math.max(1, width - pad * 2);
-  const innerH = Math.max(1, height - pad * 2);
-  let at = 0;
-  return notes.map((note, index) => {
-    const mid = at + beats[index] / 2;
-    at += beats[index];
-    return {
-      x: pad + (mid / total) * innerW,
-      y: pad + innerH - (note / 7) * innerH,
-      note,
-    };
-  });
+export const CAROL_IDS = CAROLS.map((c) => c.id);
+export const carolById = songById;
+
+/** Move one step along a tune: only the right note advances. */
+export function advanceTune(notes, step, played) {
+  if (!Number.isInteger(step) || step < 0 || step >= notes.length) return { step, done: step >= notes.length, advanced: false };
+  if (played !== notes[step]) return { step, done: false, advanced: false };
+  const next = step + 1;
+  return { step: next, done: next >= notes.length, advanced: true };
+}
+
+// Duet: phrases take turns between the amber and the cobalt lamp.
+export function phraseOwner(index, duet) {
+  if (!duet) return null;
+  return index % 2 === 0 ? 'amber' : 'cobalt';
 }

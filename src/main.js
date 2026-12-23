@@ -2,6 +2,7 @@ import './style.css';
 import { mount } from './games/twinkle-tunes/game.js';
 import { installGuards } from './guards.js';
 import { registerServiceWorker } from './pwa.js';
+import { whenStyled } from './ready.js';
 import { createAudio } from './sound.js';
 import { installVoiceInput } from './voice/system.js';
 
@@ -17,8 +18,4 @@ function onHome() {
   window.location.href = HUB_URL;
 }
 
-mount(root, { audio, onHome });
-
-if (import.meta.env.DEV) {
-  window.__sparkleAudio = audio;
-}
+whenStyled(() => mount(root, { audio, onHome }));

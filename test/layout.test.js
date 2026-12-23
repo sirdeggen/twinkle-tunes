@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { LAYOUT, frameFor, modeFor, place, problems, resolve } from '../src/games/twinkle-tunes/logic/layout-table.js';
+
+test('the reference rectangles do not overlap, stay on screen and are 64 px or more', () => {
+  assert.deepEqual(problems(), []);
+});
+
+test('every size keeps its controls on screen, 64 px or more, and centred', () => {
+  for (const [W, H] of [[1024, 768], [768, 1024], [1366, 1024], [744, 1133], [390, 844]]) {
+    const f = frameFor(W, H);
+    for (const variant of [null, 'Steps']) {
+      if (f.mode === 'phone' && variant) continue;
+      const r = resolve(f.mode, variant);
+      for (const name of ['home', 'sound', 'window', 'lamp', 'sing', 'undo', 'hint']) {
+        if (!r[name]) continue;
+        const q = place(f, r[name]);
+        assert.ok(q.x >= -0.5 && q.y >= -0.5 && q.x + q.w <= W + 0.5 && q.y + q.h <= H + 0.5, `${W}x${H} ${name} on screen`);
+        assert.ok(Math.min(q.w, q.h) >= 63.5, `${W}x${H} ${name} is ${q.w.toFixed(0)}x${q.h.toFixed(0)}`);
+      }
+    }
+  }
+});
+
+test('modes follow the screen shape', () => {
+  assert.equal(modeFor(1024, 768), 'land'); assert.equal(modeFor(768, 1024), 'port'); assert.equal(modeFor(390, 844), 'phone'); assert.equal(modeFor(744, 1133), 'port');
+  assert.ok(LAYOUT.land.home.w >= 84);
+});
+
+test('Audrey stays about a quarter of the height or more from 744 wide', () => {
+  for (const [W, H] of [[744, 1133], [768, 1024], [1024, 768], [1366, 1024]]) {
+    const f = frameFor(W, H); const a = place(f, resolve(f.mode).audrey);
+    assert.ok(a.h / H >= 0.24, `${W}x${H} Audrey is ${(a.h / H).toFixed(2)} of the height`);
+  }
+});
