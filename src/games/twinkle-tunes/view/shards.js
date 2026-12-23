@@ -40,7 +40,7 @@ export function createShards(app, p, host, hooks) {
   function layout(fw, fh) {
     const u = app.frame.u; const phone = app.frame.mode === 'phone';
     G.fw = fw; G.fh = fh; root.style.width = `${fw}px`; root.style.height = `${fh}px`;
-    const rows = phone ? 2 : 1; const per = Math.ceil(n / rows);
+    const rows = phone && n > 4 ? 2 : 1; const per = Math.ceil(n / rows);
     const gap = 6 * u; const sw = Math.min(fw / per - gap, 88 * u); const sh = sw * 1.14; G.w = sw; G.h = sh;
     const seamS = Math.max(Math.min((fw - gap * (per - 1)) / per, 76 * u), 56);
     G.seam = []; G.seamS = seamS;
@@ -52,7 +52,7 @@ export function createShards(app, p, host, hooks) {
   function render(st, instant = false) {
     state = { ...state, ...st };
     const order = state.work.order || []; const u = app.frame.u; const phone = app.frame.mode === 'phone';
-    const rows = phone ? 2 : 1; const per = Math.ceil(n / rows); const gap = 6 * u;
+    const rows = phone && n > 4 ? 2 : 1; const per = Math.ceil(n / rows); const gap = 6 * u;
     const shelf = [...Array(n).keys()].filter((k) => !order.includes(k));
     // shelf order is the starting shuffle
     const start = p.start.filter((k) => shelf.includes(k));

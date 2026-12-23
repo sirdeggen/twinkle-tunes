@@ -30,7 +30,9 @@ const UNIQUE = ['clue', 'chord'];
 export function enter(app, { id, replay = false, intro = null, fresh = true } = {}) {
   const p = puzzleById(id);
   const ch = chapterOf(p.chapter);
-  const variant = p.kind === 'sort' ? 'Steps' : p.id === 'p18' ? 'Tall' : null;
+  const phoneNow = app.frame.mode === 'phone';
+  const variant = p.kind === 'sort' ? 'Steps' : p.kind === 'order' ? 'Shards' : p.id === 'p18' ? 'Tall'
+    : phoneNow && p.beats ? 'Beats' : phoneNow && (p.tray || []).length > 0 && p.tray.length <= 4 && !(p.rules || []).length ? 'Low' : null;
   const s = baseScene(app, { place: ch.place, name: 'puzzle', variant, title: ch.title, progress: (p.n - 1) / 3 });
   const ui = { sel: null, solved: false, tries: 0, rung: createLadder(), idle: createIdle(performance.now()), paneOpen: false, history: [], log: [], mode: 'short', hintSlot: null, introTimers: [], flyFrom: null, resting: false };
   let work = replay ? cleanWork(p, app.save.replay?.work) : cleanWork(p, app.save.work);

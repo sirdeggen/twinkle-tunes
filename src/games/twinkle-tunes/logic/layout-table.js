@@ -24,9 +24,35 @@ export const LAYOUT = {
   portSteps: { board: R(24, 196, 720, 520), lamp: R(288, 730, 84, 106), sing: R(412, 730, 84, 106), undo: R(536, 730, 84, 106), hint: R(660, 730, 84, 106), audrey: R(24, 730, 240, 280) },
   phone: {
     home: R(12, 12, 72, 72), sound: R(242, 12, 64, 64), window: R(314, 12, 64, 64),
-    ask: R(12, 84, 366, 100), board: R(12, 188, 366, 242),
-    lamp: R(12, 434, 84, 104), sing: R(106, 434, 84, 104), undo: R(200, 434, 84, 104), hint: R(294, 434, 84, 104),
-    choir: R(12, 548, 366, 168), stones: R(12, 640, 184, 86), audrey: R(12, 730, 104, 110),
+    ask: R(12, 84, 366, 100), board: R(12, 188, 366, 236),
+    lamp: R(12, 430, 84, 104), sing: R(106, 430, 84, 104), undo: R(200, 430, 84, 104), hint: R(294, 430, 84, 104),
+    choir: R(12, 540, 366, 176), stones: R(130, 732, 248, 104), audrey: R(12, 722, 112, 122),
+  },
+  // a short choir (four friends or fewer): one row, and room for a bigger Audrey
+  phoneLow: { choir: R(12, 540, 366, 104), audrey: R(12, 650, 196, 194) },
+  // long and short: the stone buttons have a row of their own between the choir and the floor
+  phoneBeats: {
+    board: R(12, 188, 366, 206),
+    lamp: R(12, 400, 84, 104), sing: R(106, 400, 84, 104), undo: R(200, 400, 84, 104), hint: R(294, 400, 84, 104),
+    choir: R(12, 510, 366, 100), stones: R(12, 616, 366, 106), audrey: R(12, 728, 112, 116),
+  },
+  // the board takes the free height; the controls sit under it and Audrey stands big below
+  phoneSteps: {
+    board: R(12, 188, 366, 330),
+    lamp: R(12, 524, 84, 104), sing: R(106, 524, 84, 104), undo: R(200, 524, 84, 104), hint: R(294, 524, 84, 104),
+    audrey: R(12, 636, 230, 208),
+  },
+  // the shattered song: two rows of seams and two rows of shards need the tall board
+  phoneShards: {
+    board: R(12, 188, 366, 424),
+    lamp: R(12, 618, 84, 104), sing: R(106, 618, 84, 104), undo: R(200, 618, 84, 104), hint: R(294, 618, 84, 104),
+    audrey: R(12, 728, 120, 116),
+  },
+  // the Great Song: three rows on the board, then the choir and the chord tray
+  phoneTall: {
+    board: R(12, 188, 366, 286),
+    lamp: R(12, 478, 84, 104), sing: R(106, 478, 84, 104), undo: R(200, 478, 84, 104), hint: R(294, 478, 84, 104),
+    choir: R(12, 586, 366, 156), chordTray: R(12, 746, 366, 70), audrey: R(12, 822, 100, 22),
   },
 };
 const interactive = ['home', 'sound', 'window', 'lamp', 'sing', 'undo', 'hint', 'stones', 'chordTray'];
@@ -35,14 +61,15 @@ export function resolve(mode, variant = null) {
   const base = { ...LAYOUT[mode] };
   if (variant && LAYOUT[mode + variant]) {
     Object.assign(base, LAYOUT[mode + variant]);
-    if (variant === 'Steps') { delete base.choir; delete base.stones; delete base.chordTray; }
+    if (variant === 'Steps' || variant === 'Shards') { delete base.choir; delete base.stones; delete base.chordTray; }
+    if (variant === 'Low') delete base.stones;
     if (variant === 'Tall') delete base.stones;
   }
   return base;
 }
 export function problems() {
   const out = [];
-  for (const [mode, variant, group] of [['land', null, 'default'], ['land', 'Steps', 'steps'], ['land', 'Tall', 'tall'], ['port', null, 'default'], ['port', 'Steps', 'steps'], ['port', 'Tall', 'tall'], ['phone', null, 'default']]) {
+  for (const [mode, variant, group] of [['land', null, 'default'], ['land', 'Steps', 'steps'], ['land', 'Tall', 'tall'], ['port', null, 'default'], ['port', 'Steps', 'steps'], ['port', 'Tall', 'tall'], ['phone', null, 'default'], ['phone', 'Low', 'low'], ['phone', 'Beats', 'beats'], ['phone', 'Steps', 'steps'], ['phone', 'Shards', 'shards'], ['phone', 'Tall', 'tall']]) {
     const [W, H] = REF[mode];
     const r = resolve(mode, variant);
     // stones, chordTray and the choir's chord row are used one at a time; check them against everything else separately
@@ -51,7 +78,6 @@ export function problems() {
     for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
       const a = names[i], b = names[j];
       if ((a === 'stones' && b === 'chordTray') || (a === 'chordTray' && b === 'stones')) continue;
-      if (mode === 'phone' && (a === 'stones' || b === 'stones') && (a === 'choir' || b === 'choir')) { /* beats puzzles use one choir row (84) */ if (r.choir.y + 84 <= r.stones.y) continue; }
       if (hits(r[a], r[b])) out.push(`${mode}/${group}: ${a} overlaps ${b}`);
     }
     for (const n of interactive) if (r[n] && (Math.min(r[n].w, r[n].h) < (n === 'chordTray' ? 64 : 64))) out.push(`${mode}/${group}: ${n} smaller than 64`);
