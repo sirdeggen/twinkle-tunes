@@ -51,7 +51,7 @@ export function enter(app, { chapter = null } = {}) {
     const ar = mode === 'land' ? app.ref(392, 470, 240, 270) : mode === 'port' ? app.ref(264, 640, 240, 290) : app.ref(120, 560, 150, 250);
     const gh = ar.h; const gw = gh * 0.62;
     Object.assign(girl.style, { left: `${ar.x + (ar.w - gw) / 2}px`, top: `${ar.y}px`, width: `${gw}px`, height: `${gh}px` });
-    const ps = gh * 0.26; const k = gh / 200; Object.assign(pip.style, { left: `${ar.x + (ar.w - gw) / 2 + 82 * k - ps * 0.5}px`, top: `${ar.y + 72 * k - ps * 0.88}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
+    const ps = gh * 0.26; const k = gh / 200; Object.assign(pip.style, { left: `${ar.x + (ar.w - gw) / 2 + 14 * k - ps * 0.5}px`, top: `${ar.y + 126 * k - ps * 0.9}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
     const nw = 220 * u; const nh = 96 * u; Object.assign(next.style, { left: `${W - 24 * u - nw}px`, top: `${H - 24 * u - nh}px`, width: `${nw}px`, height: `${nh}px`, minWidth: '0' });
     if (friends) {
       const fs = (mode === 'phone' ? 110 : 150) * u;

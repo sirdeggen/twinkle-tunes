@@ -53,7 +53,7 @@ export function enter(app) {
     const gw = gh * 0.62; const gx = mode === 'phone' ? 8 : Math.max(16, W * 0.03); const gy = H - gh - (mode === 'land' ? 22 * u : 18 * u);
     Object.assign(girl.style, { left: `${gx}px`, top: `${gy}px`, width: `${gw}px`, height: `${gh}px` });
     const k = gh / 200; const ps = gh * 0.26;
-    Object.assign(pip.style, { left: `${gx + (76 + 6) * k - ps * 0.5}px`, top: `${gy + 72 * k - ps * 0.88}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
+    Object.assign(pip.style, { left: `${gx + 14 * k - ps * 0.5}px`, top: `${gy + 126 * k - ps * 0.9}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
     // the lit shards of the rose window and the door throw colour on the hillside
     s.light.setPanes(0, [{ poly: [[0.1, 0.3], [0.5, 0.3], [0.5, 0.9], [0.1, 0.9]], color: '#7B3FC4', alpha: 0.18 }]);
   };

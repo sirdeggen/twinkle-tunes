@@ -56,7 +56,7 @@ export function enter(app) {
     });
     const ar = app.rect('audrey'); const gh = ar.h; const gw = gh * 0.62;
     Object.assign(girl.style, { left: `${ar.x + 24 * u}px`, top: `${ar.y}px`, width: `${gw}px`, height: `${gh}px` });
-    const ps = gh * 0.26; const k = gh / 200; Object.assign(pip.style, { left: `${ar.x + 24 * u + 82 * k - ps * 0.5}px`, top: `${ar.y + 72 * k - ps * 0.88}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
+    const ps = gh * 0.26; const k = gh / 200; Object.assign(pip.style, { left: `${ar.x + 24 * u + 14 * k - ps * 0.5}px`, top: `${ar.y + 126 * k - ps * 0.9}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
     const gw2 = 220 * u; const gh2 = 96 * u;
     Object.assign(go.style, { left: `${W - 24 * u - gw2}px`, top: `${H - 24 * u - gh2}px`, width: `${gw2}px`, height: `${gh2}px`, minWidth: '0' });
   };
