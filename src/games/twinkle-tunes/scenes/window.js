@@ -4,9 +4,7 @@ import * as naveP from './places/nave.js';
 import { tile } from '../view/hud.js';
 import { pipEl } from '../view/pip.js';
 import { roseSvg, roseLightPanes, paneInfo } from '../view/rose.js';
-import { PUZZLES } from '../data/puzzles.js';
 import { paneSchedule } from '../logic/music.js';
-import { CHORDS } from '../data/puzzles.js';
 
 export function enter(app, { from = 'title' } = {}) {
   const s = baseScene(app, { place: 'nave', painter: (a, o) => naveP.paint(a, { ...o, rose: false }), name: 'window', variant: 'Wake', title: 'The Window', windowBtn: false, progress: 1 });
@@ -48,7 +46,6 @@ export function enter(app, { from = 'title' } = {}) {
     } else paneSchedule(info).forEach((e) => app.sound.note(e.note, { dur: e.dur, at: e.at }));
     sel = id.startsWith('song') || id === 'heart' ? null : id;
     again.style.display = sel ? '' : 'none';
-    void CHORDS; void PUZZLES;
   }
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;

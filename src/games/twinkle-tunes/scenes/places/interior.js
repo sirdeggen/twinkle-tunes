@@ -1,8 +1,7 @@
 // A generic dark interior: stone wall, tall pointed openings with bright sky behind them, a floor,
 // and two hooks for props. Every place that is not the porch is built on this.
-import { rng } from '../../view/glass.js';
 import { ashlar, flagstones } from '../../view/stone.js';
-import { archPath, voussoirs, hills, clouds, rain } from './shared.js';
+import { archPath, voussoirs, hills, clouds } from './shared.js';
 
 /**
  * cfg = { wall:{lit,dark,seed,bw,bh,at}, floorY, floor:{lit,dark,seed,at,rows}, openings:[{x0,x1,ya,ys,yb,sky:[top,mid,low],clouds,louvres,sun,hills}],
@@ -11,7 +10,6 @@ import { archPath, voussoirs, hills, clouds, rain } from './shared.js';
 export function interior(app, cfg, tag = 'i') {
   const f = app.frame; const { W, H } = f; const u = f.u;
   let defs = ''; let sky = ''; let rings = ''; let masks = '';
-  const r = rng(cfg.wall.seed || 3);
   (cfg.openings || []).forEach((o, i) => {
     const d = archPath(o.x0, o.x1, o.ya, o.ys, o.yb); const id = `${tag}o${i}`;
     defs += `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky[0]}"/><stop offset=".55" stop-color="${o.sky[1]}"/><stop offset="1" stop-color="${o.sky[2]}"/></linearGradient><clipPath id="${id}c"><path d="${d}"/></clipPath>`;
@@ -34,6 +32,5 @@ export function interior(app, cfg, tag = 'i') {
   const shade = `<linearGradient id="${tag}fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05040A" stop-opacity="0"/><stop offset="1" stop-color="#05040A" stop-opacity=".55"/></linearGradient><radialGradient id="${tag}v" cx="50%" cy="46%" r="75%"><stop offset=".55" stop-color="#030208" stop-opacity="0"/><stop offset="1" stop-color="#030208" stop-opacity="${cfg.vignette ?? 0.6}"/></radialGradient>`;
   const tint = cfg.tint ? `<rect width="${W}" height="${H}" fill="${cfg.tint[0]}" opacity="${cfg.tint[1]}"/>` : '';
   const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${defs}${shade}</defs><rect width="${W}" height="${H}" fill="#14132A"/>${sky}${wallSvg}${rings}${cfg.back ? cfg.back(f) : ''}${floorSvg}${cfg.front ? cfg.front(f) : ''}${tint}<rect width="${W}" height="${H}" fill="url(#${tag}v)"/></svg>`;
-  void r; void rain;
   return svg;
 }

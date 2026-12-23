@@ -11,14 +11,12 @@ import { createShards } from '../view/shards.js';
 import { createChoir } from '../view/choir.js';
 import { createTray } from '../view/chords.js';
 import { createChips } from '../view/chips.js';
-import { roseSvg, roseLightPanes } from '../view/rose.js';
-import { jewelEl } from '../view/jewel.js';
-import { sing as crSing } from '../view/creature.js';
-import { PUZZLES, PHRASES } from '../data/puzzles.js';
+import { roseSvg } from '../view/rose.js';
+import { PUZZLES } from '../data/puzzles.js';
 import { CAROLS } from '../data/carols.js';
 import { chapterOf } from '../data/chapters.js';
-import { creatureOf, CREATURES } from '../data/creatures.js';
-import { check, ruleStatus } from '../logic/check.js';
+import { creatureOf } from '../data/creatures.js';
+import { check } from '../logic/check.js';
 import { anySolution } from '../logic/solve.js';
 import { cleanWork, emptyWork } from '../logic/save.js';
 import { createLadder, nextRung, resetLadder, createIdle } from '../logic/hints.js';
@@ -522,7 +520,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   function runIntro(lines) {
     ui.introOn = true; let t = 0;
     lines.forEach((lid, i) => {
-      const id = ui.introTimers.push(setTimeout(() => {
+      ui.introTimers.push(setTimeout(() => {
         if (!ui.introOn || !app.alive) return;
         app.say(lid, askText);
         if (WAKE[lid] !== undefined) { wakeNow(WAKE[lid]); choir?.sing(WAKE[lid], 700); app.sound.note(WAKE[lid], { dur: 0.8 }); }
@@ -532,13 +530,11 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
         if (lid === 'c2.step') demoStepSkip();
         if (i === lines.length - 1) ui.introTimers.push(setTimeout(() => { if (ui.introOn) { ui.introOn = false; sayAsk(); if (hearsTarget() && fresh) targetPlay(); } }, 2800));
       }, t));
-      void id; t += lid.startsWith('c1.') ? 1900 : 3000;
+      t += lid.startsWith('c1.') ? 1900 : 3000;
     });
   }
   function demoStepSkip() {
     if (!choir) return;
-    const seq = [[0, 1], [1, 2], [0, 2]].filter(([a, b]) => p.tray.includes(a) && p.tray.includes(b));
-    void seq;
     const order = p.tray.slice(0, 3); order.forEach((d, i) => app.after(i * 700, () => { choir.hop(d); choir.sing(d, 300); app.sound.note(d, { dur: 0.4 }); }));
   }
 
@@ -598,7 +594,6 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   };
   const prevLeave = s.leave;
   s.leave = () => { clearInterval(idleTick); for (const t of ui.introTimers) clearTimeout(t); prevLeave(); };
-  void crSing; void jewelEl; void CREATURES; void ruleStatus; void PHRASES; void roseLightPanes;
   s.chapterN = p.chapter;
   return s;
 }

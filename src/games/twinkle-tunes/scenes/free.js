@@ -2,7 +2,7 @@
 // Loom (compose a tune on the staff and keep it as a pane) and Carols (echo the old tunes, phrase by phrase).
 import { baseScene, press } from './base.js';
 import * as naveP from './places/nave.js';
-import { tile, setPressed, ICONS } from '../view/hud.js';
+import { tile, setPressed } from '../view/hud.js';
 import { creatureEl, sing } from '../view/creature.js';
 import { createStaff } from '../view/staff.js';
 import { roseSvg, roseLightPanes, paneInfo } from '../view/rose.js';
@@ -58,7 +58,7 @@ export function enter(app, { from = 'title' } = {}) {
   const insts = VOICE_IDS.map((id) => { const b = tile({ id: `inst-${id}`, label: INSTRUMENTS[id], icon: id === 'bell' ? 'lamp' : id === 'harp' ? 'loom' : id === 'organ' ? 'play' : id === 'choir' ? 'carols' : 'sing', size: 72, outside: true, toggle: true }); setPressed(b, app.save.prefs.voice === id); press(b, () => { app.save.prefs.voice = id; app.sound.setVoice(id); app.commit(); insts.forEach((x) => setPressed(x, x.dataset.id === `inst-${id}`)); app.sound.note(2, { dur: 0.5 }); }); s.hud.appendChild(b); return b; });
   // the loom
   const loom = document.createElement('div'); loom.className = 'loom'; s.content.appendChild(loom);
-  const loomStaves = [0, 1].map(() => createStaff(app, null, loom, { onColumn: (i, e) => void e || void i }, { columns: 8, compact: true }));
+  const loomStaves = [0, 1].map(() => createStaff(app, null, loom, {}, { columns: 8, compact: true }));
   const loomBtns = {};
   for (const [k, label, icon] of [['short', 'Short', 'short'], ['long', 'Long', 'long'], ['undo', 'Undo', 'undo'], ['clear', 'Clear', 'clear'], ['sing', 'Sing it', 'sing'], ['keep', 'Keep it', 'keep']]) { const b = tile({ id: k, label, icon, size: 84, outside: true, toggle: k === 'short' || k === 'long' }); s.hud.appendChild(b); loomBtns[k] = b; }
   press(loomBtns.short, () => { mode.mode = 'short'; loomRefresh(); }); press(loomBtns.long, () => { mode.mode = 'long'; loomRefresh(); });
@@ -199,6 +199,5 @@ export function enter(app, { from = 'title' } = {}) {
   s.nextAction = () => null; s.solution = () => null;
   const ps = s.start; s.start = () => { ps(); setTab('play'); lightMedals(); };
   const pl = s.leave; s.leave = () => { app.sound.voices?.releaseAll?.(); pl(); };
-  void ICONS;
   return s;
 }

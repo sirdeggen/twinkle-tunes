@@ -67,12 +67,12 @@ export function createVoices(audio) {
     [[1, 1], [2.32, 0.28], [4.25, 0.1], [6.63, 0.04]].forEach(([r, g]) => { const o = osc('sine', freq * r, time, stopAt, group, g); vd.connect(o.frequency); srcs.push(o); });
     return makeVoice(group, srcs, time, !end, stopAt);
   }
-  function bellV(freq, { time, gain, dur }) {
+  function bellV(freq, { time, gain }) {
     const group = ctx.createGain(); group.connect(graph.dry);
     group.gain.setValueAtTime(0.0001, time); group.gain.exponentialRampToValueAtTime(0.12 * gain, time + 0.01); group.gain.exponentialRampToValueAtTime(0.0001, time + 2.2);
     const srcs = [1, 2.0, 2.4, 3.0, 4.1].map((r, i) => osc('sine', freq * r, time, time + 2.3, group, [1, 0.42, 0.25, 0.14, 0.07][i]));
     srcs.push(breath(group, time, 1800, 0.03 * gain));
-    void dur; return makeVoice(group, srcs, time, false, time + 2.3);
+    return makeVoice(group, srcs, time, false, time + 2.3);
   }
   function harpV(freq, { time, gain }) {
     const group = ctx.createGain(); group.connect(graph.dry);

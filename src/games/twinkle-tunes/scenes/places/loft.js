@@ -1,7 +1,6 @@
 // Chapter 4, the organ loft: dusk, oil lamps, violet fog rising from the nave below, gilt pipes at the back.
 import { interior } from './interior.js';
 import { rng, LEAD } from '../../view/glass.js';
-import { clouds } from './shared.js';
 
 export function paint(app, { variant = null } = {}) {
   const f = app.frame; const { W, H, mode } = f; const u = f.u;
@@ -30,6 +29,5 @@ export function paint(app, { variant = null } = {}) {
     front: () => fog(),
     vignette: 0.6, tint: ['#5A2A6A', 0.12],
   }, 'lo');
-  void clouds;
   return { svg, light: { tint: '#FFD27A', motes: { n: 36 }, rays: [{ x0: R(270, 0)[0] - 30 * u, y0: ya + 60 * u, w0: 60 * u, w1: 120 * u, len: floorY - ya, tilt: 0.1, color: 'rgba(255,210,122,.14)' }, { x0: R(880, 0)[0] - 30 * u, y0: ya + 60 * u, w0: 60 * u, w1: 120 * u, len: floorY - ya, tilt: -0.1, ph: 3, color: 'rgba(255,210,122,.12)' }], floor: { x: W * 0.2, y: floorY - 10 * u, w: W * 0.6, h: (H - floorY) * 1.2 }, windows: [{ rect: { x: R(-30, 0)[0], y: ya, w: 270 * u, h: floorY - ya }, bloom: ['rgba(230,140,120,.22)', 'rgba(120,60,160,.12)'], panes: [] }] }, floorY };
 }

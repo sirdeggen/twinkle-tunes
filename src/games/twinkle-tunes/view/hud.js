@@ -51,10 +51,8 @@ export function tile({ id, label, icon, size = 84, outside = false, cls = '', to
   b.dataset.id = id;
   b.setAttribute('aria-label', aria || label);
   if (toggle) b.setAttribute('aria-pressed', 'false');
-  const scale = size / 84;
   b.style.setProperty('--ts', String(size));
   b.innerHTML = `<svg class="t-shape" viewBox="0 0 84 84" width="${size}" height="${size}" aria-hidden="true"><path d="${ARCH}" fill="url(#tileGlass)" stroke="${LEAD}" stroke-width="5" stroke-linejoin="round"/><path d="${ARCH}" fill="none" stroke="${SHEEN}" stroke-width="1.6" opacity=".6" transform="translate(-1.2,-1.2) scale(.985)"/><ellipse cx="34" cy="26" rx="22" ry="14" fill="url(#hot)" opacity=".5"/><path class="t-press" d="${ARCH}" fill="url(#g-amber)" opacity="0"/><g class="t-icon" transform="${outside ? '' : 'translate(0 -6)'}">${ICONS[icon] || ''}</g><g class="t-icon2">${icon2 ? ICONS[icon2] : ''}</g><circle class="t-lit" cx="42" cy="9" r="3.4" fill="#FFD27A" stroke="${LEAD}" stroke-width="1.4"/></svg><span class="t-label">${label}</span>`;
-  void scale;
   return b;
 }
 

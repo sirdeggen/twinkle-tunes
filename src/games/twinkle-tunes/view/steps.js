@@ -2,7 +2,6 @@
 // Drag one onto another's step to swap, or tap one and tap another. A thread joins their heads.
 import { creatureEl, sing, hop } from './creature.js';
 import { creatureOf } from '../data/creatures.js';
-import { press } from '../scenes/base.js';
 
 export function createSteps(app, p, host, hooks) {
   const n = p.start.length;
@@ -115,7 +114,6 @@ export function createSteps(app, p, host, hooks) {
     el.addEventListener('pointercancel', end);
     el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); const i = notes.indexOf(deg); sing(el); if (sel === null) hooks.onSelect?.(i); else if (sel === i) hooks.onSelect?.(null); else hooks.onSwap?.(sel, i); } });
   }
-  void press;
 
   return {
     el: field, layout, render, kind: 'steps',

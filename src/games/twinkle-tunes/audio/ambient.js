@@ -23,7 +23,7 @@ export function createAmbient(audio) {
     const s = ctx.createBufferSource(); s.buffer = noise(); s.loop = true; const f = ctx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q; const g = ctx.createGain(); g.gain.value = gain;
     s.connect(f); f.connect(g); s.start(); nodes.push(s); return { f, g, s };
   };
-  const sine = (freq, gain, nodes, dst) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq; const g = ctx.createGain(); g.gain.value = gain; o.connect(g); o.start(); nodes.push(o); return { o, g }; void dst; };
+  const sine = (freq, gain, nodes) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq; const g = ctx.createGain(); g.gain.value = gain; o.connect(g); o.start(); nodes.push(o); return { o, g }; };
   const lfo = (rate, depth, target, nodes) => { const o = ctx.createOscillator(); o.frequency.value = rate; const g = ctx.createGain(); g.gain.value = depth; o.connect(g); g.connect(target); o.start(); nodes.push(o); };
   const blip = (freq, peak, dur, bed) => { if (!ctx || bed.dead) return; const t = ctx.currentTime + 0.01; const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(freq, t); const g = ctx.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(bed.out); o.start(t); o.stop(t + dur + 0.05); };
 

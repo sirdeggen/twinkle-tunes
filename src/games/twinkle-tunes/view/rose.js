@@ -44,7 +44,7 @@ export function paneInfo(pid, ans) {
 }
 
 /** Where each pane sits: id, kind, polar box. */
-export function panes(save) {
+export function panes() {
   const out = [];
   for (const ch of CHAPTERS) {
     const base = (ch.n - 1) * 60;
@@ -55,7 +55,6 @@ export function panes(save) {
   }
   out.push({ id: 'heart', type: 'heart', a0: 0, a1: 360, r0: 0, r1: 68 });
   for (let k = 0; k < 16; k++) out.push({ id: `song${k}`, type: 'song', a0: k * 22.5, a1: (k + 1) * 22.5, r0: 254, r1: 292, k });
-  void save;
   return out;
 }
 
@@ -95,16 +94,15 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
     if (only && only !== pn.id && !(only === 'songs' && pn.type === 'song')) { dark.push(`<path d="${d}" fill="#14132A"/>`); lead.push(`<path d="${d}"/>`); continue; }
     if (!info) { dark.push(`<path d="${d}" fill="#14132A"/>`); }
     else {
-      const [c0, ...rest] = info.colors; const flared = flare === pn.id;
+      const [c0] = info.colors; const flared = flare === pn.id;
       if (info.colors.length > 1 && pn.type !== 'song') {
         // several colours: wedges of the pane's own angle
         const ids = `${id}-${pn.id}`;
-        lit.push(`<clipPath id="${ids}"><path d="${d}"/></clipPath><g clip-path="url(#${ids})">${info.colors.map((g, k) => { const n = info.colors.length; const aa0 = pn.a0 + (pn.a1 - pn.a0) * (k / n); const aa1 = pn.a0 + (pn.a1 - pn.a0) * ((k + 1) / n); const cx = pn.type === 'heart' ? 300 : 300; void cx; return pn.type === 'heart' ? `<path d="M300 300 L${pt(P(80, k * 90))} A80 80 0 0 1 ${pt(P(80, (k + 1) * 90))} Z" fill="${colorOf(g)}"/>` : `<path d="${sector(pn.r0 - 6, pn.r1 + 6, aa0, aa1, 0)}" fill="${colorOf(g)}"/>`; }).join('')}</g>`);
+        lit.push(`<clipPath id="${ids}"><path d="${d}"/></clipPath><g clip-path="url(#${ids})">${info.colors.map((g, k) => { const n = info.colors.length; const aa0 = pn.a0 + (pn.a1 - pn.a0) * (k / n); const aa1 = pn.a0 + (pn.a1 - pn.a0) * ((k + 1) / n); return pn.type === 'heart' ? `<path d="M300 300 L${pt(P(80, k * 90))} A80 80 0 0 1 ${pt(P(80, (k + 1) * 90))} Z" fill="${colorOf(g)}"/>` : `<path d="${sector(pn.r0 - 6, pn.r1 + 6, aa0, aa1, 0)}" fill="${colorOf(g)}"/>`; }).join('')}</g>`);
       } else lit.push(`<path d="${d}" fill="${colorOf(c0 || 'amber')}"/>`);
       lit.push(`<path d="${d}" fill="url(#hot)" opacity="${flared ? 0.55 : 0.35}"/>`);
       if (flared) flares.push(`<path d="${d}" fill="none" stroke="#FFF0B0" stroke-width="7" stroke-linejoin="round" filter="url(#blur6)" opacity=".95"/><path d="${d}" fill="none" stroke="#FFF8D8" stroke-width="3" stroke-linejoin="round"/>`);
       threads.push(threadPath(info, pn));
-      void rest;
     }
     lead.push(`<path d="${d}"/>`);
     if (pn.type !== 'song' && pn.type !== 'heart') { const q = P(pn.r1 - 3, pn.a0); solders.push(solder(q[0], q[1], 5.5)); }

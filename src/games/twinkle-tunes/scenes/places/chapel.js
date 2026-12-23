@@ -1,6 +1,6 @@
 // The hill chapel, drawn once and used by the title, the opening pages and the ending.
 // Local units: the gable is 440 wide and 380 tall (base at y 380). `rose` says what the window looks like.
-import { rng, LEAD, SHEEN, solder } from '../../view/glass.js';
+import { LEAD, SHEEN } from '../../view/glass.js';
 import { ashlar } from '../../view/stone.js';
 
 const ROSE_COLORS = ['ruby', 'amber', 'topaz', 'emerald', 'cobalt', 'violet'];
@@ -28,7 +28,7 @@ export function miniRose(cx, cy, r, { lit = [], all = false, broken = false, hol
  * opts: rose ('dark' | 'shards' | 'broken' | 'whole'), door (glow strength 0..1), moon (light colour).
  */
 export function chapel(x, baseY, h, { rose = 'dark', door = 1, seed = 7, lit = '#5A5A88', dark = '#1F1E3C', id = 'ch' } = {}) {
-  const k = h / 380; const r = rng(seed);
+  const k = h / 380;
   const o = x - 220 * k; const y0 = baseY - 380 * k;
   const body = `M40 380 V170 L220 14 L400 170 V380 Z`;
   const stones = ashlar(0, 0, 440, 380, { seed, bw: 70, bh: 38, lit, dark, at: { x: 120, y: 120, r: 520 }, clip: false, id: `${id}s` });
@@ -56,7 +56,6 @@ export function chapel(x, baseY, h, { rose = 'dark', door = 1, seed = 7, lit = '
     ${roseSvg}
     ${door2}
   </g>`;
-  void r; void solder;
   return out;
 }
 

@@ -10,7 +10,6 @@ import { openConfirm } from './notes.js';
 import { newStory } from '../logic/save.js';
 import { schedule } from '../logic/music.js';
 import * as nave from './places/nave.js';
-import { CHORDS } from '../data/puzzles.js';
 
 const LINES = ['end.1', 'end.2', 'end.3', 'end.mia', 'end.luke', 'end.4', 'end.daddy', 'end.5', 'end.6', 'end.7'];
 
@@ -38,7 +37,6 @@ export function enter(app, { page = null } = {}) {
     const info = paneInfo('p18', h); const sch = schedule(info.notes, info.notes.map(() => 1), 84);
     for (const e of sch) app.sound.note(e.note, { dur: e.dur * 1.4, at: e.at, gain: 0.9 });
     (h.chords || []).forEach((c, k) => app.sound.chord(c, { dur: 2.2, at: k * 2 * 0.714, soft: true }));
-    void CHORDS;
   }
   function go(n) {
     if (n >= LINES.length) { showFinal(); return; }

@@ -1,9 +1,9 @@
 // The shell that every scene shares: the stage and its layout, the save, speech, navigation with the lead wipe.
 import { createVoice } from '../../sound.js';
-import { LINES, RESPELL, SPEAKER } from './data/lines.js';
-import { CHAPTERS, chapterOf } from './data/chapters.js';
+import { LINES, RESPELL } from './data/lines.js';
+import { chapterOf } from './data/chapters.js';
 import { creatureById } from './data/creatures.js';
-import { defaultSave, load, localStore, sanitize, store } from './logic/save.js';
+import { load, localStore, sanitize, store } from './logic/save.js';
 import { frameFor, resolve, place } from './logic/layout-table.js';
 import { defsSvg } from './view/glass.js';
 import { createSound } from './audio/sound.js';
@@ -34,7 +34,6 @@ export function createApp(root, { audio, onHome, scenes }) {
   };
   app.voice = createVoice({ audio, game: 'twinkle-tunes' });
   app.sound = createSound(audio, () => app.save.prefs);
-  void app.voice;
 
   // ---- layout -------------------------------------------------------------------------------
   function measure() {
@@ -180,4 +179,3 @@ export function createApp(root, { audio, onHome, scenes }) {
   return app;
 }
 
-export { CHAPTERS, defaultSave };

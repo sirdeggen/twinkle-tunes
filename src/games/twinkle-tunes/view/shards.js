@@ -1,6 +1,6 @@
 // The Seam board (Chapter 5): the shattered song's pieces on a shelf, and a strip of dark seams to put them in order.
 import { creatureOf } from '../data/creatures.js';
-import { GLASS, LEAD, poly } from './glass.js';
+import { GLASS, LEAD } from './glass.js';
 
 function shardSvg(notes, first, w = 96, h = 110) {
   const g = creatureOf(first).glass; const [a, b, c] = GLASS[g];
@@ -81,4 +81,3 @@ export function createShards(app, p, host, hooks) {
     halo: (k, on) => shardEls[k]?.classList.toggle('halo', on),
   };
 }
-void poly;

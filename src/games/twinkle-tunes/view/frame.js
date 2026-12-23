@@ -6,7 +6,6 @@ let uid = 0;
 /** The surround for a w x h board. `t` is the stone's thickness. Returns { svg, inner } (inner = the field rect). */
 export function boardFrame(w, h, { palette = 'porch', t = 30, u = 1, seed = 3, lit = '#6A6590', dark = '#2E2B4A', field = 'rgba(8,7,22,.6)', peak = 22 } = {}) {
   const id = `bf${uid++}`;
-  const r = rng(seed);
   const pk = peak * u;
   const outer = `M0 ${pk + 14} Q0 ${pk} ${w * 0.5 - 26} ${pk - 2} L${w / 2} 0 L${w / 2 + 26} ${pk - 2} Q${w} ${pk} ${w} ${pk + 14} V${h - 10} Q${w} ${h} ${w - 10} ${h} H10 Q0 ${h} 0 ${h - 10} Z`;
   const ix = t; const iy = t + pk * 0.5; const iw = w - t * 2; const ih = h - iy - t;
@@ -24,7 +23,6 @@ export function boardFrame(w, h, { palette = 'porch', t = 30, u = 1, seed = 3, l
     }
   }
   const rosette = (cx, cy) => `<g transform="translate(${cx} ${cy})"><circle r="${9 * u}" fill="#4A4668" stroke="${LEAD}" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map((k) => `<ellipse cx="0" cy="${-5.5 * u}" rx="${2.8 * u}" ry="${4 * u}" fill="#8F8AB8" stroke="${LEAD}" stroke-width="1" transform="rotate(${k * 60})"/>`).join('')}<circle r="${2.4 * u}" fill="#E2BD5F" stroke="${LEAD}" stroke-width="1"/></g>`;
-  void r;
   const svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="frame" aria-hidden="true" overflow="visible">
     <defs><clipPath id="${id}-o"><path d="${outer}"/></clipPath><clipPath id="${id}-i"><path d="${inner}"/></clipPath></defs>
     <path d="${outer}" fill="#000" opacity=".5" transform="translate(0 8)" filter="url(#blur6)"/>

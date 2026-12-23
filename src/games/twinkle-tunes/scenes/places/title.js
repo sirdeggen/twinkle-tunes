@@ -1,6 +1,5 @@
 // The title picture: the hill chapel at night under a big moon, the rose window dark but for four lit shards,
 // the name lettered in gold glass across the porch, a lantern glow at the door.
-import { rng } from '../../view/glass.js';
 import { chapel, doorGlow } from './chapel.js';
 import { hills, stars, clouds } from './shared.js';
 
@@ -14,7 +13,6 @@ export function geometry(f) {
 export function paint(app) {
   const f = app.frame; const { W, H } = f; const u = f.u;
   const g = geometry(f); const k = g.h / 380;
-  const r = rng(21);
   const [mx, my] = g.moon;
   const sky = `<linearGradient id="t-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0A14"/><stop offset=".55" stop-color="#1B1444"/><stop offset="1" stop-color="#2B1B5A"/></linearGradient>
   <radialGradient id="t-moon" cx="${mx}" cy="${my}" r="${g.moonR * 6}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D8E6FF" stop-opacity=".55"/><stop offset=".25" stop-color="#8FA8F0" stop-opacity=".2"/><stop offset="1" stop-color="#8FA8F0" stop-opacity="0"/></radialGradient>
@@ -44,7 +42,6 @@ export function paint(app) {
     <rect width="${W}" height="${H}" fill="url(#t-vig)"/>
     <radialGradient id="t-vig" cx="50%" cy="46%" r="75%"><stop offset=".6" stop-color="#030208" stop-opacity="0"/><stop offset="1" stop-color="#030208" stop-opacity=".55"/></radialGradient>
   </svg>`;
-  void r;
   const roseC = [g.cx, g.base - g.h + 108 * k];
   return {
     svg,

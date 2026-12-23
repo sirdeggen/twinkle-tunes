@@ -2,9 +2,8 @@
 // hollow beads, the chord tower, and the melody-and-chords boards. All draw from `work`; none judges.
 import { jewelEl } from './jewel.js';
 import { createChips } from './chips.js';
-import { creatureOf, CREATURES } from '../data/creatures.js';
+import { creatureOf } from '../data/creatures.js';
 import { CHORDS } from '../data/puzzles.js';
-import { ruleStatus, strongOk } from '../logic/check.js';
 
 export const CHORD_NAMES = { I: 'Home', IV: 'Away', V: 'Almost' };
 export const CHORD_GLASS = { I: 'ruby', IV: 'emerald', V: 'cobalt' };
@@ -36,8 +35,6 @@ export function createRow(app, p, host, hooks) {
   const ghosts = []; const beatDots = []; const chordCellEls = []; const chordJewels = [];
   const stage = div('row-stage', root);
   const state = { work: { notes: [], lens: [], chords: [] }, sel: null, solved: false, hintSlot: null };
-  const kinds = { cells: 'cells', height: 'height', beats: 'beats', tower: 'tower', harmonise: 'harmonise', great: 'great' };
-  void kinds;
 
   // ---- build the static parts --------------------------------------------------------------
   const make = () => {
@@ -46,7 +43,7 @@ export function createRow(app, p, host, hooks) {
     for (let i = 0; i < count; i++) {
       const s = div(`slot ${mode}`, stage); s.dataset.i = String(i);
       s.setAttribute('role', 'button'); s.tabIndex = 0; s.setAttribute('aria-label', `Slot ${i + 1}`);
-      const seam = div('seam', s); void seam;
+      div('seam', s);
       s.addEventListener('pointerdown', (e) => { e.stopPropagation(); hooks.onSlot?.(i, e); });
       slotEls.push(s);
       if (mode === 'beats') { const d = div('beat-dot', stage); beatDots.push(d); }
@@ -106,8 +103,7 @@ export function createRow(app, p, host, hooks) {
         }
       }
       if (mode === 'great') {
-        G.chordCells = []; const cw = cell * 2 + gap - 6;
-        for (let k = 0; k < p.chordCount; k++) { const a = G.slots[2 * k]; const b = G.slots[2 * k + 1]; G.chordCells[k] = { x: a.x + 3, y: rows > 1 ? a.y + cell + gap : y0 + rows * (cell + gap) + gap, w: (b.x + b.w) - a.x - 6, h: chordRow }; void cw; }
+        G.chordCells = [];         for (let k = 0; k < p.chordCount; k++) { const a = G.slots[2 * k]; const b = G.slots[2 * k + 1]; G.chordCells[k] = { x: a.x + 3, y: rows > 1 ? a.y + cell + gap : y0 + rows * (cell + gap) + gap, w: (b.x + b.w) - a.x - 6, h: chordRow }; }
       }
     } else if (mode === 'beats') {
       const n = p.beats; const col = Math.min(96 * u, (fw - gap * (n - 1)) / n); const cell = Math.max(64 * (phone ? 1 : u), col);
@@ -222,7 +218,6 @@ export function createRow(app, p, host, hooks) {
     chips.update(mode === 'harmonise' ? { chords: w.chords || [], notes: [] } : { ...w, lens: beats ? lens : notes.map(() => 1) }, full);
     // hint glow on a slot
     slotEls.forEach((s, i) => s.classList.toggle('hinted', state.hintSlot === i));
-    void strongOk; void ruleStatus; void CREATURES;
   }
 
   function flyIn(j, q, size) {

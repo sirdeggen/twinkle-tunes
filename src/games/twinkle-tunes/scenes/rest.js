@@ -33,7 +33,6 @@ export function enter(app, { chapter = null } = {}) {
     app.commit({ scene: nx.chapter === 6 ? 'story' : 'choice', chapter: nx.chapter, puzzle: null, page: 0 });
     app.go('opening', { chapter: nx.chapter });
   });
-  btns[1].classList.remove('plain');
   // the friend who waited
   const pair = ch.pair; const first = app.save.choices[`c${n}`];
   const waitId = pair && first ? (first === pair.loud ? pair.soft : pair.loud) : null;
@@ -81,7 +80,7 @@ export function enter(app, { chapter = null } = {}) {
     const gx = mode === 'phone' ? 8 : 40 * u; const gy = H - gh - 20 * u;
     Object.assign(girl.style, { left: `${gx}px`, top: `${gy}px`, width: `${gw}px`, height: `${gh}px` });
     const ps = gh * 0.3; Object.assign(pip.style, { left: `${gx + gw * 0.95}px`, top: `${gy + gh - ps * 1.0}px`, width: `${ps}px`, height: `${ps * 0.96}px` });
-    if (friend) { const fs = (mode === 'phone' ? 80 : 120) * u; Object.assign(friend.style, { width: `${fs}px`, height: `${fs}px`, left: `${gx + gw + (mode === 'phone' ? 40 : 90) * u}px`, top: `${gy + gh - fs - 6 * u}px` }); friend.style.setProperty('--sz', `${fs}px`); }
+    if (friend) { const fs = (mode === 'phone' ? 80 : 120) * u; Object.assign(friend.style, { width: `${fs}px`, height: `${fs}px`, left: `${mode === 'land' ? gx + gw + 24 * u : gx + gw + (mode === 'phone' ? 40 : 90) * u}px`, top: `${mode === 'land' ? H - 24 * u - 84 * u - 12 * u - fs : gy + gh - fs - 6 * u}px` }); friend.style.setProperty('--sz', `${fs}px`); }
   };
   s.hookState = () => ({ screen: 'rest', chapter: n, mended: !!app.save.mended[`c${n}`], waiting: waited?.id || null });
   s.rectOf = (t) => {
