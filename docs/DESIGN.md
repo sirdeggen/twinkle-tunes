@@ -225,5 +225,74 @@ Speakers: n narrator, a Audrey, m Mommy, d Daddy, i Mia, l Luke. `{loud}` and `{
 | `free.full` | n | The window is full. Choose a pane to replace. |
 | `new.ask` | n | Start a new story? The window you made will be cleared. |
 | `window.1` | n | Tap a pane to hear the tune you made. |
-| `quiet.1` | n | Pip is listening too. |
 
+
+## 3. Core interaction
+
+### 3.1 The material
+Three things are always on a puzzle screen.
+1. **The Board**: a pane-shaped light box in the place's wall. It holds the slots (a row, a staircase, a staff or a chord tower, depending on kind, 3.7) and the rule chips.
+2. **The Choir**: the creatures that this puzzle uses, on glass perches along the bottom. They are the pieces. Creatures are an unlimited supply: touching one sings it and offers a copy.
+3. **The Lamp** (Audrey's lantern): she holds it; it is a button. It plays the puzzle's target tune and reads its ask line. For a puzzle with no target tune it only reads the ask line and the rule chips aloud.
+
+Controls under the board, each 84 x 84 px with a label of 15 px or more beneath, in this order: **Lamp** (Listen), **Sing it**, **Undo**, **Hint**. Top row: **Home** (always top-left, 84 x 84, same place on every screen), the chapter title (lettered into the scene's stone, not a box), **Window** (rose icon, 72 x 72) and **Sound** (72 x 72) top-right. All targets 64 px or more.
+
+### 3.2 Placing: drag and tap both work
+One rule set, no modes:
+- **Tap a creature in the Choir**: it sings and hops; if the board has a cursor slot (the next empty slot, shown by a soft pulsing ring) a jewel copy of that creature flies into it (160 ms ease-out). The cursor then moves to the next empty slot.
+- **Drag a creature onto a slot**: pointer events, a jewel follows the finger with a 12 px lift shadow. Releasing within 56 px of a slot's centre (plus the 18 px `SLOP` from `kit/touch.js`) snaps it there (nearest centre wins). Releasing anywhere else sends it home with a soft hop. No penalty.
+- **Tap a slot**: moves the cursor there. Tapping the creature then fills it.
+- **Replace**: placing on a filled slot swaps the jewel; the old one dissolves quietly.
+- **Take away**: drag a placed jewel off the board, or press **Undo** (removes the last placement; repeatable back to empty). Long-press is never needed.
+- **Sort puzzles (steps)**: the creatures already stand on steps. Drag one onto another's step to swap, or tap one (halo) and tap another to swap. The lifted creature sings.
+- **Beats mode (Chapter 3 only)**: two glass stones beside the Choir, **Short** and **Long** (84 x 84, labelled, a short and a long glass bar as icons), exactly one pressed. It sets the length of the next jewel. Tapping a *placed* jewel flips its length (short is 1 slot wide, long is 2 slots wide and the next slot is covered), with a small stretch animation. Nothing else in the game needs this gesture.
+- **Staff placement (`write`, 4.2)**: tap a column to make a bead; ▲ ▼ buttons (84 x 84, labelled "Up" and "Down") move the selected bead one row and play the new note; drag also works.
+- Every placement plays that creature's note at once through `withMix` (rule from the Bible). Sound never gates progress: with sound off or the voice model unavailable the game plays the same.
+
+### 3.3 When the answer is judged
+- A puzzle is checked the moment all slots are filled (`Sing it` is never required), by the pure function `check(puzzle, work)` from `docs/design/puzzles.mjs`.
+- Right: the arrangement sings in time with its jewels glowing, then the pane sequence (3.5) starts.
+- Not yet: the arrangement still sings back, once, so she hears what she built. Pip tilts its head, Audrey shows *thinking*, nothing is removed, nothing is marked. After the second time, the Hint button gently pulses (never speaks).
+- A rule puzzle with many answers accepts any answer that passes `check`.
+
+### 3.4 Control of error (the material shows it, per kind)
+| Kind | What shows how it stands | Per-slot reveal? |
+|---|---|---|
+| `sort` (steps) | A thin light thread joins the tops of the creatures. Sorted: the thread is a smooth rising line and each step glows amber as its creature settles. Unsorted: the thread zigzags. | `feedback: slot`: the step glows when its creature is the right one. |
+| `echo`, ghost beads | A hollow bead ring floats at the target height of each slot; a placed jewel lands on a bead and fills it, or lands beside it at its own height, visibly off. | slot |
+| `echo`, no ghost; `write`; `read` | The lead seam under a slot turns gold when the slot is right (`feedback: slot`) or stays dark. `feedback: whole` puzzles never reveal slots; only the whole result. | per puzzle |
+| `rule`, `clue`, `chord`, `great` | The **rule chips**: each rule is a picture and a word. A chip is *kept* when its rule is satisfied by what is on the board (amber ring and a check mark, so not colour alone), *open* when it is broken or not yet decidable (plain, grey-blue, no mark). Chips never turn red. | n/a |
+| `order` | The seam between two shards stays dark; it glows only when both shards are in their final neighbour order *and* the whole is filled (so it is not an oracle). The arrangement sings. | whole |
+| `harmonise` | Under each melody pair, a chord glass sits. The chord's three notes sound with the melody note when placed; chord tones that match the melody's strong note make the melody bead shine. | slot (the strong-note bead shines) |
+Puzzles with `feedback: slot` are the first of a kind; later puzzles of a kind use `whole` so the ear and the chips do the work.
+
+### 3.5 Pane sequence on success (about 2.6 s, tap anywhere skips to the card)
+1. The arrangement sings once; each jewel pulses on its note.
+2. The jewels lift and stream along a curve to the Window button; the rose icon's matching pane flares.
+3. A **pane card** slides up over the lower half: the rose window with the newly lit pane highlighted (its glass is the colour of the tune's last creature, with the tune drawn as a bright thread across it), the done line spoken and shown, one **Next** button (84 x 84, an arrow in a lead arch, bottom-right). Nothing else. No numbers, no stars.
+4. Next goes to the next puzzle, or to the resting scene after the third puzzle of a chapter.
+
+### 3.6 Hint ladder (no penalty, nothing recorded for display)
+Pressing **Hint** moves one rung up, per puzzle. Rungs reset when she places a jewel herself.
+| Rung | Name | Effect | Line |
+|---|---|---|---|
+| 1 | Look here | The Lamp plays the target again (or reads the rules). The cursor slot glows brighter; for rule puzzles the most relevant open chip pulses; for steps, the first misplaced creature gets a halo. | `hint.1` |
+| 2 | A partial step | The creature that belongs in the cursor slot gets a gold halo and a small hop. For puzzles with several answers it is the creature of the stored-solution completion that is consistent with what she has placed (`hints.js` finds one by search; falls back to the stored solution). | `hint.2` |
+| 3 | Show me | Pip flies the right jewel into the cursor slot and sings it. Pressing again places the next one, and so on to the end; the puzzle then relights its pane like any other. | `hint.3` |
+After about **25 seconds** with no input on a puzzle, Pip hops to the Lamp and bobs twice (no sound but a faint glass tick). It does this at most twice per puzzle (second time after another 60 s) and never speaks. The old 5-second auto-nudge is deleted.
+
+### 3.7 Boards per kind (what the slots look like)
+All slot sizes are 96 x 96 px at the landscape reference (scaled by the layout unit `u`, 6.2).
+| Kind | Board | Slots | Cursor | Notes |
+|---|---|---|---|---|
+| `sort` | **Steps**: a little stone stair rising left to right, one perch per step. | N steps, creatures stand on them. | none | The thread of 3.4. |
+| `echo` (no ghost) | **Row**: a leaded row of arched cells. | one per note (or per beat in beats mode). | next empty | Jewels are glass cabochons with the creature's face, pips below. |
+| `echo` (ghost) | **Height board**: the staff area is a plain vertical field of 8 faint rows; hollow target beads. | one column per note. | next empty | Placed jewel animates to its own pitch row in its column. |
+| `read` | **Staff**: five lead lines drawn across (ledger stub for C4, a short second stub for D4's gap), target note-heads in dark glass, one column each. | one slot under each column. | next empty | The placed creature's bead appears at *its* pitch on the staff in that column; right = it fills the dark head. |
+| `write` | **Staff** as above with no target heads. | one column per note. | selected column | She makes and moves beads; the Lamp plays the tune she must write. |
+| `order` | **Seam strip**: eight dark slots numbered with pips, shards sit on a shelf below. | N slots. | next empty | Shards are glass fragments, each with a little bead contour of its phrase. |
+| `rule` | Row (8 or fewer cells) plus **rule chips** above. In `fillBeats` (p09): 8 beat columns, jewels 1 or 2 wide. | per rule | next empty | |
+| `clue` | Row of 4 cells, **clue chips** above as picture sentences. | 4 | next empty | |
+| `chord` (stack) | **Tower**: three glass cells stacked vertically, bottom first. | 3 | bottom empty | The three sing together when full, and again, melody-like, from low to high. |
+| `harmonise` | Melody row of beads (read-only, shining on strong beats), under each pair a chord cell; three chord glasses (Home, Away, Almost) in the tray. | 8 chord cells | next empty | |
+| `great` | Melody row of 8 cells, under each pair a chord cell (4), rule chips above. | 8 + 4 | next empty | Chord tray appears under the Choir. |

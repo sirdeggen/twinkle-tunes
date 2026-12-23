@@ -122,7 +122,6 @@ export const LINES = {
   'free.full': ['n', 'The window is full. Choose a pane to replace.'],
   'new.ask': ['n', 'Start a new story? The window you made will be cleared.'],
   'window.1': ['n', 'Tap a pane to hear the tune you made.'],
-  'quiet.1': ['n', 'Pip is listening too.'],
 };
 // Solfège is spelled for the ear only. The words on screen never change. No line may use the verb "do".
 export const RESPELL = { do: 'doh', re: 'ray', mi: 'mee', fa: 'fah', sol: 'soh', la: 'lah', ti: 'tee' };
