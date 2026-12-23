@@ -5,6 +5,20 @@ import { girlEl } from '../view/girl.js';
 import { pipEl } from '../view/pip.js';
 import { creatureEl, sing } from '../view/creature.js';
 import { creatureOf, CREATURES } from '../data/creatures.js';
+import { rng, poly } from '../view/glass.js';
+import { SHARD_SHAPES } from './places/shared.js';
+
+/** A heap of broken glass over a sleeping singer: dull cut pieces with one cold glint each. It slides away when the singer wakes. */
+function heapSvg(seed) {
+  const r = rng(90 + seed * 13); let out = '';
+  const at = [[28, 58, 0.95], [58, 64, 1.1], [42, 44, 0.8], [74, 52, 0.85], [16, 70, 0.7], [66, 76, 0.7]];
+  at.forEach(([x, y, k], i) => {
+    const pts = SHARD_SHAPES[(i + seed) % 4].map(([px, py]) => `${(x + px * k * 1.1).toFixed(1)},${(y + py * k * 1.1).toFixed(1)}`).join(' ');
+    out += poly(pts, i % 3 === 1 ? 'dull' : 'cobalt', 2.6, `opacity="${(0.55 + r() * 0.2).toFixed(2)}"`);
+    out += `<path d="M${x + 4 * k} ${y + 3 * k} l${7 * k} ${-3 * k}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;
+  });
+  return `<svg class="heap-svg" viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" overflow="visible">${out}</svg>`;
+}
 
 const NAME_LINES = ['c1.badger', 'c1.hedgehog', 'c1.hare', 'c1.fox', 'c1.owl', 'c1.robin', 'c1.wren', 'c1.bat'];
 
@@ -19,10 +33,12 @@ export function enter(app) {
     const el = creatureEl(c.degree, { size: 100, dull: !awake.has(c.degree) });
     el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', awake.has(c.degree) ? `${c.name}, sings ${c.solfege}` : 'Glass lump, tap to wake');
     wrap.appendChild(el);
+    const heap = document.createElement('div'); heap.className = 'heap'; heap.innerHTML = heapSvg(c.degree); wrap.appendChild(heap);
+    const spark = document.createElement('i'); spark.className = 'lump-spark'; spark.style.setProperty('--d', `${(c.degree * 0.83) % 3.4}s`); wrap.appendChild(spark);
     const tag = document.createElement('span'); tag.className = 'lump-tag'; tag.textContent = c.name; wrap.appendChild(tag);
     s.content.appendChild(wrap);
     press(wrap, () => wake(c.degree), { repeat: true });
-    return { wrap, el, c, tag };
+    return { wrap, el, c, tag, heap, spark };
   });
   const go = primary({ id: 'go', label: 'Go', icon: 'nextDark' }); go.style.display = 'none'; s.hud.appendChild(go);
   press(go, () => { app.commit({ scene: 'puzzle', puzzle: 'p01', chapter: 1 }); app.go('puzzle', { id: 'p01' }); });
@@ -45,14 +61,16 @@ export function enter(app) {
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
     app.at(ask, app.askRect());
-    const field = mode === 'land' ? app.ref(300, 392, 690, 256) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
-    const cols = 4; const cw = field.w / cols; const rh = field.h / 2; const size = Math.min(cw * 0.86, rh * 0.8, 150 * u);
+    const field = mode === 'land' ? app.ref(270, 384, 740, 364) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
+    const cols = 4; const cw = field.w / cols; const rh = field.h / 2; const size = Math.min(cw * 1.04, rh * 0.8, 160 * u);
     lumps.forEach((l, i) => {
       const r = Math.floor(i / cols); const c = i % cols;
       const w = cw; const h = rh;
       Object.assign(l.wrap.style, { left: `${field.x + c * cw}px`, top: `${field.y + r * rh}px`, width: `${w}px`, height: `${h}px` });
       Object.assign(l.el.style, { width: `${size}px`, height: `${size}px`, left: `${(w - size) / 2}px`, top: `${(h - size) / 2 - 8 * u}px` });
       l.el.style.setProperty('--sz', `${size}px`);
+      Object.assign(l.heap.style, { left: `${(w - size) / 2}px`, top: `${(h - size) / 2 - 8 * u + size * 0.3}px`, width: `${size}px`, height: `${size * 0.8}px` });
+      Object.assign(l.spark.style, { left: `${(w + size * 0.5) / 2}px`, top: `${(h - size) / 2 - 8 * u + size * 0.12}px` });
     });
     const ar = app.rect('audrey'); const gh = ar.h; const gw = gh * 0.62;
     Object.assign(girl.style, { left: `${ar.x + 24 * u}px`, top: `${ar.y}px`, width: `${gw}px`, height: `${gh}px` });

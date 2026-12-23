@@ -133,3 +133,20 @@ export function bell(cx, top, w, h, { color = 'brass' } = {}) {
 export function candle(x, y, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 8 H14 L10 16 H-10 Z" fill="#4A4668" stroke="#07060C" stroke-width="3"/><rect x="-5" y="-22" width="10" height="30" rx="2" fill="#EFE3C4" stroke="#07060C" stroke-width="3"/><g class="flame"><path d="M0 -50 Q9 -36 0 -24 Q-9 -36 0 -50 Z" fill="#FFB45A" stroke="#07060C" stroke-width="1.6"/><path d="M0 -42 Q4 -34 0 -28 Q-4 -34 0 -42Z" fill="#FFF0B0"/></g><circle cx="0" cy="-34" r="26" fill="url(#hot)" opacity=".55"/></g>`;
 }
+
+/**
+ * Leaded glass for a tall opening: a diamond lattice of jewel facets (the place's palette `f-<pal>-0..3`), lead in every seam,
+ * a pale glow near the top and a fade to dark at the sill. `o` is { x0, x1, ya, yb } in screen pixels; draw it inside the opening's clip.
+ */
+export function latticeGlass(o, { u = 1, seed = 1, pal = 'nave', id = 'lt', dim = 0.62 } = {}) {
+  const r = rng(seed); const w = o.x1 - o.x0; const dw = w / 2.5; const dh = dw * 1.5; let out = '';
+  const rows = Math.ceil((o.yb - o.ya) / (dh / 2)) + 3;
+  for (let row = -1; row < rows; row++) for (let c = -1; c < 4; c++) {
+    const cx = o.x0 + dw * 0.1 + c * dw + (row % 2 ? dw / 2 : 0); const cy = o.ya + row * dh / 2;
+    const k = Math.floor(r() * 4); const lit = r() < 0.34;
+    out += `<polygon points="${cx},${cy - dh / 2} ${cx + dw / 2},${cy} ${cx},${cy + dh / 2} ${cx - dw / 2},${cy}" fill="url(#f-${pal}-${k})" opacity="${lit ? 0.95 : dim}" stroke="#05040A" stroke-width="${3.4 * u + 0.8}" stroke-linejoin="round"/>`;
+  }
+  out += `<ellipse cx="${(o.x0 + o.x1) / 2}" cy="${o.ya + (o.yb - o.ya) * 0.28}" rx="${w * 0.55}" ry="${(o.yb - o.ya) * 0.3}" fill="url(#hot)" opacity=".3"/>`;
+  out += `<rect x="${o.x0}" y="${o.ya}" width="${w}" height="${o.yb - o.ya}" fill="url(#${id}fade)"/>`;
+  return `<defs><linearGradient id="${id}fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0C2A" stop-opacity="0"/><stop offset=".6" stop-color="#0A0C2A" stop-opacity=".2"/><stop offset="1" stop-color="#05040A" stop-opacity=".7"/></linearGradient></defs>${out}`;
+}

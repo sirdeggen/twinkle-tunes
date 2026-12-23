@@ -2,7 +2,7 @@
 // the low sun at the left; the floor is wet flagstone with puddles holding the sky.
 import { rng } from '../../view/glass.js';
 import { ashlar, flagstones } from '../../view/stone.js';
-import { archPath, voussoirs, hills, rain, clouds, shards, SHARD_SHAPES } from './shared.js';
+import { archPath, voussoirs, hills, rain, clouds, shards, SHARD_SHAPES, latticeGlass, candle } from './shared.js';
 
 export function geometry(f, variant = null) {
   const R = (x, y) => [f.ox + x * f.u, f.oy + y * f.u];
@@ -41,6 +41,18 @@ export function paint(app, { progress = 0, variant = null } = {}) {
   </g>`;
   const wall = `<g mask="url(#p-wallmask)">${ashlar(-20, -20, W + 40, H + 40, { seed: 6, bw: 150 * u, bh: 74 * u, lit: '#6A6590', dark: '#26233F', at: { x: sx + 120 * u, y: sy - 140 * u, r: Math.max(W, H) * 0.95 }, id: 'pw' })}</g>`;
   const ring = voussoirs(o.x0, o.x1, o.ya, o.ys, 46 * u, { seed: 8, lit: '#8A8AB0', dark: '#3A3658', n: 15 });
+  // the wake scene's blank right-hand wall: two small leaded lancets catching the dawn, and a lit sconce between them
+  let lancets = '';
+  if (variant === 'Wake' && f.mode === 'land') {
+    const R2 = (x, y) => [f.ox + x * u, f.oy + y * u];
+    const ya = R2(0, 168)[1]; const yb = R2(0, 346)[1]; const rw = 118 * u;
+    [[520, 1], [800, 2]].forEach(([x, k]) => {
+      const x0 = R2(x, 0)[0]; const x1 = x0 + rw; const ys = ya + rw * 0.9; const d = archPath(x0, x1, ya, ys, yb); const id = `pl${k}`;
+      lancets += `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><rect x="${x0}" y="${ya}" width="${rw}" height="${yb - ya}" fill="url(#p-sky)"/>${latticeGlass({ x0, x1, ya, yb }, { u, seed: 70 + k, pal: 'porch', id: `plt${k}`, dim: 0.72 })}<path d="M${(x0 + x1) / 2} ${ya + 20 * u} V${yb}" stroke="#05040A" stroke-width="${7 * u}"/></g>${voussoirs(x0, x1, ya, ys, 20 * u, { seed: 20 + k, lit: '#8A8AB0', dark: '#3A3658', n: 11 })}<path d="${d}" fill="none" stroke="#05040A" stroke-width="${5 * u}"/><polygon points="${x0 - 14 * u},${yb} ${x1 + 14 * u},${yb} ${x1 + 22 * u},${yb + 14 * u} ${x0 - 22 * u},${yb + 14 * u}" fill="#6A6590" stroke="#05040A" stroke-width="3"/>`;
+    });
+    const sx2 = R2(678, 0)[0]; const sy2 = R2(0, 290)[1];
+    lancets += `<defs><radialGradient id="plpool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFB45A" stop-opacity=".42"/><stop offset=".55" stop-color="#FF9A3C" stop-opacity=".1"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient></defs><ellipse cx="${sx2}" cy="${sy2 - 26 * u}" rx="${130 * u}" ry="${160 * u}" fill="url(#plpool)"/><path d="M${sx2 - 20 * u} ${sy2 + 20 * u} h${40 * u} l${-8 * u} ${28 * u} h${-24 * u} Z" fill="#2A2740" stroke="#05040A" stroke-width="3"/>${candle(sx2, sy2, 1.4 * u)}`;
+  }
   const reveal = `<path d="${open}" fill="none" stroke="#05040A" stroke-width="${16 * u}" opacity=".55" clip-path="url(#p-open)"/><path d="${open}" fill="none" stroke="#F4D0A0" stroke-width="${2.4 * u}" opacity=".5" clip-path="url(#p-open)" transform="translate(${1.6 * u},${1.6 * u})"/>`;
   const floor = `${flagstones(-20, floorY, W + 40, H - floorY + 20, { seed: 4, lit: '#6E688F', dark: '#1E1C36', at: { x: sx + 260 * u, y: floorY + 30 * u, r: 640 * u }, id: 'pf', rows: 6 })}
     <rect x="-20" y="${floorY}" width="${W + 40}" height="${H - floorY + 20}" fill="url(#p-floorshade)"/>`;
@@ -57,7 +69,7 @@ export function paint(app, { progress = 0, variant = null } = {}) {
   spots.forEach(([x, y], i) => sh.push({ x: f.ox + x * u, y: f.oy + y * u, k: (0.9 + rr() * 0.8) * u * 1.1, pts: SHARD_SHAPES[i % 4], glass: names[i] }));
   const glints = shards(sh);
   const vig = `<radialGradient id="p-vig" cx="50%" cy="46%" r="75%"><stop offset=".55" stop-color="#030208" stop-opacity="0"/><stop offset="1" stop-color="#030208" stop-opacity=".6"/></radialGradient><rect width="${W}" height="${H}" fill="url(#p-vig)"/>`;
-  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${fog}</defs><rect width="${W}" height="${H}" fill="#14132A"/>${sky}${wall}${reveal}${ring}${floor}${puddles}${glints}${vig}</svg>`;
+  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${fog}</defs><rect width="${W}" height="${H}" fill="#14132A"/>${sky}${wall}${reveal}${ring}${lancets}${floor}${puddles}${glints}${vig}</svg>`;
   const rays = [0, 1, 2].map((i) => ({ x0: o.x1 * (0.35 + i * 0.12), y0: o.ya + (o.yb - o.ya) * (0.18 + i * 0.06), w0: 70 * u, w1: 120 * u, len: (o.yb - o.ya) * 1.2, tilt: -0.5 - i * 0.07, ph: i * 2, color: 'rgba(255,215,160,.20)' }));
   return {
     svg,

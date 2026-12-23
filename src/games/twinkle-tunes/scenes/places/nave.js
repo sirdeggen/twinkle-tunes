@@ -1,8 +1,8 @@
 // Chapter 6, the great nave: moonlight through the clerestory, long arcades, a black-and-white floor and the great window.
 import { interior } from './interior.js';
 import { roseSvg } from '../../view/rose.js';
-import { LEAD, rng } from '../../view/glass.js';
-import { candle } from './shared.js';
+import { LEAD } from '../../view/glass.js';
+import { candle, latticeGlass } from './shared.js';
 
 export function paint(app, { variant = null, rose = true } = {}) {
   const f = app.frame; const { W, H, mode } = f; const u = f.u;
@@ -20,18 +20,7 @@ export function paint(app, { variant = null, rose = true } = {}) {
     if (roseBox && x1 + 30 * u > roseBox[0] && x0 - 30 * u < roseBox[1]) continue;
     bays.push({ x0, x1, i });
   }
-  const lattice = (o) => {
-    const r = rng(300 + o.i); const w = o.x1 - o.x0; const dw = w / 2.5; const dh = dw * 1.5; let out = '';
-    const rows = Math.ceil((o.yb - o.ya) / (dh / 2)) + 3;
-    for (let row = -1; row < rows; row++) for (let c = -1; c < 4; c++) {
-      const cx = o.x0 + dw * 0.1 + c * dw + (row % 2 ? dw / 2 : 0); const cy = o.ya + row * dh / 2;
-      const k = Math.floor(r() * 4); const lit = r() < 0.34;
-      out += `<polygon points="${cx},${cy - dh / 2} ${cx + dw / 2},${cy} ${cx},${cy + dh / 2} ${cx - dw / 2},${cy}" fill="url(#f-nave-${k})" opacity="${lit ? 0.95 : 0.62}" stroke="#05040A" stroke-width="${3.4 * u + 0.8}" stroke-linejoin="round"/>`;
-    }
-    out += `<ellipse cx="${(o.x0 + o.x1) / 2}" cy="${o.ya + (o.yb - o.ya) * 0.28}" rx="${w * 0.55}" ry="${(o.yb - o.ya) * 0.3}" fill="url(#hot)" opacity=".3"/>`;
-    out += `<rect x="${o.x0}" y="${o.ya}" width="${w}" height="${o.yb - o.ya}" fill="url(#nvfade)"/>`;
-    return `<defs><linearGradient id="nvfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0C2A" stop-opacity="0"/><stop offset=".6" stop-color="#0A0C2A" stop-opacity=".2"/><stop offset="1" stop-color="#05040A" stop-opacity=".7"/></linearGradient></defs>${out}`;
-  };
+  const lattice = (o) => latticeGlass(o, { u, seed: 300 + o.i, pal: 'nave', id: 'nvl' });
   const openings = bays.map((b) => ({ x0: b.x0, x1: b.x1, ya: apex, ys: apex + (b.x1 - b.x0) * 0.9, yb: sill, ring: 26, mullion: true, sky: ['#1A2660', '#26357C', '#3E4E9C'], shaft: '#9FB4F0', extra: (o) => lattice({ ...o, i: b.i }) }));
   const ledges = bays.map((b) => `<polygon points="${b.x0 - 22 * u},${sill} ${b.x1 + 22 * u},${sill} ${b.x1 + 30 * u},${sill + 18 * u} ${b.x0 - 30 * u},${sill + 18 * u}" fill="#5A5890" stroke="#05040A" stroke-width="3"/><rect x="${b.x0 - 30 * u}" y="${sill + 18 * u}" width="${b.x1 - b.x0 + 60 * u}" height="${7 * u}" fill="#05040A" opacity=".5"/><path d="M${b.x0 - 20 * u} ${sill + 3 * u} H${b.x1 + 20 * u}" stroke="#B4B0DC" stroke-width="2" opacity=".5"/>`).join('');
   const sconces = Array.from({ length: nBays - 1 }, (_, k) => k + 1).map((i) => {

@@ -306,6 +306,12 @@
 .lump .cr { position: absolute; }
 .lump .lump-tag { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-weight: 700; font-size: 16px; color: var(--parchment); opacity: 0; text-shadow: 0 1px 3px #000; transition: opacity .4s; pointer-events: none; }
 .lump.woke .lump-tag { opacity: 1; }
+.lump .heap { position: absolute; pointer-events: none; transition: transform .7s cubic-bezier(.3,.8,.3,1), opacity .5s; }
+.lump.woke .heap { transform: translate(22%, 26%) scale(.7); opacity: 0; }
+.lump .lump-spark { position: absolute; width: 14px; height: 14px; pointer-events: none; background: radial-gradient(circle, #fff 0 22%, rgba(190,210,255,.9) 30%, rgba(190,210,255,0) 70%); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: sparkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.lump.woke .lump-spark { display: none; }
+@keyframes sparkle { 0%, 60%, 100% { opacity: 0; transform: scale(.4); } 75% { opacity: .95; transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .lump .lump-spark { animation: none; opacity: .6; transform: none; } .lump .heap { transition: none; } }
 .lump.hopw .cr { animation: crhop .3s ease-out; }
 .friend { position: absolute; cursor: pointer; }
 .friend .cr { position: absolute; }
