@@ -56,7 +56,7 @@ export function openConfirm(app, { onYes, onKeep }) {
     const ww = Math.min(W - 32, 640 * u); const wh = 330 * u;
     Object.assign(win.style, { width: `${ww}px`, height: `${wh}px`, left: `${(W - ww) / 2}px`, top: `${H / 2 - wh / 2 - 60 * u}px` });
     const bw = Math.min((ww - 20 * u) / 2, 300 * u);
-    for (const [b, x] of [[yes, (W - ww) / 2 + (ww - 2 * bw - 20 * u) / 2], [keep, (W - ww) / 2 + (ww - 2 * bw - 20 * u) / 2 + bw + 20 * u]]) Object.assign(b.style, { left: `${x}px`, top: `${H / 2 + wh / 2 - 40 * u}px`, width: `${bw}px`, height: `${96 * u}px`, minWidth: '0' });
+    for (const [b, x] of [[yes, (W - ww) / 2 + (ww - 2 * bw - 20 * u) / 2], [keep, (W - ww) / 2 + (ww - 2 * bw - 20 * u) / 2 + bw + 20 * u]]) Object.assign(b.style, { left: `${x}px`, top: `${H / 2 - wh / 2 - 60 * u + wh - 96 * u - 18 * u}px`, width: `${bw}px`, height: `${96 * u}px`, minWidth: '0' });
   };
   lay(); app.overlayRelayout = lay;
   function done() { el.remove(); app.overlay = null; app.overlayRelayout = null; app.hush(); }

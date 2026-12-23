@@ -180,7 +180,7 @@
 .perch .plinth::after { content: ""; position: absolute; left: 14%; right: 14%; top: 3px; height: 3px; border-radius: 2px; background: var(--glow); opacity: .65; }
 .perch .pips { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 2.5px; pointer-events: none; z-index: 2; }
 .perch .pips b { width: 4px; height: 4px; border-radius: 50%; background: #F4ECD8; box-shadow: 0 0 0 1px var(--lead); }
-.perch .tag { position: absolute; left: 50%; top: -6px; transform: translate(-50%, 4px); padding: 3px 9px; background: var(--lead); color: var(--parchment); font-weight: 700; font-size: 18px; border-radius: 4px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; z-index: 5; }
+.perch .tag { position: absolute; left: 50%; bottom: calc(-12px * var(--u)); transform: translate(-50%, -4px); padding: 2px 12px 3px; background: linear-gradient(#2F4FA8, #14226A); color: #FFF3CF; border: 3px solid var(--lead); box-shadow: inset 0 0 0 1px #8FA8F0, 0 3px 8px rgba(0,0,0,.5); font-weight: 700; font-size: 18px; border-radius: 3px 3px 10px 10px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; z-index: 6; }
 .perch .tag.show { opacity: 1; transform: translate(-50%, 0); }
 .perch .cr { transition: opacity .2s; }
 .cr.used { opacity: .45; }
@@ -293,7 +293,7 @@
 .lump.hopw .cr { animation: crhop .3s ease-out; }
 .friend { position: absolute; cursor: pointer; }
 .friend .cr { position: absolute; }
-.friend-tag { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background: var(--lead); padding: 4px 12px; border-radius: 4px; font-weight: 700; font-size: 18px; white-space: nowrap; pointer-events: none; }
+.friend-tag { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background: linear-gradient(#2F4FA8, #14226A); color: #FFF3CF; border: 3px solid var(--lead); box-shadow: inset 0 0 0 1px #8FA8F0; padding: 2px 12px 3px; border-radius: 3px 3px 10px 10px; font-weight: 700; font-size: 18px; white-space: nowrap; pointer-events: none; }
 .friend.loud .cr { animation: loudbob .9s ease-in-out infinite; }
 .ribbons { position: absolute; inset: 0; pointer-events: none; }
 @keyframes loudbob { 50% { transform: translateY(-6px); } }
@@ -307,8 +307,9 @@
 .overlay { pointer-events: none; z-index: 60; }
 .overlay > * { pointer-events: auto; }
 .modal { position: absolute; inset: 0; background: rgba(3,2,8,.72); }
-.notes-panel { position: absolute; padding: 26px 30px; color: #2A1A14; background: linear-gradient(#F4ECD8, #E8DCB8); border: 8px solid var(--lead); border-radius: 8px 8px 14px 14px; box-shadow: inset 0 0 0 2px #8E7A52, 0 14px 40px rgba(0,0,0,.7); overflow: hidden; line-height: 1.3; }
-.notes-panel h2 { margin: 0 0 8px; font-size: 1.3em; font-family: "Andika", sans-serif; }
+.notes-panel { position: absolute; padding: 26px 34px; color: #F4ECD8; background: repeating-linear-gradient(45deg, rgba(7,6,12,.55) 0 2px, transparent 2px 34px), repeating-linear-gradient(-45deg, rgba(7,6,12,.55) 0 2px, transparent 2px 34px), radial-gradient(ellipse at 30% 20%, #3A2F7A, #1A1648 60%, #0C0A26); border: 9px solid var(--lead); border-radius: 80px 80px 12px 12px / 46px 46px 12px 12px; box-shadow: inset 0 0 0 2px #8FA8F0, inset 0 0 60px rgba(120,90,220,.35), 0 14px 40px rgba(0,0,0,.7); overflow: hidden; }
+.notes-panel h2 { margin: 0 0 10px; font-size: 1.5em; font-family: "Uncial Antiqua", "Andika", serif; font-weight: 400; text-align: center; color: #F2D27A; text-shadow: 0 2px 0 #07060C; }
+.notes-panel h3 { color: #F2D27A; }
 .notes-panel h3 { margin: 0 0 2px; font-size: 1.02em; }
 .notes-panel p { margin: 0 0 10px; }
 .notes-panel .cols { columns: 2; column-gap: 28px; }
@@ -379,3 +380,4 @@
 @keyframes ttshake { 0%,100% { translate: 0 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 .tt[data-mode=phone] .rest-btn { font-size: 17px; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .tt[data-mode=phone] .rest-btn svg { transform: scale(.8); }
+.sc-title .gl { filter: drop-shadow(0 0 16px rgba(255,190,110,.5)); }

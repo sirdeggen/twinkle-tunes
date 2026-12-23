@@ -27,9 +27,9 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
 
   function geo() {
     const u = app.frame.u; const fw = G.fw; const fh = G.fh;
-    const step = Math.min(18 * u, (fh - (read ? 100 * u : compact ? 26 * u : 40 * u)) / 11.5);
+    const step = Math.min(18 * u, (fh - (read ? 116 * u : compact ? 26 * u : 40 * u)) / 11.5);
     const left = Math.min(76 * u, fw * 0.12); const cw = (fw - left - 12 * u) / n;
-    const baseY = (read ? fh - 94 * u : compact ? fh - 14 * u : fh - 26 * u) - 4 * u;
+    const baseY = (read ? fh - 110 * u : compact ? fh - 14 * u : fh - 26 * u) - 4 * u;
     return { u, step, left, cw, baseY };
   }
   function layout(fw, fh) {
@@ -44,12 +44,12 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
     const y2 = rowY(2, g.baseY, step); const y10 = rowY(10, g.baseY, step);
     let s = `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#F4ECD8"/><stop offset="1" stop-color="#F4ECD8" stop-opacity=".7"/></linearGradient></defs>`;
     // glow behind the lines
-    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#07060C" opacity=".62"/>`;
-    for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="#F4ECD8" stroke-width="3.4" stroke-linecap="round"/>`; }
+    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#DDE6FF" opacity=".2"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="none" stroke="${LEAD}" stroke-width="4" opacity=".8"/>`;
+    for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="#E2BD5F" stroke-width="1.5" stroke-linecap="round" transform="translate(0 -2.2)" opacity=".9"/>`; }
     // ledger stub for Do, drawn under column 0 only when a head sits there (see render)
     const cx = 8 + (g.left - 20) / 2; const ch = Math.min(130, (y2 - y10) * 1.5) / 1;
     const sc = ch / 130; const ty = y10 - 18 * sc * 0;
-    s += `<g class="clef" transform="translate(${cx - 24 * sc} ${ty - 14 * sc}) scale(${sc})"><path d="${CLEF}" fill="none" stroke="${LEAD}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path class="clef-line" pathLength="1" d="${CLEF}" fill="none" stroke="#F4ECD8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    s += `<g class="clef" transform="translate(${cx - 24 * sc} ${ty - 14 * sc}) scale(${sc})"><path d="${CLEF}" fill="none" stroke="${LEAD}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path class="clef-line" pathLength="1" d="${CLEF}" fill="none" stroke="#E2BD5F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     svg.innerHTML = s;
     root.classList.toggle('reveal', !!state.reveal);
     colEls.forEach((c, i) => { const x = g.left + i * g.cw; Object.assign(c.style, { left: `${x}px`, top: '0px', width: `${g.cw}px`, height: `${G.fh}px` }); });

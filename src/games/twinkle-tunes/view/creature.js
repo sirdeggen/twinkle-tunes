@@ -1,6 +1,6 @@
 // The eight glass singers. Each is a handful of glass facets in lead, in a 100 x 100 box.
 // States are data attributes (idle, sing, glad, hint, thinking, asleep) styled in style.css.
-import { poly as P, ell as E, eye, hot as hl } from './glass.js';
+import { poly as P, ell as E, eye, hot as hl, LEAD, SHEEN } from './glass.js';
 import { CREATURES } from '../data/creatures.js';
 
 const mouth = (x, y, w) => `<g class="sm"><path d="M${x - w} ${y} Q${x} ${y + w * 0.8} ${x + w} ${y}" fill="none" stroke="#2a1a14" stroke-width="1.8" stroke-linecap="round"/></g><ellipse class="mo" cx="${x}" cy="${y + w * 0.35}" rx="${w * 0.62}" ry="${w * 0.78}" fill="#3a0e12" stroke="#2a1a14" stroke-width="1.2"/>`;
@@ -24,11 +24,28 @@ const BODY = {
   7: () => [P('46,40 8,34 4,56 14,52 20,66 30,58 38,70 46,54', 'moon'), P('54,40 92,34 96,56 86,52 80,66 70,58 62,70 54,54', 'moon'), P('46,40 20,50 30,58', 'clear', 2), P('54,40 80,50 70,58', 'clear', 2), E(50, 52, 12, 16, 'moon'), P('41,34 38,18 47,28', 'moon', 2.6), P('59,34 62,18 53,28', 'moon', 2.6), eye(45, 48, 2.8), eye(55, 48, 2.8), mouth(50, 56, 3.4), hl(46, 44, 8, 8)].join(''),
 };
 
+// Lead came across the main masses, clipped to each: the glass reads as cut facets set in lead
+const MASS = {
+  0: [[50, 76, 27, 20, 20], [50, 44, 24, 22, 70]], 1: [[50, 70, 25, 20, 10], [50, 44, 20, 12, 70]], 2: [[50, 78, 25, 19, 30], [50, 54, 21, 19, 80]],
+  3: [[48, 76, 22, 19, 20], [50, 56, 22, 16, 60]], 4: [[50, 58, 29, 34, 15], [50, 70, 17, 18, 75]], 5: [[48, 64, 28, 26, 25], [44, 36, 19, 18, 70]],
+  6: [[46, 64, 24, 20, 35], [40, 44, 17, 16, 80]], 7: [[50, 52, 12, 16, 20], [28, 52, 22, 12, 40], [72, 52, 22, 12, -40]],
+};
+let fcId = 0;
+function facets(deg) {
+  return (MASS[deg] || []).map(([cx, cy, rx, ry, a]) => {
+    const id = `fc${fcId++ % 4000}`; const R = Math.max(rx, ry) * 1.3;
+    const line = (ang, off) => { const t = (ang * Math.PI) / 180; const dx = Math.cos(t) * R; const dy = Math.sin(t) * R; const ox = -Math.sin(t) * off; const oy = Math.cos(t) * off; return `M${(cx + ox - dx).toFixed(1)} ${(cy + oy - dy).toFixed(1)} L${(cx + ox + dx).toFixed(1)} ${(cy + oy + dy).toFixed(1)}`; };
+    const d = `${line(a, -ry * 0.1)} ${line(a + 62, ry * 0.25)} ${line(a - 58, -ry * 0.3)}`;
+    return `<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#${id})" fill="none" stroke-linecap="round"><path d="${d}" stroke="${LEAD}" stroke-width="2.4" opacity=".85"/><path d="${d}" stroke="${SHEEN}" stroke-width=".7" opacity=".45" transform="translate(-.9 -.9)"/></g>`;
+  }).join('');
+}
+
 /** Closed eyes for a sleeping lump. */
 const SLEEP = '<g class="zz" fill="none" stroke="#9AA6E6" stroke-width="1.8" stroke-linecap="round"><path d="M36 50 q4 3 8 0"/><path d="M56 50 q4 3 8 0"/></g>';
 
 export function creatureMarkup(deg, { dull = false } = {}) {
   let inner = (BODY[deg] || BODY[0])();
+  if (!dull) inner += facets(deg);
   if (dull) inner = `<g filter="url(#glassDark)">${inner.replace(/url\(#g-[a-z0-9]+\)/g, 'url(#g-dull)').replace(/fill="#1a1010"/g, 'fill="#2A2850"')}</g>${SLEEP}`;
   return `<g class="body">${inner}</g>`;
 }

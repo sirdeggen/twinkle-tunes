@@ -5,9 +5,9 @@ import { hills, stars, clouds } from './shared.js';
 
 export function geometry(f) {
   const { W, H, mode } = f; const u = f.u;
-  if (mode === 'land') return { cx: W * 0.4, base: H * 0.8, h: H * 0.62, moon: [W * 0.82, H * 0.14], moonR: 46 * u };
-  if (mode === 'port') return { cx: W * 0.5, base: H * 0.64, h: H * 0.46, moon: [W * 0.78, H * 0.1], moonR: 46 * u };
-  return { cx: W * 0.5, base: H * 0.56, h: H * 0.36, moon: [W * 0.8, H * 0.1], moonR: 34 * u };
+  if (mode === 'land') return { cx: W * 0.4, base: H * 0.88, h: H * 0.78, moon: [W * 0.82, H * 0.14], moonR: 46 * u };
+  if (mode === 'port') return { cx: W * 0.5, base: H * 0.68, h: H * 0.52, moon: [W * 0.2, H * 0.2], moonR: 46 * u };
+  return { cx: W * 0.5, base: H * 0.58, h: H * 0.4, moon: [W * 0.2, H * 0.2], moonR: 34 * u };
 }
 
 export function paint(app) {
@@ -28,15 +28,25 @@ export function paint(app) {
   const cl = clouds([{ x: W * 0.2, y: H * 0.2, w: 220 * u, h: 16 * u, color: '#3A2E7A', o: 0.5 }, { x: W * 0.62, y: H * 0.3, w: 260 * u, h: 18 * u, color: '#2A2260', o: 0.55 }, { x: mx - 80 * u, y: my + 40 * u, w: 160 * u, h: 12 * u, color: '#4A4A9A', o: 0.35 }]);
   // lettering: live SVG text so the font is the real Uncial
   const fw = 250 * k; const cxL = g.cx; const ty = g.base - 380 * k + 240 * k; const fs1 = 54 * k; const gap = 54 * k;
-  const lettering = `<g class="titlecard" font-family="'Uncial Antiqua', 'Andika', serif" text-anchor="middle">
-    <g filter="url(#blur6)" opacity=".75"><text x="${cxL}" y="${ty}" font-size="${fs1}" fill="#FFB45A" textLength="${fw}" lengthAdjust="spacingAndGlyphs">Twinkle</text><text x="${cxL}" y="${ty + gap}" font-size="${fs1}" fill="#FFB45A" textLength="${fw * 0.64}" lengthAdjust="spacingAndGlyphs">Tunes</text></g>
-    <text x="${cxL}" y="${ty}" font-size="${fs1}" fill="url(#goldText)" stroke="#07060C" stroke-width="${7 * k}" paint-order="stroke" stroke-linejoin="round" textLength="${fw}" lengthAdjust="spacingAndGlyphs">Twinkle</text>
-    <text x="${cxL}" y="${ty + gap}" font-size="${fs1}" fill="url(#goldText)" stroke="#07060C" stroke-width="${7 * k}" paint-order="stroke" stroke-linejoin="round" textLength="${fw * 0.64}" lengthAdjust="spacingAndGlyphs">Tunes</text></g>`;
+  const bannerTop = ty - 62 * k; const bannerH = gap + 100 * k; const bw2 = 340 * k; const bx0 = cxL - bw2 / 2;
+  const pennant = `M${bx0} ${bannerTop} H${bx0 + bw2} L${bx0 + bw2 - 16 * k} ${bannerTop + bannerH / 2} L${bx0 + bw2} ${bannerTop + bannerH} H${bx0} L${bx0 + 16 * k} ${bannerTop + bannerH / 2} Z`;
+  const banner = `<defs><linearGradient id="t-ban" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26357A"/><stop offset=".6" stop-color="#121A4E"/><stop offset="1" stop-color="#090D2E"/></linearGradient></defs>
+    <path d="${pennant}" fill="url(#t-ban)" stroke="#07060C" stroke-width="${8 * k}" stroke-linejoin="round"/>
+    <path d="${pennant}" fill="none" stroke="#E2BD5F" stroke-width="${1.8 * k}" transform="translate(${bx0 + bw2 / 2} ${bannerTop + bannerH / 2}) scale(.93 .8) translate(${-(bx0 + bw2 / 2)} ${-(bannerTop + bannerH / 2)})" opacity=".8"/>
+    <path d="M${bx0 + 10 * k} ${bannerTop + 8 * k} H${bx0 + bw2 - 10 * k}" stroke="#8FA8F0" stroke-width="${2 * k}" opacity=".35"/>`;
+  const lettering = `${banner}<g class="titlecard" font-family="'Uncial Antiqua', 'Andika', serif" text-anchor="middle">
+    <g filter="url(#blur6)" opacity=".6"><text x="${cxL}" y="${ty}" font-size="${fs1}" fill="#FFB45A" textLength="${fw}" lengthAdjust="spacingAndGlyphs">Twinkle</text><text x="${cxL}" y="${ty + gap}" font-size="${fs1}" fill="#FFB45A" textLength="${fw * 0.64}" lengthAdjust="spacingAndGlyphs">Tunes</text></g>
+    <text x="${cxL}" y="${ty}" font-size="${fs1}" fill="url(#goldText)" stroke="#07060C" stroke-width="${4 * k}" paint-order="stroke" stroke-linejoin="round" textLength="${fw}" lengthAdjust="spacingAndGlyphs">Twinkle</text>
+    <text x="${cxL}" y="${ty + gap}" font-size="${fs1}" fill="url(#goldText)" stroke="#07060C" stroke-width="${4 * k}" paint-order="stroke" stroke-linejoin="round" textLength="${fw * 0.64}" lengthAdjust="spacingAndGlyphs">Tunes</text></g>`;
+  // the doorway throws an amber pool and the coloured diamonds of its glass across the path
+  const poolCols = ['#C8203A', '#E8891A', '#1E9A5A', '#2457C9', '#7B3FC4', '#F2C21E', '#C23A8E'];
+  const pool = `<ellipse cx="${g.cx}" cy="${g.base + 16 * k}" rx="${150 * k}" ry="${26 * k}" fill="url(#t-pool)" opacity=".85"/>
+    <g style="mix-blend-mode:screen" opacity=".3">${poolCols.map((c, i) => { const x0 = g.cx - 126 * k + i * 36 * k; return `<polygon points="${x0},${g.base + 2 * k} ${x0 + 30 * k},${g.base + 2 * k} ${x0 + 52 * k - i * 5 * k},${g.base + 66 * k} ${x0 + 14 * k - i * 5 * k},${g.base + 66 * k}" fill="${c}"/>`; }).join('')}</g>`;
   const doorY = g.base - 60 * k;
-  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${sky}</defs>
+  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${sky}<radialGradient id="t-pool"><stop offset="0" stop-color="#FFD590" stop-opacity=".9"/><stop offset=".6" stop-color="#E8891A" stop-opacity=".35"/><stop offset="1" stop-color="#E8891A" stop-opacity="0"/></radialGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#t-sky)"/>${stars(W, H, 70, 9, 0.62)}${cl}${moon}
     ${far}${hill}${path}${trees}
-    ${doorGlow(g.cx, doorY, 230 * k, 0.5)}
+    ${doorGlow(g.cx, doorY, 230 * k, 0.5)}${pool}
     ${chapel(g.cx, g.base, g.h, { rose: 'shards', id: 'tt' })}
     ${lettering}
     <rect width="${W}" height="${H}" fill="url(#t-vig)"/>
