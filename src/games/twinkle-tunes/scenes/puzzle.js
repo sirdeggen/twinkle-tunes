@@ -95,7 +95,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   }
   // on a phone, a puzzle with many rules shows a Rules button which opens the chips as a list
   const compactNow = app.frame.mode === 'phone' || app.stage.dataset.short === '1';
-  const rulesBtn = compactNow && (view.chips?.count || 0) > (app.frame.mode === 'phone' ? 4 : 5) ? tile({ id: 'rules', label: 'Rules', icon: 'rules', size: 84, outside: true }) : null;
+  const rulesBtn = compactNow && (view.chips?.count || 0) > (app.frame.mode === 'phone' ? 4 : 5) ? tile({ id: 'rules', label: 'Rules', icon: 'rules', size: app.frame.mode === 'phone' ? 64 : 84, outside: app.frame.mode !== 'phone' }) : null;
   if (rulesBtn) { s.hud.appendChild(rulesBtn); press(rulesBtn, () => openRules()); }
   function openRules() {
     const el = document.createElement('div'); el.className = 'modal rules';
@@ -142,15 +142,12 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     if (beats) place2(stones, ['short', 'long']);
     const compact = mode === 'phone' || app.stage.dataset.short === '1';
     if (rulesBtn) rulesBtn.style.display = compact ? '' : 'none';
-    if (rulesBtn && mode !== 'phone' && compact) app.at(rulesBtn, sr && !beats ? { x: sr.x, y: sr.y, w: 84 * u, h: 106 * u } : app.ref(40, 396, 84, 106));
-    else if (rulesBtn && sr && beats) app.at(rulesBtn, { x: sr.x + (beats ? 2 : 0) * (84 * u + 16 * u), y: sr.y, w: 84 * u, h: 106 * u });
-    else if (rulesBtn && !choir) app.at(rulesBtn, app.ref(12, 548, 84, 106));
+    if (rulesBtn && mode === 'phone') app.at(rulesBtn, app.ref(163 - 32, 12, 64, 64)); // the top bar has room between Home and Sound, so the choir keeps its whole grid
+    else if (rulesBtn && compact) app.at(rulesBtn, sr && !beats ? { x: sr.x, y: sr.y, w: 84 * u, h: 106 * u } : app.ref(40, 396, 84, 106));
     if (p.kind === 'write') place2(arrows, ['up', 'down']);
     if (choir) {
       const cr = app.rect('choir');
-      choir.layout(cr, { single: beats, reserve: rulesBtn && mode === 'phone' ? 1 : 0 });
-      const rr = choir.reservedRect?.();
-      if (rulesBtn && rr && mode === 'phone') app.at(rulesBtn, { x: rr.x + (rr.w - 84 * u) / 2, y: rr.y + (rr.h - 106 * u) / 2 - 4 * u, w: 84 * u, h: 106 * u });
+      choir.layout(cr, { single: beats });
     }
     if (tray) {
       let tr = app.rect('chordTray');
