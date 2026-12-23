@@ -2,7 +2,8 @@
 import { LEAD, rng } from './glass.js';
 
 /** Pieces of one pane look alike when they are the same music: a phrase that comes back comes back in the same glass. */
-const SHARD_GLASS = ['ruby', 'cobalt', 'emerald', 'amber', 'violet', 'rose'];
+// none of these is one of the eight friends' colours: a colour in this game is a note, and a shard is a whole phrase
+const SHARD_GLASS = ['teal', 'pink', 'sky', 'gold', 'forest', 'cream'];
 export const shardGlasses = (shards) => { const seen = []; return shards.map((ph) => { const key = ph.join(','); let i = seen.indexOf(key); if (i < 0) { seen.push(key); i = seen.length - 1; } return SHARD_GLASS[i % SHARD_GLASS.length]; }); };
 
 /** A broken piece of glass: its own jagged outline (never the same twice), glass texture, a bevel, and the phrase as pearls on a thread. */

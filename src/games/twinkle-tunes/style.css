@@ -427,8 +427,13 @@
 .tt[data-mode='phone'] .ask { line-height: 1.12; }
 .tt[data-mode='phone'] .story-text { font-size: 26px; }
 .tt[data-short='1'] .ask, .tt[data-short='1'] .story-text { line-height: 1.1; }
+/* the list a phone opens is one column; the two-column grid is for the board only */
+.rules-panel .chips.grid { display: flex; flex-direction: column; }
+.rules-panel .chip, .rules-panel .chips.grid .chip { white-space: normal; height: auto; min-height: 52px; padding-top: 4px; padding-bottom: 4px; line-height: 1.15; font-size: 17px; width: auto; box-sizing: border-box; }
+.rules-panel .chip .chip-text, .rules-panel .chips.grid .chip-text { overflow: visible; }
+.rules-panel .chips.grid .chip.wide { justify-content: flex-start; }
 .tt[data-short='1'] .rules-panel .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
-.tt[data-short='1'] .rules-panel .chip { height: 40px; font-size: 15px; width: auto; }
+.tt[data-short='1'] .rules-panel .chip { min-height: 40px; font-size: 15px; }
 .tt[data-short='1'] .tile .t-label { font-size: 12px; }
 .tt[data-short='1'] .tile.out .t-label { padding: 2px 5px; }
 .tt[data-short='1'] .chord-glass .cf-word { font-size: 12px; }

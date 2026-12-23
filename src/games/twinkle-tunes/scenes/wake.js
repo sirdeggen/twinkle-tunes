@@ -33,6 +33,7 @@ export function enter(app) {
     const el = creatureEl(c.degree, { size: 100, dull: !awake.has(c.degree) });
     el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', awake.has(c.degree) ? `${c.name}, sings ${c.solfege}` : 'Glass lump, tap to wake');
     wrap.appendChild(el);
+    if (awake.has(c.degree)) wrap.classList.add('woke'); // already awake (a reload): no heap, and her name shows
     const heap = document.createElement('div'); heap.className = 'heap'; heap.innerHTML = heapSvg(c.degree); wrap.appendChild(heap);
     const spark = document.createElement('i'); spark.className = 'lump-spark'; spark.style.setProperty('--d', `${(c.degree * 0.83) % 3.4}s`); wrap.appendChild(spark);
     const tag = document.createElement('span'); tag.className = 'lump-tag'; tag.textContent = c.name; wrap.appendChild(tag);
@@ -41,6 +42,7 @@ export function enter(app) {
     return { wrap, el, c, tag, heap, spark };
   });
   const go = primary({ id: 'go', label: 'Go', icon: 'nextDark' }); go.style.display = 'none'; s.hud.appendChild(go);
+  if (awake.size >= 3) go.style.display = ''; // a reload in the wake scene must not lose the way on
   press(go, () => { app.commit({ scene: 'puzzle', puzzle: 'p01', chapter: 1 }); app.go('puzzle', { id: 'p01' }); });
   const girl = girlEl('listening'); const pip = pipEl('idle'); s.content.append(girl, pip);
   const queue = [];
@@ -61,8 +63,8 @@ export function enter(app) {
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
     app.at(ask, app.askRect());
-    const field = mode === 'land' ? app.ref(270, 384, 740, 364) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
-    const cols = 4; const cw = field.w / cols; const rh = field.h / 2; const size = Math.min(cw * 1.04, rh * 0.8, 160 * u);
+    const field = mode === 'land' ? app.ref(270, 376, 740, 268) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
+    const cols = 4; const cw = field.w / cols; const rh = field.h / 2; const size = Math.min(cw * 1.04, rh * 0.9, 160 * u);
     lumps.forEach((l, i) => {
       const r = Math.floor(i / cols); const c = i % cols;
       const w = cw; const h = rh;

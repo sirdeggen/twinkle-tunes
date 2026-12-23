@@ -30,6 +30,14 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   await untilScreen('wake', 'wake scene', 4000); await settle(560); await shot('wake');
   for (const lump of [0, 2, 4]) { await tapRect({ lump }, `lump ${lump}`); await settle(220); }
   await page.waitForFunction(() => window.__sparkleTest.state().go, null, { timeout: 4000 });
+  { // Go must never cover a sleeper: a tap meant for a lump would press Go
+    const goR = await rect('go'); assert(goR, 'Go has a rectangle');
+    for (let k = 0; k < 8; k++) { const l = await rect({ lump: k }); const o = l && l.x < goR.x + goR.w && goR.x < l.x + l.w && l.y < goR.y + goR.h && goR.y < l.y + l.h; assert(!o, `Go covers lump ${k}`); }
+  }
+  // a reload here (three awake) must keep the way on
+  await reload(); await page.waitForFunction(() => window.__sparkleTest, null, { timeout: 5000 });
+  await tapRect('continue', 'Continue'); await untilScreen('wake', 'the wake scene after a reload', 4000); await settle(560);
+  assert((await state()).go, 'Go is offered again after a reload in the wake scene');
   await tapRect('go', 'Go'); await untilScreen('puzzle', 'p01', 4000);
 
   // ---- solve p01 and p02 through the next() hook ----
@@ -132,6 +140,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
 
   // ---- the ending's last frame: the words, the buttons and the family never overlap, at this size and on a phone ----
   const { PUZZLES } = await import('../src/games/twinkle-tunes/data/puzzles.js');
+  const { LINES } = await import('../src/games/twinkle-tunes/data/lines.js');
   const { storedAnswer } = await import('../src/games/twinkle-tunes/logic/solve.js');
   const { defaultSave } = await import('../src/games/twinkle-tunes/logic/save.js');
   const full = defaultSave(); full.started = true; full.awake = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -146,9 +155,13 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
       const r0 = await q.evaluate(() => window.__sparkleTest.rect('continue')); assert(r0, 'ending: Continue is offered');
       await q.mouse.move(r0.cx, r0.cy); await q.mouse.down(); await q.waitForTimeout(40); await q.mouse.up();
       await q.waitForFunction(() => window.__sparkleTest.state().screen === 'ending', null, { timeout: 5000 }).catch(() => { throw new Error('ending: Continue did not open the ending'); });
-      await q.waitForTimeout(700); const nx = await q.evaluate(() => window.__sparkleTest.rect('next')); assert(nx, 'ending: Next is offered'); await q.mouse.move(nx.cx, nx.cy); await q.mouse.down(); await q.waitForTimeout(40); await q.mouse.up();
+      // every line of the ending fits the words box, in the box she sees first and in the last frame
+      const endLines = Object.entries(LINES).filter(([id]) => id.startsWith('end.')).map(([id, [, t]]) => [id, t]);
+      const clipped = async (label) => { const bad = await q.evaluate((ls) => { const t = document.querySelector('.story-text'); const keep = t.textContent; const out = []; for (const [id, text] of ls) { t.textContent = text; if (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) out.push(id); } t.textContent = keep; return out; }, endLines); assert(bad.length === 0, `ending (${label}) at ${vp.width}x${vp.height}: these lines do not fit the words box: ${bad.join(', ')}`); };
+      await q.waitForTimeout(700); await clipped('page');
+      const nx = await q.evaluate(() => window.__sparkleTest.rect('next')); assert(nx, 'ending: Next is offered'); await q.mouse.move(nx.cx, nx.cy); await q.mouse.down(); await q.waitForTimeout(40); await q.mouse.up();
       await q.waitForFunction(() => window.__sparkleTest.state().final, null, { timeout: 12000 }).catch(() => { throw new Error('ending: the last frame never showed'); });
-      await q.waitForTimeout(900);
+      await q.waitForTimeout(900); await clipped('last frame');
       const bad = await q.evaluate(() => {
         const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, n: (e.className || '').toString().slice(0, 20) }; };
         const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
