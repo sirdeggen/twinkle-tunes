@@ -102,7 +102,7 @@ Chapter 1 has no choice and Chapter 6 has none: the first meets everyone and the
 - **Title** (not story): living illustration; buttons Begin/Continue, New game, Free play; corner button Grown-ups.
 - **Opening** (7 pages, tap to turn, skippable): `open.1` to `open.7`. After `open.6`, Pip appears; `open.pip` is shown with it. Page art in 6.4.
 - **Chapter 1.** Porch scene. `c1.1`, `c1.2`, `c1.3`. Eight dull glass lumps; tapping one wakes that creature (it sings, its name line plays: `c1.badger` and so on; `c1.bat` then `c1.octave` for the Bat). Three awake brings the big **Go** button (`c1.go`); the remaining singers wake with their name lines at the first puzzle that uses them (p02 uses all eight). Puzzles p01 to p03. Resting scene with `c1.rest` then `c1.scale`.
-- **Chapter 2.** Tower. `c2.1`, choice (`c2.2`, `c2.2b`, then `c2.first`), `c2.step` before p05. Puzzles p04 to p06; after p06, `p06.name`. Resting scene `c2.rest`.
+- **Chapter 2.** Tower. `c2.1`, choice (`c2.2`, `c2.2b`, then `c2.first`), `c2.step` before p04 (Pip hops one friend at a time, then over one friend, along the Choir). Puzzles p04 to p06; after p06, `p06.name`. Resting scene `c2.rest`.
 - **Chapter 3.** Garden. `c3.1`, choice (`c3.2`, `c3.2b`, `c3.first`), `c3.beat` before p07. Puzzles p07 to p09. Resting `c3.rest`.
 - **Chapter 4.** Loft. `c4.1`, choice, `c4.staff` and `c4.clef` before p10 while the lead lines turn into a staff (8.3). Puzzles p10 to p12. Resting `c4.rest`.
 - **Chapter 5.** Crypt. `c5.1`, choice, `c5.phrase` before p13. Puzzles p13 to p15. Resting `c5.rest`.
@@ -296,3 +296,197 @@ All slot sizes are 96 x 96 px at the landscape reference (scaled by the layout u
 | `chord` (stack) | **Tower**: three glass cells stacked vertically, bottom first. | 3 | bottom empty | The three sing together when full, and again, melody-like, from low to high. |
 | `harmonise` | Melody row of beads (read-only, shining on strong beats), under each pair a chord cell; three chord glasses (Home, Away, Almost) in the tray. | 8 chord cells | next empty | |
 | `great` | Melody row of 8 cells, under each pair a chord cell (4), rule chips above. | 8 + 4 | next empty | Chord tray appears under the Choir. |
+
+## 4. The puzzles
+
+Eighteen designed puzzles, three per chapter, difficulty 1 to 10. The data below is final; `docs/design/puzzles.mjs` is the same data plus the reference checks and a solution counter, run by `node docs/design/verify.mjs` (all 18 stored solutions pass; counts below come from that script, by exhaustive search). The engineer ports `check()` to `logic/check.js` and the counter to a test (section 9).
+
+Notation: degrees `0..7` are Do to high Do. `lens` are beats (1 short, 2 long). A slot count in `rule` puzzles is `slots`, or `beats` when jewels have length.
+
+### 4.1 Rule chips (the picture-sentences used by `rule`, `clue`, `chord`, `great`)
+Each chip is a 72 px tall lead-framed glass lozenge: a small picture (creatures, arrows, a door) and a word of 15 px or more. Kept chips show an amber ring and a check mark.
+| Rule `t` | Picture and words |
+|---|---|
+| `monotone` | two arrows, up and down: "Up or down" |
+| `starts` `[0]` | the Badger's face, an arrow in: "Start on Do" |
+| `at` i=3 in 1,4,6 | a question mark over a window: "Question ends away from home" |
+| `at` i=7 in 0,7 | a little door: "End at home, on Do" |
+| `same` 4,0 | two matching jewels: "Answer starts like the question" |
+| `maxLeap` 2 | a step and a skip: "Steps and skips only" |
+| `maxLeap` 3 | a short hop: "No big jumps" |
+| `noRepeat` | two identical jewels crossed lightly: "No twins in a row" |
+| `distinctMin` 3 / 4 | three or four mixed jewels: "Use 3 friends" / "Use 4 friends" |
+| `fillBeats` | eight beat dots: "Fill 8 beats" |
+| `needLong` / `needShort` | long bar / two short bars: "A long note" / "Two short notes" |
+| `before` a,b | the two faces with an arrow: "Hare comes before Owl" |
+| `adjacent` a,b | two faces touching: "Owl sits beside Robin" |
+| `notAt` a,i | a face with a crossed perch: "Robin is not last" / "Badger is not first" |
+| `firstLowerThanLast` | low jewel, high jewel: "Ends higher than it starts" |
+| `stacked` gap 2 | three stacked jewels, a skip between each: "Each skips one friend" |
+| `strongInChord` | a note bead sitting in a chord glass: "The chord holds the tune's note" (explained as: "the first note of each pair is one of the chord's three") |
+| `chordIs` | a chord glass: "Question chord: Almost" / "Last chord: Home" |
+| `lastChord` | "Last chord: Home" |
+
+### 4.2 The three chords
+Chord glasses are named for how they feel, with the music name in the grown-ups note. `I` **Home** (Do Mi Sol: Badger, Hare, Owl), `IV` **Away** (Fa La high-Do: Fox, Robin, Bat), `V` **Almost** (Sol Ti Re: Owl, Wren, Hedgehog). A chord's glass shows its three creatures stacked, its word, and it sounds the three notes together (soft, 0.9 s) when touched. Only these three exist in the game.
+
+### 4.3 The puzzles, one by one
+Each entry: what she sees and does, the one new idea, why that difficulty.
+
+**Chapter 1, the porch (hold everything still but pitch).**
+- **p01 Low to High (1).** Board: Steps, 3 steps; Owl, Badger, Hare stand on steps 1, 2, 3 (`start [4,0,2]`). She taps each to hear it and swaps them until the lowest is on the lowest step. Idea: high and low. Solution unique `[0,2,4]`. Each step glows as its creature settles (`feedback: slot`).
+- **p02 A Staircase of Four (2).** Row of 4 cells, all eight creatures in the Choir (the ones not yet awake wake now, in order, each with its name line; the whole intro can be skipped by tapping). One chip: "Up or down". She may build any strictly rising or strictly falling run of four (**140** answers). A ribbon joins the jewels; it glows gold when the four make a staircase. Idea: a melody can go up or down, and she chooses. Discovery: she finds that skipping friends still makes a staircase.
+- **p03 The Whole Ladder (3).** Steps with all eight creatures, shuffled `[3,7,1,5,0,6,2,4]`. Lowest first. When done the scale rises, then Bat's top Do shimmers with Badger's (same name, higher: the octave). Idea: a scale; she meets that eight is one more than seven.
+
+**Chapter 2, the bell tower (echo, and a melody has a shape).**
+- **p04 The Cuckoo Call (3).** Row of 4, Choir Badger, Hare, Owl. Target `[4,2,4,2]`, plays on arrival with Audrey listening. She answers by ear, slot feedback. Idea: echo (listen, then answer); the Owl-to-Hare move is the first skip. Unique.
+- **p05 Beads at Their Heights (4).** Height board. Hollow beads float at heights for `[2,1,0,1,2,2,2]` (the first line of Mary Had a Little Lamb, not named). Choir Badger, Hedgehog, Hare. She places each creature under its bead. Idea: a melody has a shape; height on the board is pitch. Unique, slot feedback, ghost on.
+- **p06 The Whole Tune by Ear (5).** Row of 8, Choir Hedgehog, Hare, Fox, Owl. Target `[2,2,3,4,4,3,2,1]` (the first line of Ode to Joy), no ghost, whole feedback. After it, `p06.name`. Idea: hold a whole phrase in the ear.
+
+**Chapter 3, the cloister garden (long and short).**
+- **p07 Short, Short, Long (4).** Four beat columns, Choir Badger and Owl, Short/Long stones. Target notes `[0,0,4]`, lens `[1,1,2]`. The Lamp plays with four soft drip ticks marking the beats, lit as dots under the columns. Idea: a note can be one beat or two. Unique.
+- **p08 Twinkle, Long and Short (5).** Eight beat columns, Choir Badger, Fox, Owl, Robin. Target `[0,0,4,4,5,5,4]`, lens `[1,1,1,1,1,1,2]` (first line of Twinkle Twinkle). Not named until she is done (`done` line is generic). Unique; she knows the tune, so listening is joined by memory.
+- **p09 Eight Beats Your Own Way (6).** Eight beat columns, Choir Badger to Robin, chips: "Fill 8 beats", "Start on Do", "End on Do", "No twins in a row", "A long note", "Two short notes". **27,085** answers (by script). Idea: now it is hers; the rules are the frame, the tune is her choice. The chosen tune is the pane's thread.
+
+**Chapter 4, the organ loft (the staff).** The lead lines of the board turn into a staff (8.3). Even degrees sit on lines, odd degrees in spaces (Do on its own little ledge below, Re hanging below the bottom line). Mnemonic shown once in the grown-ups note only.
+- **p10 Who Lives Here? (6).** Staff with three dark heads on lines, `[2,4,6]`. Choir Re to Ti. She puts a creature under each head; its bead rises to its own place on the staff in that column and fills the head if right. Idea: lines and spaces; reading. Unique, slot feedback.
+- **p11 Write It Down (7).** The Lamp plays Do Re Mi Re Do. Empty staff of 5 columns. She taps a column, a bead appears at Do's place, and ▲ ▼ move it; each move sings the new note. Whole feedback. Idea: writing music; the staff as a map from ear to eye. Unique.
+- **p12 Pip's Arch (7).** An unheard tune on the staff `[0,2,4,7,6,4,2,0]`; no Lamp sound until she is done. Choir all eight. She reads and fills; when complete it sings, and she learns by ear whether she read well. Idea: sight-reading including a ledger line (Do) and a space on top (high Do). Unique.
+
+**Chapter 5, the crypt of echoes (phrases, question and answer, deduction).**
+- **p13 The Shattered Song (7).** Eight glass shards, each one phrase of Jingle Bells (data in the file), shelf order `[5,2,7,0,3,6,1,4]`. Seam strip below. She hears each shard by tapping and orders them. Phrases 1/5, 2/6 and 3/7 are identical, so there are **8** valid orders. Idea: a tune is built of phrases that repeat.
+- **p14 Question and Answer (8).** Row of 8 cells in two groups of four with a gap between. Chips: Start on Do; Question ends away from home (Re, Sol or Ti); Answer starts like the question; End at home on Do; Steps and skips only (inside each phrase); Use 3 friends. **146** answers. Lines `p14.ask`, `p14.ask2`. Idea: a question leans away from home and an answer comes home. She hears whether her tune feels asked and answered.
+- **p15 Four in a Row (8).** Clue chips: Hare comes before Owl; Owl beside Robin; Robin is not last; Ends higher than it starts; Badger is not first. Four friends, Choir Badger, Hare, Owl, Robin. **1** answer, `[2,0,5,4]` (Hare, Badger, Robin, Owl). Idea: deduction; she may tap creatures at any time to hear how a chosen order sounds.
+
+**Chapter 6, the great nave (chords and composing).**
+- **p16 Stack Three (7).** Tower of 3. Chip: "Each skips one friend". The four answers are Do-Mi-Sol, Re-Fa-La, Mi-Sol-Ti, Fa-La-Do (**4** answers); she hears that some sound bright (Do-Mi-Sol, Fa-La-Do) and some soft (Re-Fa-La, Mi-Sol-Ti). Idea: a chord; the stack of skips. Always sings together when complete, and once spread low to high.
+- **p17 Chords for Ode to Joy (9).** Melody: first line then last line of Ode to Joy (15 notes, shown as beads). 8 chord cells under note pairs, chord glasses Home, Away, Almost. Chips: "The chord holds the tune's note"; "Last chord: Home". **4** answers. Idea: harmony; each chord must contain the strong note, then her ear picks the nicest. Home must be last.
+- **p18 The Great Song (10).** Eight melody cells and four chord cells. Rules: Start on Do; Question ends away from home; End at home (Do or high Do); Answer starts like the question; No big jumps (inside each phrase); No twins in a row; Use 4 friends; The chord holds the tune's note (first note of each pair); Question chord: Almost; Last chord: Home. **180** (melody, chords) answers over 300 valid melodies. Idea: everything together, her own song. The finished song is the centre pane's tune and is added to her songs.
+
+### 4.4 What the numbers say
+- Difficulty: 1, 2, 3 | 3, 4, 5 | 4, 5, 6 | 6, 7, 7 | 7, 8, 8 | 7, 9, 10. Each chapter starts a little easier than the last ends, because it adds a new control or idea.
+- Puzzles with many answers (discovery): p02 (140), p09 (27,085), p13 (8), p14 (146), p16 (4), p17 (4), p18 (180). Puzzles with one answer are ear or reading tasks.
+- The last two (p17, p18) ask her to match a melody to harmony and then to make both together, under rules that interact. An adult has to stop and think about why Fa must sit in Away.
+
+### 4.5 The generated tables
+| Id | Ch | Kind | Diff | The one new idea | Solutions (counted) | Stored solution |
+|---|---|---|---|---|---|---|
+| `p01` | 1 | sort | 1 | high and low | 1 | `[0,2,4]` |
+| `p02` | 1 | rule | 2 | a staircase goes up or down | 140 | `{"notes":[1,3,4,6]}` |
+| `p03` | 1 | sort | 3 | eight steps make a scale | 1 | `[0,1,2,3,4,5,6,7]` |
+| `p04` | 2 | echo | 3 | echo: listen, then answer | 1 | `{"notes":[4,2,4,2]}` |
+| `p05` | 2 | echo | 4 | melody has a shape: steps and skips | 1 | `{"notes":[2,1,0,1,2,2,2]}` |
+| `p06` | 2 | echo | 5 | a whole phrase by ear | 1 | `{"notes":[2,2,3,4,4,3,2,1]}` |
+| `p07` | 3 | echo | 4 | long and short | 1 | `{"notes":[0,0,4],"lens":[1,1,2]}` |
+| `p08` | 3 | echo | 5 | a known tune, long and short | 1 | `{"notes":[0,0,4,4,5,5,4],"lens":[1,1,1,1,1,1,2]}` |
+| `p09` | 3 | rule | 6 | fill a bar of eight beats your own way | 27085 | `{"notes":[0,2,4,3,5,4,0],"lens":[1,1,1,1,2,1,1]}` |
+| `p10` | 4 | read | 6 | lines and spaces: the staff | 1 | `{"notes":[2,4,6]}` |
+| `p11` | 4 | write | 7 | write what you hear | 1 | `{"notes":[0,1,2,1,0]}` |
+| `p12` | 4 | read | 7 | read a whole tune you have never heard | 1 | `{"notes":[0,2,4,7,6,4,2,0]}` |
+| `p13` | 5 | order | 7 | phrases: the tune in pieces | 8 | `{"order":[0,1,2,3,4,5,6,7]}` |
+| `p14` | 5 | rule | 8 | question and answer | 146 | `{"notes":[0,1,2,4,0,2,1,0]}` |
+| `p15` | 5 | clue | 8 | deduce the order from clues | 1 | `{"notes":[2,0,5,4]}` |
+| `p16` | 6 | chord | 7 | a chord: skip, skip | 4 | `{"notes":[0,2,4]}` |
+| `p17` | 6 | harmonise | 9 | choose the chord that holds the melody | 4 | `{"chords":["I","IV","I","I","I","V","V","I"]}` |
+| `p18` | 6 | great | 10 | compose the Great Song | 180 (over 300 melodies) | `{"notes":[0,2,4,6,0,1,2,0],"chords":["I","V","I","I"]}` |
+
+
+### 4.6 The data (copy of `docs/design/puzzles.mjs`, first part)
+```js
+// Twinkle Tunes puzzle data. Degrees: 0=Do(C4) 1=Re 2=Mi 3=Fa 4=Sol 5=La 6=Ti 7=Do'(C5).
+export const CHORDS = { I: [0, 2, 4], IV: [3, 5, 0], V: [4, 6, 1] };
+const pc = (n) => ((n % 7) + 7) % 7;
+
+export const PHRASES = {
+  jingle: [
+    [2, 2, 2, 2, 2, 2],
+    [2, 4, 0, 1, 2],
+    [3, 3, 3, 3, 3, 2, 2, 2, 2],
+    [2, 1, 1, 2, 1, 4],
+    [2, 2, 2, 2, 2, 2],
+    [2, 4, 0, 1, 2],
+    [3, 3, 3, 3, 3, 2, 2, 2, 2],
+    [4, 4, 3, 1, 0],
+  ],
+  odeA: [2, 2, 3, 4, 4, 3, 2, 1],
+  odeD: [0, 0, 1, 2, 1, 0, 0],
+};
+
+export const PUZZLES = [
+  // ---- Chapter 1: The Porch -------------------------------------------------
+  { id: 'p01', chapter: 1, n: 1, kind: 'sort', diff: 1, idea: 'high and low',
+    tray: [0, 2, 4], start: [4, 0, 2], dir: 'up', feedback: 'slot',
+    solution: [0, 2, 4] },
+  { id: 'p02', chapter: 1, n: 2, kind: 'rule', diff: 2, idea: 'a staircase goes up or down',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 4, rules: [{ t: 'monotone' }], feedback: 'whole',
+    solution: { notes: [1, 3, 4, 6] }, solution2: { notes: [7, 5, 2, 0] } },
+  { id: 'p03', chapter: 1, n: 3, kind: 'sort', diff: 3, idea: 'eight steps make a scale',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], start: [3, 7, 1, 5, 0, 6, 2, 4], dir: 'up', feedback: 'slot',
+    solution: [0, 1, 2, 3, 4, 5, 6, 7] },
+  // ---- Chapter 2: The Bell Tower -------------------------------------------
+  { id: 'p04', chapter: 2, n: 1, kind: 'echo', diff: 3, idea: 'echo: listen, then answer',
+    tray: [0, 2, 4], target: [4, 2, 4, 2], ghost: false, feedback: 'slot',
+    solution: { notes: [4, 2, 4, 2] } },
+  { id: 'p05', chapter: 2, n: 2, kind: 'echo', diff: 4, idea: 'melody has a shape: steps and skips',
+    tray: [0, 1, 2], target: [2, 1, 0, 1, 2, 2, 2], ghost: true, feedback: 'slot',
+    solution: { notes: [2, 1, 0, 1, 2, 2, 2] } },
+  { id: 'p06', chapter: 2, n: 3, kind: 'echo', diff: 5, idea: 'a whole phrase by ear',
+    tray: [1, 2, 3, 4], target: [2, 2, 3, 4, 4, 3, 2, 1], ghost: false, feedback: 'whole',
+    solution: { notes: [2, 2, 3, 4, 4, 3, 2, 1] } },
+  // ---- Chapter 3: The Cloister Garden --------------------------------------
+  { id: 'p07', chapter: 3, n: 1, kind: 'echo', diff: 4, idea: 'long and short',
+    tray: [0, 4], target: [0, 0, 4], targetLens: [1, 1, 2], ghost: false, beats: 4, feedback: 'slot',
+    solution: { notes: [0, 0, 4], lens: [1, 1, 2] } },
+  { id: 'p08', chapter: 3, n: 2, kind: 'echo', diff: 5, idea: 'a known tune, long and short',
+    tray: [0, 3, 4, 5], target: [0, 0, 4, 4, 5, 5, 4], targetLens: [1, 1, 1, 1, 1, 1, 2], ghost: false, beats: 8, feedback: 'whole',
+    solution: { notes: [0, 0, 4, 4, 5, 5, 4], lens: [1, 1, 1, 1, 1, 1, 2] } },
+  { id: 'p09', chapter: 3, n: 3, kind: 'rule', diff: 6, idea: 'fill a bar of eight beats your own way',
+    tray: [0, 1, 2, 3, 4, 5], beats: 8, rules: [
+      { t: 'fillBeats' }, { t: 'starts', in: [0] }, { t: 'ends', in: [0] }, { t: 'noRepeat' },
+      { t: 'needLong', min: 1 }, { t: 'needShort', min: 2 },
+    ], feedback: 'whole',
+    solution: { notes: [0, 2, 4, 3, 5, 4, 0], lens: [1, 1, 1, 1, 2, 1, 1] } },
+  // ---- Chapter 4: The Organ Loft -------------------------------------------
+  { id: 'p10', chapter: 4, n: 1, kind: 'read', diff: 6, idea: 'lines and spaces: the staff',
+    tray: [1, 2, 3, 4, 5, 6], target: [2, 4, 6], feedback: 'slot',
+    solution: { notes: [2, 4, 6] } },
+  { id: 'p11', chapter: 4, n: 2, kind: 'write', diff: 7, idea: 'write what you hear',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], target: [0, 1, 2, 1, 0], feedback: 'whole',
+    solution: { notes: [0, 1, 2, 1, 0] } },
+  { id: 'p12', chapter: 4, n: 3, kind: 'read', diff: 7, idea: 'read a whole tune you have never heard',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], target: [0, 2, 4, 7, 6, 4, 2, 0], feedback: 'whole',
+    solution: { notes: [0, 2, 4, 7, 6, 4, 2, 0] } },
+  // ---- Chapter 5: The Crypt of Echoes --------------------------------------
+  { id: 'p13', chapter: 5, n: 1, kind: 'order', diff: 7, idea: 'phrases: the tune in pieces',
+    shards: PHRASES.jingle, start: [5, 2, 7, 0, 3, 6, 1, 4], feedback: 'whole',
+    solution: { order: [0, 1, 2, 3, 4, 5, 6, 7] } },
+  { id: 'p14', chapter: 5, n: 2, kind: 'rule', diff: 8, idea: 'question and answer',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 8, rules: [
+      { t: 'starts', in: [0] }, { t: 'at', i: 3, in: [1, 4, 6] }, { t: 'at', i: 7, in: [0, 7] },
+      { t: 'same', i: 4, j: 0 }, { t: 'maxLeap', k: 2, phraseLen: 4 }, { t: 'distinctMin', min: 3 },
+    ], feedback: 'whole',
+    solution: { notes: [0, 1, 2, 4, 0, 2, 1, 0] } },
+  { id: 'p15', chapter: 5, n: 3, kind: 'clue', diff: 8, idea: 'deduce the order from clues',
+    tray: [0, 2, 4, 5], slots: 4, rules: [
+      { t: 'before', a: 2, b: 4 }, { t: 'adjacent', a: 4, b: 5 }, { t: 'notAt', a: 5, i: 3 },
+      { t: 'firstLowerThanLast' }, { t: 'notAt', a: 0, i: 0 },
+    ], feedback: 'whole',
+    solution: { notes: [2, 0, 5, 4] } },
+  // ---- Chapter 6: The Great Nave -------------------------------------------
+  { id: 'p16', chapter: 6, n: 1, kind: 'chord', diff: 7, idea: 'a chord: skip, skip',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 3, rules: [{ t: 'stacked', gap: 2 }], feedback: 'whole',
+    solution: { notes: [0, 2, 4] } },
+  { id: 'p17', chapter: 6, n: 2, kind: 'harmonise', diff: 9, idea: 'choose the chord that holds the melody',
+    melody: [...PHRASES.odeA, ...PHRASES.odeD], chordCount: 8, choices: ['I', 'IV', 'V'],
+    rules: [{ t: 'strongInChord' }, { t: 'lastChord', is: 'I' }], feedback: 'whole',
+    solution: { chords: ['I', 'IV', 'I', 'I', 'I', 'V', 'V', 'I'] } },
+  { id: 'p18', chapter: 6, n: 3, kind: 'great', diff: 10, idea: 'compose the Great Song',
+    tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 8, chordCount: 4, choices: ['I', 'IV', 'V'], rules: [
+      { t: 'starts', in: [0] }, { t: 'at', i: 3, in: [1, 4, 6] }, { t: 'at', i: 7, in: [0, 7] },
+      { t: 'same', i: 4, j: 0 }, { t: 'maxLeap', k: 3, phraseLen: 4 }, { t: 'noRepeat' },
+      { t: 'distinctMin', min: 4 }, { t: 'strongInChord' },
+      { t: 'chordIs', i: 1, is: 'V' }, { t: 'chordIs', i: 3, is: 'I' },
+    ], feedback: 'whole',
+    solution: { notes: [0, 2, 4, 6, 0, 1, 2, 0], chords: ['I', 'V', 'I', 'I'] } },
+];
+```

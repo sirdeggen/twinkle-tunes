@@ -68,7 +68,7 @@ export const PUZZLES = [
   { id: 'p14', chapter: 5, n: 2, kind: 'rule', diff: 8, idea: 'question and answer',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 8, rules: [
       { t: 'starts', in: [0] }, { t: 'at', i: 3, in: [1, 4, 6] }, { t: 'at', i: 7, in: [0, 7] },
-      { t: 'same', i: 4, j: 0 }, { t: 'maxLeap', k: 2, phraseLen: 4 }, { t: 'noRepeat' },
+      { t: 'same', i: 4, j: 0 }, { t: 'maxLeap', k: 2, phraseLen: 4 }, { t: 'distinctMin', min: 3 },
     ], feedback: 'whole',
     solution: { notes: [0, 1, 2, 4, 0, 2, 1, 0] } },
   { id: 'p15', chapter: 5, n: 3, kind: 'clue', diff: 8, idea: 'deduce the order from clues',
