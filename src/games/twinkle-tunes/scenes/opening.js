@@ -8,6 +8,14 @@ import { creatureEl, sing } from '../view/creature.js';
 import { chapterOf } from '../data/chapters.js';
 import { creatureById } from '../data/creatures.js';
 import { chapterOpening, firstPuzzle, INTRO } from '../logic/flow.js';
+import { archPath } from './places/shared.js';
+import { LEAD } from '../view/glass.js';
+
+/** The recess a calling friend stands in: a pointed arch of stone lit from within, bright and hard for the loud friend, a candle's worth for the soft one. */
+function nicheSvg(hex, who) {
+  const loud = who === 'loud'; const d = archPath(8, 92, 8, 58, 104); const id = `fn-${who}`;
+  return `<svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" overflow="visible"><defs><radialGradient id="${id}" cx="50%" cy="62%" r="66%"><stop offset="0" stop-color="${hex}" stop-opacity="${loud ? 0.9 : 0.42}"/><stop offset=".55" stop-color="${hex}" stop-opacity="${loud ? 0.3 : 0.12}"/><stop offset="1" stop-color="#0A0918" stop-opacity=".92"/></radialGradient></defs><path d="${d}" fill="#0E0C22"/><path d="${d}" fill="url(#${id})" stroke="${LEAD}" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#B8B4E0" stroke-width="1.6" opacity="${loud ? 0.5 : 0.25}" transform="translate(1.4 1.4) scale(.97)" style="transform-origin:50px 60px"/><rect x="1" y="104" width="98" height="13" rx="2" fill="#5A5890" stroke="${LEAD}" stroke-width="4"/><path d="M5 108 H95" stroke="#C9C6EE" stroke-width="1.6" opacity=".55"/></svg>`;
+}
 
 export function enter(app, { chapter = null } = {}) {
   const n = chapter || Math.min(6, app.save.chapter);
@@ -24,10 +32,11 @@ export function enter(app, { chapter = null } = {}) {
     const mk = (id, who) => {
       const c = creatureById(id);
       const w = document.createElement('div'); w.className = `friend ${who}`; w.setAttribute('role', 'button'); w.tabIndex = 0; w.setAttribute('aria-label', `${c.name}, calls ${who === 'loud' ? 'loudly' : 'softly'}`);
+      const niche = document.createElement('div'); niche.className = 'f-niche'; niche.innerHTML = nicheSvg(c.hex, who); w.appendChild(niche);
       const el = creatureEl(c.degree, { size: 150 }); w.appendChild(el);
       const tag = document.createElement('span'); tag.className = 'friend-tag'; tag.textContent = c.name; w.appendChild(tag);
       s.content.appendChild(w); press(w, () => pick(id), { repeat: false });
-      return { id, c, w, el, who };
+      return { id, c, w, el, who, niche };
     };
     friends = { loud: mk(ch.pair.loud, 'loud'), soft: mk(ch.pair.soft, 'soft') };
   }
@@ -58,12 +67,13 @@ export function enter(app, { chapter = null } = {}) {
     const ps = gh * 0.26; const k = gh / 200; Object.assign(pip.style, { left: `${ar.x + (ar.w - gw) / 2 + 14 * k - ps * 0.5}px`, top: `${ar.y + 126 * k - ps * 0.9}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
     const nw = 220 * u; const nh = 96 * u; Object.assign(next.style, { left: `${W - 24 * u - nw}px`, top: `${H - 24 * u - nh}px`, width: `${nw}px`, height: `${nh}px`, minWidth: '0' });
     if (friends) {
-      const fs = (mode === 'phone' ? 110 : 150) * u;
-      const pos = mode === 'land' ? { loud: [W * 0.2, H * 0.34], soft: [W * 0.8, H * 0.34] } : mode === 'port' ? { loud: [W * 0.26, H * 0.36], soft: [W * 0.74, H * 0.54] } : { loud: [W * 0.26, H * 0.36], soft: [W * 0.72, H * 0.52] };
+      const fs = (mode === 'phone' ? 110 : mode === 'port' ? 170 : 190) * u;
+      const pos = mode === 'land' ? { loud: [W * 0.2, H * 0.46], soft: [W * 0.8, H * 0.46] } : mode === 'port' ? { loud: [W * 0.26, H * 0.36], soft: [W * 0.74, H * 0.54] } : { loud: [W * 0.26, H * 0.36], soft: [W * 0.72, H * 0.52] };
       for (const f of [friends.loud, friends.soft]) {
         const [cx, cy] = pos[f.who];
-        Object.assign(f.w.style, { left: `${cx - fs / 2}px`, top: `${cy - fs / 2}px`, width: `${fs}px`, height: `${fs + 40 * u}px` });
-        Object.assign(f.el.style, { width: `${fs}px`, height: `${fs}px`, left: '0px', top: '0px' }); f.el.style.setProperty('--sz', `${fs}px`);
+        Object.assign(f.w.style, { left: `${cx - fs / 2}px`, top: `${cy - fs * 0.62}px`, width: `${fs}px`, height: `${fs * 1.44}px` });
+        Object.assign(f.el.style, { width: `${fs}px`, height: `${fs}px`, left: '0px', top: `${fs * 0.3}px` }); f.el.style.setProperty('--sz', `${fs}px`);
+        Object.assign(f.niche.style, { left: `${-fs * 0.3}px`, top: `${-fs * 0.34}px`, width: `${fs * 1.6}px`, height: `${fs * 1.92}px` });
       }
       // the sound ribbons: thick and bright from the loud friend, thin and dim from the soft one
       const kk = ar.h / 200; const gx0 = ar.x + (ar.w - ar.h * 0.62) / 2; const ax = gx0 + 100 * kk; const ay = ar.y + 44 * kk; // the sound reaches her ear, not her face

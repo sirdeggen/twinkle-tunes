@@ -61,7 +61,9 @@ Voices come from `src/cast.js` ids and `src/voice/speakers.js`; creatures never 
 | **Audrey** (`audrey`) | The listener. Climbs the hill with a lantern. | Golden-blonde ponytail, teal wool coat, cream scarf, navy trousers, brown boots, brass lantern. About five or six. |
 | **Pip** | A sparrow patched with scraps of coloured glass. Carries no note; carries the quiet. The helper: tilts its head to listen, wiggles to hint. Never speaks. | 70 px bird, amber-brown body, ruby, cobalt and emerald patches. |
 | **Mommy, Daddy, Mia, Luke** | Appear only in the ending, small, at the chapel door and in the village below. | Cast hair colours from `cast.js`. Mommy long light-brown hair, forest coat. Daddy short blond hair, navy jacket. Mia long black hair, red parka. Luke swept dark-brown hair, mustard raincoat. |
-| **The eight singers** | Glass animals. | Badger, Hedgehog, Hare, Fox, Owl, Robin, Wren, Bat. |
+| The two calling friends of a choice scene each stand in a pointed stone recess with a plinth and a name plaque: the loud friend's recess is lit hard in its own glass colour and pulses quickly, the soft friend's is a candle's worth of the same colour and breathes slowly. The friends are 190 px (landscape), 170 px (portrait) and 110 px (phone).
+
+**The eight singers** | Glass animals. | Badger, Hedgehog, Hare, Fox, Owl, Robin, Wren, Bat. |
 
 | # | Creature | Note | Solfège (spoken) | Letter | Glass | Hex | Pips |
 |---|---|---|---|---|---|---|---|

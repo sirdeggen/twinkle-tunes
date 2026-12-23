@@ -314,8 +314,13 @@
 @media (prefers-reduced-motion: reduce) { .lump .lump-spark { animation: none; opacity: .6; transform: none; } .lump .heap { transition: none; } }
 .lump.hopw .cr { animation: crhop .3s ease-out; }
 .friend { position: absolute; cursor: pointer; }
-.friend .cr { position: absolute; }
-.friend-tag { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background: linear-gradient(#2F4FA8, #14226A); color: #FFF3CF; border: 3px solid var(--lead); box-shadow: inset 0 0 0 1px #8FA8F0; padding: 2px 12px 3px; border-radius: 3px 3px 10px 10px; font-weight: 700; font-size: 18px; white-space: nowrap; pointer-events: none; }
+.friend .cr { position: absolute; z-index: 1; }
+.friend .f-niche { position: absolute; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.friend.loud .f-niche { animation: nichepulse 1.3s ease-in-out infinite; }
+.friend.soft .f-niche { animation: nichepulse 4.2s ease-in-out infinite; }
+@keyframes nichepulse { 50% { filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)) brightness(1.22); } }
+@media (prefers-reduced-motion: reduce) { .friend .f-niche { animation: none; } }
+.friend-tag { position: absolute; left: 50%; bottom: -14px; z-index: 2; transform: translateX(-50%); background: linear-gradient(#2F4FA8, #14226A); color: #FFF3CF; border: 3px solid var(--lead); box-shadow: inset 0 0 0 1px #8FA8F0; padding: 2px 12px 3px; border-radius: 3px 3px 10px 10px; font-weight: 700; font-size: 18px; white-space: nowrap; pointer-events: none; }
 .friend.loud .cr { animation: loudbob .9s ease-in-out infinite; }
 .ribbons { position: absolute; inset: 0; pointer-events: none; }
 @keyframes loudbob { 50% { transform: translateY(-6px); } }
