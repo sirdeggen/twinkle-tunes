@@ -1,4 +1,8 @@
 // The stone room every note passes through: a gentle compressor, early reflections and four damped combs.
+// A lowpass inside a feedback loop must have no resonance. The default Q (1 dB) lifts some notes by 1.25,
+// so the loop gain passes 1 and the sound grows into a scream. At this Q the filter never lifts anything.
+export const LOOP_Q = -3.02;
+export const MAX_FEEDBACK = 0.85;
 export function buildRoom(ctx, master) {
   const bus = [];
   const add = (n) => { bus.push(n); return n; };
@@ -18,7 +22,7 @@ export function buildRoom(ctx, master) {
   const backs = [];
   for (const t of [0.041, 0.047, 0.059, 0.073]) {
     const d = add(ctx.createDelay(0.2)); d.delayTime.value = t;
-    const damp = add(ctx.createBiquadFilter()); damp.type = 'lowpass'; damp.frequency.value = 1800;
+    const damp = add(ctx.createBiquadFilter()); damp.type = 'lowpass'; damp.frequency.value = 1800; damp.Q.value = LOOP_Q;
     const back = add(ctx.createGain()); back.gain.value = 0.74; backs.push(back);
     const tap = add(ctx.createGain()); tap.gain.value = 0.2;
     pre.connect(d); d.connect(damp); damp.connect(back); back.connect(d); d.connect(tap); tap.connect(air);
@@ -27,7 +31,7 @@ export function buildRoom(ctx, master) {
     dry, bus,
     set({ feedback = 0.74, wet: w = 0.46 } = {}) {
       const now = ctx.currentTime || 0;
-      try { for (const b of backs) b.gain.setTargetAtTime(feedback, now, 0.3); wet.gain.setTargetAtTime(w, now, 0.3); } catch { /* closing context */ }
+      try { for (const b of backs) b.gain.setTargetAtTime(Math.min(MAX_FEEDBACK, feedback), now, 0.3); wet.gain.setTargetAtTime(w, now, 0.3); } catch { /* closing context */ }
     },
   };
 }
