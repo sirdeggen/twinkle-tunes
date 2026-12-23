@@ -1,0 +1,11 @@
+import { PUZZLES, check, count } from './puzzles.mjs';
+let bad = 0;
+for (const p of PUZZLES) {
+  const ok = check(p, p.solution.notes || p.solution.order || p.solution.chords ? p.solution : { notes: p.solution });
+  const sortSol = p.kind === 'sort' ? check(p, { notes: p.solution }) : ok;
+  const ok2 = p.solution2 ? check(p, p.solution2) : true;
+  const c = count(p);
+  console.log(p.id, p.kind.padEnd(9), 'd' + p.diff, 'stored:', p.kind === 'sort' ? sortSol : ok, ok2 ? '' : 'SOL2 BAD', 'solutions:', c.count, c.melodies ? `(melodies ${c.melodies})` : '', c.sample[0] || '');
+  if (!(p.kind === 'sort' ? sortSol : ok) || !ok2) bad++;
+}
+console.log(bad ? 'BAD ' + bad : 'ALL STORED SOLUTIONS VALID');
