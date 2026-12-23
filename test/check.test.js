@@ -55,3 +55,10 @@ test('the order puzzle accepts any order of identical phrases', () => {
   assert.equal(check(p, { order: [1, 0, 2, 3, 4, 5, 6, 7] }), false);
   assert.equal(check(p, { order: [0, 1, 2, 3, 4, 5, 6] }), false);
 });
+
+test('a chip about the end of the tune stays open until the board is full', () => {
+  const p = P('p14');
+  const st = ruleStatus(p, { notes: [0, 1] }, false);
+  assert.equal(st[2], false);
+  assert.equal(ruleStatus(p, { notes: [0, 1, 2, 4, 0, 2, 1, 0] }, true).every(Boolean), true);
+});

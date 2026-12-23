@@ -161,7 +161,7 @@ export function enter(app, { from = 'title' } = {}) {
 
   s.onLayout = () => {
     const u = app.frame.u; const m = app.frame.mode; const W = app.W; const H = app.H;
-    app.at(ask, m === 'land' ? app.ref(124, 66, 696, 76) : m === 'port' ? app.ref(24, 116, 720, 64) : app.ref(12, 88, 366, 92));
+    app.at(ask, app.askRect());
     const choirH = 150 * u; const cy = H - choirH - 8 * u;
     // rose behind everything, centred in the upper part
     const avail = cy - (m === 'land' ? 84 * u : 190 * u) - (m === 'land' ? 0 : 130 * u);

@@ -217,7 +217,8 @@ export function createRow(app, p, host, hooks) {
       chordCellEls.forEach((c, k) => { const ok = chs[k] && melody[2 * k] !== undefined && (CHORDS[chs[k]] || []).includes(((melody[2 * k] % 7) + 7) % 7); c.classList.toggle('holds', !!ok); });
       if (mode === 'harmonise') G.melody.forEach((j, i) => { const k = Math.floor(i / 2); j.classList.toggle('shine', i % 2 === 0 && !!chs[k] && (CHORDS[chs[k]] || []).includes(((p.melody[i] % 7) + 7) % 7)); });
     }
-    chips.update(mode === 'harmonise' ? { chords: w.chords || [], notes: [] } : { ...w, lens: beats ? lens : notes.map(() => 1) });
+    const full = mode === 'harmonise' ? (w.chords || []).length === p.chordCount : beats ? lens.reduce((a, b) => a + b, 0) === p.beats : notes.length === nSlots;
+    chips.update(mode === 'harmonise' ? { chords: w.chords || [], notes: [] } : { ...w, lens: beats ? lens : notes.map(() => 1) }, full);
     // hint glow on a slot
     slotEls.forEach((s, i) => s.classList.toggle('hinted', state.hintSlot === i));
     void strongOk; void ruleStatus; void CREATURES;

@@ -53,7 +53,7 @@ const armL = {
 const upper = () => `${pony()}${coat()}`;
 
 /** Audrey seen from behind (the ending): hair, the back of the coat, the ponytail hanging down. */
-const backPose = () => `<g class="pose back">${legsA()}${P('28,70 74,70 82,142 22,142', 'teal', 3.4)}${P('26,70 76,70 72,80 32,80', 'cream', 3)}${limb('M26 76 L18 98 L20 126', [20, 130])}${limb('M76 76 L84 98 L82 126', [82, 130])}${E(52, 41, 27.5, 26.5, 'gold', 3.4)}<g stroke="#8A6A1C" stroke-width="1" opacity=".25"><path d="M30 22 l16 -10 M36 30 l22 -18 M48 34 l26 -22 M60 34 l18 -16 M30 40 l10 -10"/></g>${P('44,36 60,36 66,58 56,98 49,106 40,58', 'gold', 3)}${P('47,64 59,64 57,94 51,100 47,92', 'amber', 2)}${P('42,32 62,32 60,42 44,42', 'rose', 2.4)}</g>`;
+const backPose = () => `<g class="pose back">${legsA()}${P('28,70 74,70 82,142 22,142', 'teal', 3.4)}${P('26,68 76,68 72,80 32,80', 'cream', 3)}${limb('M26 76 L18 98 L20 126', [20, 130])}${limb('M76 76 L84 98 L82 126', [82, 130])}${E(52, 41, 27.5, 26.5, 'gold', 3.4)}<g stroke="#8A6A1C" stroke-width="1" opacity=".25"><path d="M30 22 l16 -10 M36 30 l22 -18 M48 34 l26 -22 M60 34 l18 -16 M30 40 l10 -10"/></g><path d="M52 20 Q78 26 76 58 Q74 88 60 102 Q54 84 54 60 Q48 42 52 20 Z" fill="url(#g-gold)" stroke="#07060c" stroke-width="3" stroke-linejoin="round"/><path d="M62 30 Q70 56 62 94" fill="none" stroke="#E8891A" stroke-width="3.4" stroke-linecap="round" opacity=".7"/><ellipse cx="56" cy="24" rx="8" ry="6" fill="url(#g-rose)" stroke="#07060c" stroke-width="2.4"/></g>`;
 
 /** The whole figure, all poses. */
 export function girlMarkup() {

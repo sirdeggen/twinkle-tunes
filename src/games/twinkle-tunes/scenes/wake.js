@@ -44,7 +44,7 @@ export function enter(app) {
   }
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
-    app.at(ask, mode === 'land' ? app.ref(124, 66, 696, 76) : mode === 'port' ? app.ref(24, 116, 720, 64) : app.ref(12, 88, 366, 92));
+    app.at(ask, app.askRect());
     const field = mode === 'land' ? app.ref(300, 392, 690, 350) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
     const cols = 4; const cw = field.w / cols; const rh = field.h / 2; const size = Math.min(cw * 0.86, rh * 0.8, 150 * u);
     lumps.forEach((l, i) => {

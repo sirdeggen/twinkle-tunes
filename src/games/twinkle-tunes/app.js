@@ -60,6 +60,8 @@ export function createApp(root, { audio, onHome, scenes }) {
     el.style.left = `${r.x}px`; el.style.top = `${r.y}px`; el.style.width = `${r.w}px`; el.style.height = `${r.h}px`;
     return el;
   };
+  /** The line's rectangle on the scenes that have no board (the same as the puzzle's ask rectangle). */
+  app.askRect = () => (app.frame.mode === 'land' ? app.ref(124, 66, 696, 76) : app.frame.mode === 'port' ? app.ref(24, 114, 720, 78) : app.ref(12, 84, 366, 100));
   /** A reference-box rectangle (x, y, w, h at u = 1) turned into screen pixels. */
   app.ref = (x, y, w, h) => place(app.frame, { x, y, w, h });
   let relayoutQueued = false;

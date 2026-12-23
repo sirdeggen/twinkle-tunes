@@ -45,7 +45,7 @@ export function strongOk(melody, chords) {
 }
 
 /** Which rules (by index) are kept by what is on the board. Chips use this. Never throws. */
-export function ruleStatus(p, a) {
+export function ruleStatus(p, a, complete = true) {
   const w = normalize(a);
   const rules = p.rules || [];
   return rules.map((r) => {
@@ -56,6 +56,7 @@ export function ruleStatus(p, a) {
       }
       if (r.t === 'lastChord') return w.chords.length === p.chordCount && w.chords[w.chords.length - 1] === r.is;
       if (r.t === 'chordIs') return w.chords[r.i] === r.is;
+      if (!complete && (r.t === 'ends' || (r.t === 'at' && r.i >= w.notes.length))) return false;
       return checkRule(r, w.notes, p.beats ? w.lens : w.notes.map(() => 1), p);
     } catch { return false; }
   });

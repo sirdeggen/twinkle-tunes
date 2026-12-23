@@ -8,142 +8,73 @@ function create(w, h) {
   return { w, h, data: new Uint8ClampedArray(w * h * 4) };
 }
 
-function blend(img, x, y, r, g, b, a) {
-  if (a <= 0 || x < 0 || y < 0 || x >= img.w || y >= img.h) return;
-  const i = (y * img.w + x) * 4;
-  const sa = a / 255;
-  const da = img.data[i + 3] / 255;
-  const out = sa + da * (1 - sa);
-  if (out <= 0) return;
-  img.data[i] = (r * sa + img.data[i] * da * (1 - sa)) / out;
-  img.data[i + 1] = (g * sa + img.data[i + 1] * da * (1 - sa)) / out;
-  img.data[i + 2] = (b * sa + img.data[i + 2] * da * (1 - sa)) / out;
-  img.data[i + 3] = out * 255;
-}
+// The icon is a rose window: moonstone heart, six petals, twelve lights, lead between, a soft bloom outside.
+const GLASS = [[200, 32, 58], [232, 137, 26], [242, 194, 30], [30, 154, 90], [36, 87, 201], [123, 63, 196]];
+const MOON = [237, 230, 208];
+const LEAD = [7, 6, 12];
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
-
-function fillSolid(img, color) {
-  const [r, g, b, a] = color;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = r;
-    img.data[i + 1] = g;
-    img.data[i + 2] = b;
-    img.data[i + 3] = a;
+/** The colour at (x, y) in 0..1 canvas units, for a disc of radius `R` centred in the canvas. */
+function shade(x, y, R) {
+  const dx = x - 0.5; const dy = y - 0.5;
+  const r = Math.hypot(dx, dy);
+  // angle clockwise from the top, in degrees
+  let ang = (Math.atan2(dx, -dy) * 180) / Math.PI; if (ang < 0) ang += 360;
+  const k = R / 0.34; // everything below is drawn for R = 0.34 and scaled
+  const rr = r / k;
+  const lw = 0.0105; // half of the lead
+  const sector = (n, off = 0) => Math.floor(((ang + off) % 360) / (360 / n));
+  const edgeDist = (n, rad) => { const w = 360 / n; const a = ((ang % w) + w) % w; return Math.min(a, w - a) * (Math.PI / 180) * rad; };
+  // night: radial gradient behind everything
+  let col = mix([26, 24, 56], [11, 10, 20], Math.min(1, r / 0.72));
+  if (rr > 0.305) { // bloom outside the disc
+    const g = Math.exp(-((rr - 0.305) * 9)) * 0.55;
+    const c = GLASS[sector(12) % 6];
+    col = mix(col, c, g * 0.7);
+    return col;
   }
+  // inside the disc: find the pane
+  const edges = [0.07, 0.185, 0.3];
+  for (const e of edges) if (Math.abs(rr - e) < lw) return LEAD;
+  if (rr < 0.07) { const t = Math.min(1, rr / 0.07); return mix([255, 255, 245], MOON, t * 0.9); }
+  let base; let n;
+  if (rr < 0.185) { n = 6; base = GLASS[sector(6)]; } else { n = 12; base = GLASS[(sector(12) + 1) % 6]; }
+  if (edgeDist(n, rr) < lw) return LEAD;
+  // lit glass: light towards the upper left, dark at the rim
+  const lit = Math.max(0, 1 - Math.hypot(dx + 0.08, dy + 0.08) * 2.4);
+  let c = mix(base, [255, 255, 255], lit * 0.28);
+  c = mix(c, [0, 0, 0], Math.max(0, (rr - 0.2) * 0.9));
+  return c;
 }
 
-function fillCircle(img, cx, cy, rad, color) {
-  const [r, g, b, a] = color;
-  const y0 = Math.max(0, Math.floor(cy - rad - 1));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + rad + 1));
-  const x0 = Math.max(0, Math.floor(cx - rad - 1));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + rad + 1));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      const cov = Math.max(0, Math.min(1, rad + 0.75 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
+function star(img, cx, cy, size) {
+  for (let y = Math.max(0, cy - size); y < Math.min(img.h, cy + size); y += 1) {
+    for (let x = Math.max(0, cx - size); x < Math.min(img.w, cx + size); x += 1) {
+      const dx = Math.abs(x - cx) / size; const dy = Math.abs(y - cy) / size;
+      const v = Math.max(0, 1 - Math.min(dx, dy) * 9) * Math.max(0, 1 - Math.max(dx, dy));
+      if (v <= 0) continue;
+      const i = (y * img.w + x) * 4;
+      for (let c = 0; c < 3; c += 1) img.data[i + c] = Math.min(255, img.data[i + c] + 255 * v);
     }
   }
-}
-
-function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
-  const [r, g, b, a] = color;
-  const pad = Math.max(rx, ry) + 2;
-  const y0 = Math.max(0, Math.floor(cy - pad));
-  const y1 = Math.min(img.h - 1, Math.ceil(cy + pad));
-  const x0 = Math.max(0, Math.floor(cx - pad));
-  const x1 = Math.min(img.w - 1, Math.ceil(cx + pad));
-  const cos = Math.cos(rot);
-  const sin = Math.sin(rot);
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const lx = dx * cos + dy * sin;
-      const ly = -dx * sin + dy * cos;
-      const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
-    }
-  }
-}
-
-function pointInPoly(x, y, pts) {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i, i += 1) {
-    const xi = pts[i][0];
-    const yi = pts[i][1];
-    const xj = pts[j][0];
-    const yj = pts[j][1];
-    const intersect = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 0.00001) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
-function fillPoly(img, pts, color) {
-  const [r, g, b, a] = color;
-  let minX = img.w;
-  let minY = img.h;
-  let maxX = 0;
-  let maxY = 0;
-  for (const [x, y] of pts) {
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  const x0 = Math.max(0, Math.floor(minX));
-  const y0 = Math.max(0, Math.floor(minY));
-  const x1 = Math.min(img.w - 1, Math.ceil(maxX));
-  const y1 = Math.min(img.h - 1, Math.ceil(maxY));
-  for (let y = y0; y <= y1; y += 1) {
-    for (let x = x0; x <= x1; x += 1) {
-      let hits = 0;
-      for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-        if (pointInPoly(x + ox, y + oy, pts)) hits += 1;
-      }
-      if (hits) blend(img, x, y, r, g, b, a * (hits / 4));
-    }
-  }
-}
-
-function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  const R = maskable ? 0.28 : 0.34;
+  const SS = 3;
+  for (let py = 0; py < size; py += 1) {
+    for (let px = 0; px < size; px += 1) {
+      let r = 0; let g = 0; let b = 0;
+      for (let sy = 0; sy < SS; sy += 1) for (let sx = 0; sx < SS; sx += 1) {
+        const c = shade((px + (sx + 0.5) / SS) / size, (py + (sy + 0.5) / SS) / size, R);
+        r += c[0]; g += c[1]; b += c[2];
+      }
+      const i = (py * size + px) * 4;
+      img.data[i] = r / (SS * SS); img.data[i + 1] = g / (SS * SS); img.data[i + 2] = b / (SS * SS); img.data[i + 3] = 255;
+    }
+  }
+  star(img, Math.round(size * (0.5 - R * 0.55)), Math.round(size * (0.5 - R * 0.55)), Math.round(size * 0.07));
   return img;
 }
 

@@ -47,7 +47,7 @@ export function enter(app, { chapter = null } = {}) {
   press(next, goOn);
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
-    app.at(ask, mode === 'land' ? app.ref(124, 66, 696, 76) : mode === 'port' ? app.ref(24, 116, 720, 64) : app.ref(12, 88, 366, 92));
+    app.at(ask, app.askRect());
     const ar = mode === 'land' ? app.ref(392, 470, 240, 270) : mode === 'port' ? app.ref(264, 640, 240, 290) : app.ref(120, 560, 150, 250);
     const gh = ar.h; const gw = gh * 0.62;
     Object.assign(girl.style, { left: `${ar.x + (ar.w - gw) / 2}px`, top: `${ar.y}px`, width: `${gw}px`, height: `${gh}px` });

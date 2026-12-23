@@ -433,7 +433,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     const frame = card.querySelector('.pc-frame'); const strip = card.querySelector('.pc-strip');
     const cy = mode === 'land' ? (H - 130 * u) / 2 + 8 : (H - 220 * u) / 2 + 10;
     Object.assign(frame.style, { width: `${size}px`, height: `${size}px`, left: `${(W - size) / 2}px`, top: `${cy - size / 2}px` });
-    const sh = 72 * u * (mode === 'phone' ? 1.3 : 1);
+    const sh = 84 * u * (mode === 'phone' ? 1.3 : 1);
     const bw = 220 * u; const bh = 96 * u; const b = card.querySelector('.pc-next');
     const bx = W - 24 * u - bw; const by = H - 24 * u - bh;
     Object.assign(b.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px`, height: `${bh}px`, minWidth: '0' });

@@ -51,8 +51,8 @@ export function createChips(p) {
   const defs = CHIPS[p.id] || [];
   const el = document.createElement('div'); el.className = 'chips'; el.setAttribute('role', 'list');
   const items = defs.map((c) => { const e = chipEl(c); e.setAttribute('role', 'listitem'); el.appendChild(e); return { c, e }; });
-  function update(work) {
-    const st = ruleStatus(p, work);
+  function update(work, complete = true) {
+    const st = ruleStatus(p, work, complete);
     for (const { c, e } of items) {
       const kept = c.rules.every((i) => st[i]);
       e.classList.toggle('kept', kept);
