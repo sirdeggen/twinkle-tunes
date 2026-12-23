@@ -85,7 +85,7 @@ export function baseScene(app, { place = 'porch', name = 'scene', variant = null
     if (s.titleEl) { const r = app.rect('title', v); if (r) { app.at(s.titleEl, r); s.titleEl.style.display = ''; } else s.titleEl.style.display = 'none'; }
     s.placePopover();
   };
-  s.layout = () => { s.paint(); s.layoutHud(); s.onLayout?.(); };
+  s.layout = () => { if (s.popover && s._pw !== undefined && (s._pw !== app.W || s._ph !== app.H)) s.closePopover(); s._pw = app.W; s._ph = app.H; s.paint(); s.layoutHud(); s.onLayout?.(); };
   s.ambientName = ({ porch: 'porch', tower: 'tower', garden: 'garden', loft: 'loft', crypt: 'crypt', nave: 'nave' })[place] || 'nave';
   if (name === 'title') s.ambientName = 'title'; if (name === 'story') s.ambientName = 'story';
   s.start = () => { s.light.start(); };

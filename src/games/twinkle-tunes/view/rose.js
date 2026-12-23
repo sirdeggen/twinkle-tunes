@@ -100,7 +100,7 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
         const ids = `${id}-${pn.id}`;
         lit.push(`<clipPath id="${ids}"><path d="${d}"/></clipPath><g clip-path="url(#${ids})">${info.colors.map((g, k) => { const n = info.colors.length; const aa0 = pn.a0 + (pn.a1 - pn.a0) * (k / n); const aa1 = pn.a0 + (pn.a1 - pn.a0) * ((k + 1) / n); return pn.type === 'heart' ? `<path d="M300 300 L${pt(P(80, k * 90))} A80 80 0 0 1 ${pt(P(80, (k + 1) * 90))} Z" fill="${colorOf(g)}"/>` : `<path d="${sector(pn.r0 - 6, pn.r1 + 6, aa0, aa1, 0)}" fill="${colorOf(g)}"/>`; }).join('')}</g>`);
       } else lit.push(`<path d="${d}" fill="${colorOf(c0 || 'amber')}"/>`);
-      lit.push(`<path d="${d}" fill="url(#hot)" opacity="${flared ? 0.55 : 0.35}"/>`);
+      lit.push(`<path d="${d}" fill="url(#hot)" opacity="${flared ? 0.55 : 0.5}"/><path d="${d}" fill="none" stroke="#FFE9A0" stroke-width="2" stroke-linejoin="round" opacity=".85"/>`);
       if (flared) flares.push(`<path d="${d}" fill="none" stroke="#FFF0B0" stroke-width="7" stroke-linejoin="round" filter="url(#blur6)" opacity=".95"/><path d="${d}" fill="none" stroke="#FFF8D8" stroke-width="3" stroke-linejoin="round"/>`);
       threads.push(threadPath(info, pn));
     }
