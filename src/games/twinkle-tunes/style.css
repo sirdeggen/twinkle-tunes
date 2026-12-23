@@ -385,3 +385,6 @@
 .tt[data-mode=phone] .rest-btn svg { transform: scale(.8); }
 .sc-title .gl { filter: drop-shadow(0 0 16px rgba(255,190,110,.5)); }
 .jewel.mini.first { scale: 1.32; filter: drop-shadow(0 0 3px #F2D27A) drop-shadow(0 0 1px #F2D27A); z-index: 2; }
+.shaft { animation: shaftdrift 22s ease-in-out infinite alternate; }
+@keyframes shaftdrift { from { transform: translateX(-10px); } to { transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { .shaft { animation: none; } }

@@ -30,7 +30,14 @@ export function interior(app, cfg, tag = 'i') {
   const wallSvg = `<mask id="${tag}m"><rect width="${W}" height="${H}" fill="#fff"/>${masks}</mask><g mask="url(#${tag}m)">${ashlar(-20, -20, W + 40, H + 40, { seed: cfg.wall.seed || 3, bw: (cfg.wall.bw || 140) * u, bh: (cfg.wall.bh || 70) * u, lit: cfg.wall.lit, dark: cfg.wall.dark, at: cfg.wall.at, id: `${tag}w` })}</g>`;
   const floorSvg = cfg.floorY < H ? `${flagstones(-20, cfg.floorY, W + 40, H - cfg.floorY + 20, { seed: cfg.floor?.seed || 4, lit: cfg.floor?.lit || '#5A5580', dark: cfg.floor?.dark || '#1C1A33', at: cfg.floor?.at, id: `${tag}f`, rows: cfg.floor?.rows || 6 })}<rect x="-20" y="${cfg.floorY}" width="${W + 40}" height="${H - cfg.floorY + 20}" fill="url(#${tag}fs)"/>` : '';
   const shade = `<linearGradient id="${tag}fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05040A" stop-opacity="0"/><stop offset="1" stop-color="#05040A" stop-opacity=".55"/></linearGradient><radialGradient id="${tag}v" cx="50%" cy="46%" r="75%"><stop offset=".55" stop-color="#030208" stop-opacity="0"/><stop offset="1" stop-color="#030208" stop-opacity="${cfg.vignette ?? 0.6}"/></radialGradient>`;
+  // each opening throws a hard-edged shaft of its own light across the stone, drifting slowly (see the css)
+  const shafts = (cfg.openings || []).map((o, i) => {
+    const ow = o.x1 - o.x0; const slant = 0.55 * (cfg.floorY - o.yb + 120 * u); const col = o.shaft || o.sky[1];
+    const yb = o.yb; const yf = Math.min(H, cfg.floorY + 90 * u);
+    const bands = o.mullion ? [[0, 0.46], [0.54, 1]] : [[0, 1]];
+    return `<g class="shaft" style="mix-blend-mode:screen" fill="${col}" opacity=".17">${bands.map(([a, b]) => `<polygon points="${o.x0 + ow * a},${yb - 30 * u} ${o.x0 + ow * b},${yb - 30 * u} ${o.x0 + ow * b + slant},${yf} ${o.x0 + ow * a + slant},${yf}"/>`).join('')}</g>`;
+  }).join('');
   const tint = cfg.tint ? `<rect width="${W}" height="${H}" fill="${cfg.tint[0]}" opacity="${cfg.tint[1]}"/>` : '';
-  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${defs}${shade}</defs><rect width="${W}" height="${H}" fill="#14132A"/>${sky}${wallSvg}${rings}${cfg.back ? cfg.back(f) : ''}${floorSvg}${cfg.front ? cfg.front(f) : ''}${tint}<rect width="${W}" height="${H}" fill="url(#${tag}v)"/></svg>`;
+  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${defs}${shade}</defs><rect width="${W}" height="${H}" fill="#14132A"/>${sky}${wallSvg}${rings}${cfg.back ? cfg.back(f) : ''}${floorSvg}${shafts}${cfg.front ? cfg.front(f) : ''}${tint}<rect width="${W}" height="${H}" fill="url(#${tag}v)"/></svg>`;
   return svg;
 }

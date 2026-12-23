@@ -62,7 +62,7 @@ export function enter(app, { chapter = null } = {}) {
         Object.assign(f.el.style, { width: `${fs}px`, height: `${fs}px`, left: '0px', top: '0px' }); f.el.style.setProperty('--sz', `${fs}px`);
       }
       // the sound ribbons: thick and bright from the loud friend, thin and dim from the soft one
-      const ax = ar.x + ar.w / 2; const ay = ar.y + ar.h * 0.2;
+      const kk = ar.h / 200; const gx0 = ar.x + (ar.w - ar.h * 0.62) / 2; const ax = gx0 + 100 * kk; const ay = ar.y + 44 * kk; // the sound reaches her ear, not her face
       const a = [pos.loud[0], pos.loud[1]]; const b = [pos.soft[0], pos.soft[1]];
       ribbons.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M${a[0] + fs * 0.4} ${a[1] + fs * 0.2} C${(a[0] + ax) / 2 + 80} ${a[1] - 60} ${ax - 100} ${ay - 90} ${ax - 10} ${ay}" stroke="${friends.loud.c.hex}" stroke-width="${14 * u}" fill="none" stroke-linecap="round" opacity=".55" filter="url(#blur6)"/><path d="M${a[0] + fs * 0.4} ${a[1] + fs * 0.2} C${(a[0] + ax) / 2 + 80} ${a[1] - 60} ${ax - 100} ${ay - 90} ${ax - 10} ${ay}" stroke="${friends.loud.c.hex}" stroke-width="${6 * u}" fill="none" stroke-linecap="round"/><path d="M${b[0] - fs * 0.4} ${b[1] + fs * 0.2} C${(b[0] + ax) / 2 - 60} ${b[1] + 40} ${ax + 100} ${ay - 40} ${ax + 10} ${ay}" stroke="${friends.soft.c.hex}" stroke-width="${2 * u}" fill="none" stroke-linecap="round" opacity=".6" stroke-dasharray="${6 * u} ${8 * u}"/></svg>`;
     }
