@@ -74,3 +74,12 @@ test('unfinished work survives and is trimmed to its puzzle', () => {
   const t = sanitize({ v: 2, chapter: 3, puzzle: 'p07', scene: 'puzzle', work: { notes: [0, 0], lens: [1, 1] } });
   assert.deepEqual(t.work.notes, [0, 0]);
 });
+
+test('the Loom draft is kept, cleaned, and survives New game', () => {
+  const s = sanitize({ v: 2, draft: { notes: [0, 2, 4], lens: [1, 2, 1] } });
+  assert.deepEqual(s.draft.notes, [0, 2, 4]); assert.deepEqual(s.draft.lens, [1, 2, 1]);
+  assert.deepEqual(sanitize({ v: 2, draft: { notes: [9, -1], lens: [1, 1] } }).draft, { notes: [], lens: [] });
+  assert.deepEqual(sanitize({ v: 2, draft: 'x' }).draft, { notes: [], lens: [] });
+  assert.deepEqual(newStory(s).draft, s.draft);
+  const m = mem(); store(m, s); assert.deepEqual(load(m).draft, s.draft);
+});

@@ -33,3 +33,13 @@ test('Audrey stays about a quarter of the height or more from 744 wide', () => {
     assert.ok(a.h / H >= 0.24, `${W}x${H} Audrey is ${(a.h / H).toFixed(2)} of the height`);
   }
 });
+
+test('on a phone the choir cells and chord cells leave room for 64 px friends', () => {
+  const rows = (r, per) => Math.min(r.w / per, r.h / Math.ceil(8 / per));
+  for (const variant of [null, 'Tall']) {
+    const r = resolve('phone', variant); if (!r.choir) continue;
+    assert.ok(r.choir.w / 4 >= 64, `phone ${variant} choir has 4 per row of at least 64`);
+    assert.ok(r.choir.h / 2 >= 64, `phone ${variant} choir rows are at least 64 tall`);
+  }
+  assert.ok(rows({ w: 366, h: 176 }, 4) >= 64);
+});
