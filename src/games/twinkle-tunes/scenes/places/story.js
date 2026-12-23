@@ -11,7 +11,7 @@ const glint = (x, y, r, o = 1) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} $
 export function actors(page, f) {
   const land = f.mode === 'land';
   switch (page) {
-    case 3: return { girl: { state: 'walking', x: land ? 0.22 : 0.18, y: land ? 0.74 : 0.62, h: land ? 0.3 : 0.2 } };
+    case 3: return { girl: { state: 'walking', x: land ? 0.2 : 0.22, y: land ? 0.845 : 0.74, h: land ? 0.36 : 0.26 }, pip: { state: 'idle', x: land ? 0.31 : 0.36, y: land ? 0.56 : 0.5, h: land ? 0.1 : 0.07 } };
     case 4: return { girl: { state: 'listening', x: land ? 0.24 : 0.3, y: land ? 0.96 : 0.74, h: land ? 0.74 : 0.5 } };
     case 5: return { pip: { state: 'listening', x: land ? 0.5 : 0.5, y: land ? 0.74 : 0.6, h: 0.13 } };
     case 6: return { girl: { state: 'sitting', x: land ? 0.3 : 0.3, y: land ? 0.9 : 0.74, h: land ? 0.52 : 0.4 }, pip: { state: 'listening', x: land ? 0.58 : 0.6, y: land ? 0.82 : 0.68, h: 0.17 } };
@@ -61,17 +61,32 @@ export function paint(app, { page = 0 } = {}) {
       ${whole ? ribbons : shards(Array.from({ length: 10 }, (_, i) => ({ x: cx + (i - 5) * R * 0.3 + r() * 30, y: H * 0.8 + r() * H * 0.15, k: (0.9 + r()) * u * 1.4, pts: SHARD_SHAPES[i % 4], glass: ['ruby', 'dull', 'cobalt', 'clear', 'amber', 'dull', 'emerald'][i % 7] })))}
       ${whole ? '' : `<rect width="${W}" height="${H}" fill="#3A3A58" opacity=".28"/>`}`;
     light.windows.push({ rect: { x: cx - R, y: y - R, w: R * 2, h: R * 2 }, bloom: whole ? ['rgba(255,190,120,.34)', 'rgba(140,80,220,.14)'] : ['rgba(120,120,160,.12)', 'rgba(60,60,100,.05)'], panes: [] });
-  } else if (page === 3) { // climbing the hill in the morning
-    const sunX = W * 0.8; const sunY = base - 80 * u;
-    art = `<radialGradient id="s-sun" cx="${sunX}" cy="${sunY}" r="${mn * 0.9}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF4D8" stop-opacity=".95"/><stop offset=".15" stop-color="#FFD59A" stop-opacity=".6"/><stop offset="1" stop-color="#FFD59A" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#s-sun)"/>
-      <circle cx="${sunX}" cy="${sunY}" r="${30 * u}" fill="#FFF8E4"/>
-      ${clouds([{ x: W * 0.3, y: H * 0.2, w: 200 * u, h: 20 * u, color: '#F0B8B0', o: 0.8 }, { x: W * 0.6, y: H * 0.32, w: 240 * u, h: 22 * u, color: '#FFE0C0', o: 0.7 }])}
-      ${hills(W, [{ y: base - 110 * u, amp: 20 * u, color: '#9A88B8', seed: 6, trees: 6 }, { y: base - 50 * u, amp: 16 * u, color: '#6A5A98', seed: 7, trees: 10 }], H)}
+  } else if (page === 3) { // climbing the hill in the morning: the sun comes up behind the chapel, a village sleeps in the valley, the path leads up
+    const land = f.mode === 'land';
+    const chX = W * (land ? 0.74 : 0.66); const chBase = base - 70 * u; const chH = mn * (land ? 0.3 : 0.36);
+    const sunX = chX - W * 0.05; const sunY = base - 92 * u;
+    const r3 = rng(103);
+    const houses = Array.from({ length: 9 }, (_, i) => { const x = W * (0.05 + i * 0.105 + r3() * 0.03); const y = base - 38 * u + r3() * 10 * u; const w = (26 + r3() * 18) * u; const h = (16 + r3() * 10) * u; const lit = r3() < 0.55; return `<g><rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="#4A3C78" stroke="#1C1838" stroke-width="${2 * u}"/><polygon points="${x - 3 * u},${y - h} ${x + w / 2},${y - h - 13 * u} ${x + w + 3 * u},${y - h}" fill="#5E4C8E" stroke="#1C1838" stroke-width="${2 * u}"/>${lit ? `<rect x="${x + w * 0.35}" y="${y - h * 0.7}" width="${w * 0.22}" height="${h * 0.38}" fill="#FFC870"/>` : ''}</g>`; }).join('');
+    const blades = Array.from({ length: 70 }, () => { const x = r3() * W; const y = H - r3() * 70 * u; const hh = (14 + r3() * 26) * u; return `M${x.toFixed(1)} ${y.toFixed(1)} q${((r3() - 0.5) * 10 * u).toFixed(1)} ${(-hh * 0.6).toFixed(1)} ${((r3() - 0.3) * 14 * u).toFixed(1)} ${(-hh).toFixed(1)}`; }).join(' ');
+    const names = ['#C8203A', '#E8891A', '#F2C21E', '#7B3FC4', '#C23A8E', '#EDE6D0'];
+    const flowers = Array.from({ length: 16 }, (_, i) => { const x = W * (0.02 + r3() * 0.96); const y = H - (10 + r3() * 90) * u; const c = names[i % names.length]; return `<g><path d="M${x} ${y} v${14 * u}" stroke="#1C1838" stroke-width="${2 * u}"/><circle cx="${x}" cy="${y}" r="${(3.4 + r3() * 2.2) * u}" fill="${c}" stroke="#1C1838" stroke-width="${1.6 * u}"/></g>`; }).join('');
+    const posts = Array.from({ length: 6 }, (_, i) => { const t = 0.12 + i * 0.12; const px = W * (0.1 + t * 0.64 + 0.07); const py = base + (1 - t) * 60 * u - 4 * u + (i % 2) * 0; return `<path d="M${px} ${py} v${-26 * u}" stroke="#2A2250" stroke-width="${5 * u}" stroke-linecap="round"/><path d="M${px - 3 * u} ${py - 22 * u} h${6 * u}" stroke="#8A78AE" stroke-width="${1.6 * u}"/>`; }).join('');
+    art = `<radialGradient id="s-sun" cx="${sunX}" cy="${sunY}" r="${mn * 1.0}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF4D8" stop-opacity=".98"/><stop offset=".12" stop-color="#FFD59A" stop-opacity=".7"/><stop offset=".45" stop-color="#F29A7A" stop-opacity=".26"/><stop offset="1" stop-color="#F29A7A" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#s-sun)"/>
+      <circle cx="${sunX}" cy="${sunY}" r="${34 * u}" fill="#FFF8E4"/>
+      ${clouds([{ x: W * 0.22, y: H * 0.14, w: 260 * u, h: 22 * u, color: '#F0B8B0', o: 0.85 }, { x: W * 0.5, y: H * 0.27, w: 300 * u, h: 22 * u, color: '#FFE0C0', o: 0.75 }, { x: W * 0.84, y: H * 0.16, w: 190 * u, h: 18 * u, color: '#F4C0B0', o: 0.7 }, { x: W * 0.14, y: H * 0.34, w: 200 * u, h: 16 * u, color: '#C8A0C8', o: 0.6 }])}
+      ${hills(W, [{ y: base - 118 * u, amp: 20 * u, color: '#A892C0', seed: 6, trees: 6 }, { y: base - 66 * u, amp: 14 * u, color: '#7E6AA8', seed: 7, trees: 8 }], H)}
+      <rect x="0" y="${base - 90 * u}" width="${W}" height="${60 * u}" fill="#FBD6A0" opacity=".16" filter="url(#blur14)"/>
+      ${houses}
+      ${chapel(chX, chBase, chH, { rose: 'broken', id: 'st3', lit: '#B0A8E0', dark: '#3A3668' })}
+      ${hills(W, [{ y: base - 28 * u, amp: 14 * u, color: '#5A4A90', seed: 9, trees: 12 }], H)}
       ${ground('#4A4078', '#1C1838')}
-      <path d="M${W * 0.12} ${H} C${W * 0.2} ${base + 40 * u} ${W * 0.5} ${base - 10 * u} ${W * 0.74} ${base - 70 * u}" stroke="#E8C9A0" stroke-width="${44 * u}" fill="none" stroke-linecap="round" opacity=".55"/>
-      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${W * (0.3 + i * 0.07)} ${H * (0.16 + (i % 3) * 0.04)} q${8 * u} ${-8 * u} ${16 * u} 0 q${8 * u} ${-8 * u} ${16 * u} 0" stroke="#3A2E5A" stroke-width="${2.4 * u}" fill="none" stroke-linecap="round"/>`).join('')}
-      ${chapel(W * (f.mode === 'land' ? 0.76 : 0.7), base - 62 * u, mn * 0.26, { rose: 'broken', id: 'st3', lit: '#9A92D0', dark: '#3A3668' })}`;
-    light.windows.push({ rect: { x: sunX - 120 * u, y: sunY - 120 * u, w: 240 * u, h: 240 * u }, bloom: ['rgba(255,210,150,.34)', 'rgba(255,150,120,.1)'], panes: [] });
+      <path d="M${W * 0.1} ${H} C${W * 0.2} ${base + 40 * u} ${W * 0.5} ${base - 10 * u} ${chX - 10 * u} ${chBase + 10 * u}" stroke="#E8C9A0" stroke-width="${46 * u}" fill="none" stroke-linecap="round" opacity=".55"/>
+      <path d="M${W * 0.1} ${H} C${W * 0.2} ${base + 40 * u} ${W * 0.5} ${base - 10 * u} ${chX - 10 * u} ${chBase + 10 * u}" stroke="#FFF0D0" stroke-width="${10 * u}" fill="none" stroke-linecap="round" opacity=".25" transform="translate(${-8 * u} ${-6 * u})"/>
+      ${posts}
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${W * (0.28 + i * 0.07)} ${H * (0.12 + (i % 3) * 0.05)} q${8 * u} ${-8 * u} ${16 * u} 0 q${8 * u} ${-8 * u} ${16 * u} 0" stroke="#3A2E5A" stroke-width="${2.4 * u}" fill="none" stroke-linecap="round"/>`).join('')}
+      <path d="${blades}" stroke="#14102E" stroke-width="${3 * u}" fill="none" stroke-linecap="round"/>${flowers}`;
+    light.windows.push({ rect: { x: sunX - 140 * u, y: sunY - 140 * u, w: 280 * u, h: 280 * u }, bloom: ['rgba(255,210,150,.4)', 'rgba(255,150,120,.12)'], panes: [] });
+    light.rays = [-0.62, -0.28, 0.06, 0.4].map((t, i) => ({ x0: sunX, y0: sunY, w0: 30 * u, w1: 120 * u, len: H * 0.85, tilt: Math.PI + t, ph: i * 1.7, color: 'rgba(255,222,170,.14)' }));
   } else if (page === 4) { // close: listening
     art = `<radialGradient id="s-w" cx="${W * 0.7}" cy="${H * 0.3}" r="${mn * 0.8}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE6B8" stop-opacity=".85"/><stop offset="1" stop-color="#FFE6B8" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#s-w)"/>
       ${clouds([{ x: W * 0.62, y: H * 0.18, w: 260 * u, h: 26 * u, color: '#F4C0B0', o: 0.7 }])}
