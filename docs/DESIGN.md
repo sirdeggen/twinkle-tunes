@@ -634,13 +634,13 @@ Three to five seed bubbles per big pane (ellipse r 1.2 to 2.5, `#FFF` at 0.35, s
 |---|---|---|---|
 | Home | 24, 24, 84, 84 | 24, 24, 84, 84 | 12, 12, 72, 72 |
 | Window / Sound | right edge -24: 72 each, y 24, 16 apart | same | 64 each, y 12 |
-| Chapter title | lettered in the stone at x 130 to 700, y 40, 32 px Andika 700 (not a box) | x 130 to 600, y 40 | y 90, centred, 20 px |
-| Board | 300, 118, 690, 326 | 24, 130, 720, 380 | 12, 100, 366, 300 (slots in two rows of 4) |
-| Controls (Lamp, Sing it, Undo, Hint), 84 each, labels beneath | 300, 460, spaced 48 apart, 84 x 106 | 24, 526, spaced 40 | 12, 410, 4 x 84 with 12 gaps, 84 x 104 |
-| Choir (8 perches, at most) | 270, 620, 736 x 124 (92 per creature) | 24, 880, 720 x 124 (90 each) | two rows of 4: 12, 540, 366 x 190 (92 each) |
-| Audrey (standing) | 20, 450, 250 x 300 (about 39 percent of H) | 24, 590, 250 x 300 (29 percent of H) | 12, 440, 150 x 180 |
-| Pip | 252, 100 (perches on the board's corner), 70 | 20, 126 | 20, 90 |
-| Ask line | spoken and shown in a lead-edged parchment strip under the chapter title, x 300 to 990, y 84, 26 px, up to two lines | x 24 to 744, y 84 | y 140, x 12 to 378 |
+| Chapter title | lettered in the stone at x 130 to 700, y 40, 32 px Andika 700 (not a box) | x 130 to 600, y 40 | not shown (the chapter name is on the Window and resting scenes) |
+| Board | 300, 118, 690, 326 | 24, 130, 720, 380 | 12, 156, 366, 270 (slots in two rows of 4, 88 px each) |
+| Controls (Lamp, Sing it, Undo, Hint), 84 each, labels beneath | 300, 460, spaced 48 apart, 84 x 106 | 288, 526, spaced 40 (right of Audrey) | 12, 434, 4 x 84 with 10 gaps, 84 x 104 |
+| Choir (8 perches, at most) | 270, 620, 736 x 124 (92 per creature) | 24, 880, 720 x 124 (90 each) | two rows of 4 (one row if 4 or fewer): 12, 548, 366 x 168 (84 each) |
+| Audrey (standing) | 20, 450, 250 x 300 (about 39 percent of H) | 24, 560, 250 x 300 (29 percent of H) | 12, 716, 104 x 124 (the phone is usable, not the reference: the quarter-height rule applies from 744 wide) |
+| Pip | 252, 100 (perches on the board's corner), 70 | 20, 126 | 300, 716 (next to Audrey, 60 px) |
+| Ask line | spoken and shown in a lead-edged parchment strip under the chapter title, x 300 to 990, y 84, 26 px, up to two lines | x 24 to 744, y 84 | y 88, x 12 to 378 (two lines, 24 px) |
 Audrey's head never sits behind the board or the choir. In Chapter 1 steps the board is wider and lower (x 300 to 990, y 220 to 560).
 For 1366 x 1024 and 744 x 1133 the same rules apply with `u` (landscape and portrait respectively); check the text holders against the longest line (`open.pip`, 12 words) and the longest chip word at every size.
 
