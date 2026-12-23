@@ -75,7 +75,7 @@ export function paint(app, { page = 0 } = {}) {
       <circle cx="${sunX}" cy="${sunY}" r="${34 * u}" fill="#FFF8E4"/>
       ${clouds([{ x: W * 0.22, y: H * 0.14, w: 260 * u, h: 22 * u, color: '#F0B8B0', o: 0.85 }, { x: W * 0.5, y: H * 0.27, w: 300 * u, h: 22 * u, color: '#FFE0C0', o: 0.75 }, { x: W * 0.84, y: H * 0.16, w: 190 * u, h: 18 * u, color: '#F4C0B0', o: 0.7 }, { x: W * 0.14, y: H * 0.34, w: 200 * u, h: 16 * u, color: '#C8A0C8', o: 0.6 }])}
       ${hills(W, [{ y: base - 118 * u, amp: 20 * u, color: '#A892C0', seed: 6, trees: 6 }, { y: base - 66 * u, amp: 14 * u, color: '#7E6AA8', seed: 7, trees: 8 }], H)}
-      <rect x="0" y="${base - 90 * u}" width="${W}" height="${60 * u}" fill="#FBD6A0" opacity=".16" filter="url(#blur14)"/>
+      <linearGradient id="s-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBD6A0" stop-opacity="0"/><stop offset=".5" stop-color="#FBD6A0" stop-opacity=".26"/><stop offset="1" stop-color="#FBD6A0" stop-opacity="0"/></linearGradient><rect x="0" y="${base - 120 * u}" width="${W}" height="${110 * u}" fill="url(#s-mist)"/>
       ${houses}
       ${chapel(chX, chBase, chH, { rose: 'broken', id: 'st3', lit: '#B0A8E0', dark: '#3A3668' })}
       ${hills(W, [{ y: base - 28 * u, amp: 14 * u, color: '#5A4A90', seed: 9, trees: 12 }], H)}

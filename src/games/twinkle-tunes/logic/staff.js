@@ -11,3 +11,10 @@ export const rowY = (d, baseY, step = ROW_STEP) => baseY - d * step;
 
 /** The other kind of place a note sits: 'line' or 'space'. */
 export const placeName = (d) => (isOnLine(d) ? 'line' : 'space');
+
+/** The parchment behind the staff: from above the top line to below Do, whose head sits two steps under the bottom line. */
+export function parchment({ baseY, step, u = 1, fh = Infinity }) {
+  const top = rowY(10, baseY, step) - 22 * u;
+  const bottom = Math.min(fh - 3, baseY + 30 * u);
+  return { top, bottom, height: bottom - top };
+}

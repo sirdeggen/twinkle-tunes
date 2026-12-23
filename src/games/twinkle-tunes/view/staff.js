@@ -1,7 +1,7 @@
 // The Staff board of Chapter 4: five lead lines, heads at their places. `read` boards show dark target heads and a
 // slot under each column; `write` boards show only columns. The beads rise to their own height.
 import { creatureOf } from '../data/creatures.js';
-import { LINES, rowY, needsLedger } from '../logic/staff.js';
+import { LINES, rowY, needsLedger, parchment } from '../logic/staff.js';
 import { jewelEl } from './jewel.js';
 import { LEAD } from './glass.js';
 
@@ -27,7 +27,7 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
 
   function geo() {
     const u = app.frame.u; const fw = G.fw; const fh = G.fh;
-    const step = Math.min(18 * u, (fh - (read ? 116 * u : compact ? 26 * u : 40 * u)) / 11.5);
+    const step = Math.min((read || compact ? 18 : 24) * u, (fh - (read ? 116 * u : compact ? 26 * u : 40 * u)) / 11.5); // writing has no slot row, so its staff may grow to fill the board
     const left = Math.min(76 * u, fw * 0.12); const cw = (fw - left - 12 * u) / n;
     const baseY = (read ? fh - 110 * u : compact ? fh - 14 * u : fh - 26 * u) - 4 * u;
     return { u, step, left, cw, baseY };
@@ -42,9 +42,11 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
   function draw() {
     const g = geo(); const { step } = g;
     const y2 = rowY(2, g.baseY, step); const y10 = rowY(10, g.baseY, step);
+    // the parchment reaches below Do, whose head sits two steps under the bottom line, so no head is ever cut by its edge
+    const parchH = parchment({ baseY: g.baseY, step, u: g.u, fh: G.fh }).height;
     let s = `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#F4ECD8"/><stop offset="1" stop-color="#F4ECD8" stop-opacity=".7"/></linearGradient></defs>`;
     // glow behind the lines
-    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#EADFC0" opacity=".95"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#FFF6D8" opacity=".35" style="mix-blend-mode:soft-light"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="none" stroke="${LEAD}" stroke-width="4" opacity=".8"/>`;
+    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${parchH}" rx="10" fill="#EADFC0" opacity=".95"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${parchH}" rx="10" fill="#FFF6D8" opacity=".35" style="mix-blend-mode:soft-light"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${parchH}" rx="10" fill="none" stroke="${LEAD}" stroke-width="4" opacity=".8"/>`;
     for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="#E2BD5F" stroke-width="1.5" stroke-linecap="round" transform="translate(0 -2.2)" opacity=".9"/>`; }
     // ledger stub for Do, drawn under column 0 only when a head sits there (see render)
     const cx = 8 + (g.left - 20) / 2; const ch = Math.min(130, (y2 - y10) * 1.5) / 1;
