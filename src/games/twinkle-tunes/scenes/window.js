@@ -51,10 +51,12 @@ export function enter(app, { from = 'title' } = {}) {
   }
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
-    app.at(ask, mode === 'land' ? app.ref(124, 66, 696, 76) : mode === 'port' ? app.ref(24, 116, 720, 64) : app.ref(12, 88, 366, 92));
-    const size = Math.min(W, H) * (mode === 'land' ? 0.74 : mode === 'port' ? 0.8 : 0.9);
-    const cy = mode === 'land' ? H * 0.46 : mode === 'port' ? H * 0.38 : H * 0.38;
-    Object.assign(roseEl.style, { left: `${W / 2 - size / 2}px`, top: `${cy - size / 2 + 10}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
+    const bhT = 106 * u; const askH = (mode === 'land' ? 76 : 72) * u;
+    let size; let rtop;
+    if (mode === 'land') { const top = app.rect('ask').y + askH + 10 * u; size = Math.min(Math.min(W, H) * 0.74, (H - bhT - 24 * u - 12 * u - top) * 620 / 656); rtop = top + 36 * size / 620; app.at(ask, app.ref(124, 66, 696, 76)); }
+    else { const top = 30 * u; const avail = H - bhT - 24 * u - 12 * u - top - askH - 12 * u; size = Math.min(W * 0.84, avail * 620 / 656); rtop = top + 36 * size / 620 + 6; app.at(ask, { x: 24 * u, y: rtop + size - 2, w: W - 48 * u, h: askH }); }
+    const cy = rtop + size / 2;
+    Object.assign(roseEl.style, { left: `${W / 2 - size / 2}px`, top: `${rtop - 36 * size / 620}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
     const spec = s.painted.light; s.roseWin = spec.windows.length;
     spec.windows.push({ rect: { x: W / 2 - size / 2, y: cy - size / 2, w: size, h: size }, bloom: ['rgba(255,200,140,.32)', 'rgba(140,80,220,.14)'], panes: [] });
     spec.floor = { x: W / 2 - size * 0.7, y: H * 0.6, w: size * 1.4, h: H * 0.5 }; s.light.set(spec);

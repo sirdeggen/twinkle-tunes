@@ -35,7 +35,7 @@ const coat = () => `${P('28,70 74,70 82,142 22,142', 'teal', 3.4)}${P('46,70 56,
 
 const legsA = () => `${P('38,138 50,138 50,186 36,186', 'navy', 3)}${P('52,138 64,138 64,186 52,186', 'navy', 3)}${P('30,186 50,186 52,197 28,197', 'brown', 3)}${P('50,186 70,186 72,197 48,197', 'brown', 3)}`;
 const legsB = () => `${P('34,138 47,138 42,186 28,186', 'navy', 3)}${P('54,138 66,138 74,184 60,184', 'navy', 3)}${P('22,186 42,186 44,197 20,197', 'brown', 3)}${P('60,184 80,184 82,195 58,195', 'brown', 3)}`;
-const legsSit = () => `${P('34,176 56,176 90,160 84,142 52,150', 'navy', 3)}${P('52,176 74,178 100,170 96,152 82,150', 'navy', 3)}${P('90,160 104,162 108,178 94,182', 'brown', 3.2)}${P('96,152 108,150 112,164 100,170', 'brown', 3.2)}`;
+const legsSit = () => `${P('26,170 48,170 46,189 28,189', 'navy', 3)}${P('54,170 76,170 74,189 56,189', 'navy', 3)}${E(37,168,15,11,'navy',3)}${E(65,168,15,11,'navy',3)}${P('24,187 49,187 51,198 22,198', 'brown', 3)}${P('53,187 78,187 80,198 51,198', 'brown', 3)}`;
 
 const armR = {
   down: () => limb('M76 76 L90 92 L90 114', [90, 120]),
@@ -62,8 +62,8 @@ export function girlMarkup() {
     ${Object.entries(armR).map(([k, f]) => `<g class="ar ar-${k}">${f()}</g>`).join('')}
   </g>`;
   const sitting = `<g class="pose sit">
-    ${legsSit()}
     <g transform="translate(0 40)">${upper()}${armL.none()}${head()}${armR.down()}</g>
+    ${legsSit()}
     <g transform="translate(-2 168)">${lantern(10, 0).replace(/transform="translate\(10 0\)"/, 'transform="translate(10 0)"')}</g>
   </g>`;
   return standing + sitting;

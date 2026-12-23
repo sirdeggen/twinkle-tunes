@@ -63,13 +63,15 @@ export function enter(app, { chapter = null } = {}) {
   }
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
-    app.at(ask, mode === 'land' ? app.ref(124, 66, 696, 76) : mode === 'port' ? app.ref(24, 116, 720, 64) : app.ref(12, 88, 366, 92));
-    const size = Math.min(W, H) * (mode === 'land' ? 0.74 : mode === 'port' ? 0.78 : 0.86);
-    const rcx = mode === 'land' ? W * 0.56 : W / 2; const rtop = mode === 'land' ? H * 0.12 : mode === 'port' ? H * 0.17 : H * 0.17;
-    Object.assign(roseEl.style, { left: `${rcx - size / 2}px`, top: `${rtop}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
+    const bh0 = 84 * u; const stackH = mode === 'land' ? bh0 + 24 * u : 3 * bh0 + 2 * 18 * u + 24 * u;
+    const askH = mode === 'land' ? 76 * u : 72 * u;
+    let size; let rtop; const rcx = mode === 'land' ? W * 0.56 : W / 2;
+    if (mode === 'land') { const top = app.rect('ask').y + askH + 10 * u; size = Math.min(Math.min(W, H) * 0.74, (H - stackH - 12 * u - top) * 620 / 656); rtop = top + 36 * size / 620; app.at(ask, app.ref(124, 66, 696, 76)); }
+    else { const top = 34 * u; const avail = H - stackH - top - askH - 20 * u; size = Math.min(W * 0.82, avail * 620 / 656); rtop = top + 36 * size / 620 + 6; app.at(ask, { x: 24 * u, y: rtop + size * 656 / 620 - 36 * size / 620 + 2, w: W - 48 * u, h: askH }); }
+    Object.assign(roseEl.style, { left: `${rcx - size / 2}px`, top: `${rtop - 36 * size / 620}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
     // the glow of the window on the stone behind it comes from the light canvas (see below)
     const spec = s.painted.light;
-    { s.roseWin = spec.windows.length; spec.windows.push({ rect: { x: rcx - size / 2, y: rtop + size * 0.05, w: size, h: size }, bloom: ['rgba(255,200,140,.3)', 'rgba(140,80,220,.14)'], panes: [] }); spec.floor = { x: rcx - size * 0.7, y: H * 0.55, w: size * 1.4, h: H * 0.5 }; s.light.set(spec); }
+    { s.roseWin = spec.windows.length; spec.windows.push({ rect: { x: rcx - size / 2, y: rtop, w: size, h: size }, bloom: ['rgba(255,200,140,.3)', 'rgba(140,80,220,.14)'], panes: [] }); spec.floor = { x: rcx - size * 0.7, y: H * 0.55, w: size * 1.4, h: H * 0.5 }; s.light.set(spec); }
     drawRose();
     const bw = 220 * u; const bh = 84 * u; const gap = 18 * u;
     if (mode === 'land') btns.forEach((b, i) => Object.assign(b.style, { left: `${W - 24 * u - 3 * bw - 2 * gap + i * (bw + gap)}px`, top: `${H - 24 * u - bh}px`, width: `${bw}px`, height: `${bh}px`, minWidth: '0' }));

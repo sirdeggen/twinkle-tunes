@@ -429,14 +429,16 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   function layoutPane() {
     if (!card) return;
     const W = app.W; const H = app.H; const u = app.frame.u; const mode = app.frame.mode;
-    const size = Math.min(W, H) * 0.78 * (mode === 'phone' ? 1.0 : 1);
+    const size = Math.min(W - 24, mode === 'land' ? H - 150 * u : H - 270 * u, Math.min(W, H) * 0.86);
     const frame = card.querySelector('.pc-frame'); const strip = card.querySelector('.pc-strip');
-    const cy = mode === 'land' ? H * 0.46 : H * 0.5;
-    Object.assign(frame.style, { width: `${size}px`, height: `${size}px`, left: `${(W - size) / 2}px`, top: `${cy - size / 2 - 10}px` });
+    const cy = mode === 'land' ? (H - 130 * u) / 2 + 8 : (H - 220 * u) / 2 + 10;
+    Object.assign(frame.style, { width: `${size}px`, height: `${size}px`, left: `${(W - size) / 2}px`, top: `${cy - size / 2}px` });
     const sh = 72 * u * (mode === 'phone' ? 1.3 : 1);
-    Object.assign(strip.style, { left: `${Math.max(12, (W - Math.min(W - 24, 760 * u)) / 2)}px`, width: `${Math.min(W - 24, 760 * u)}px`, top: `${cy + size / 2 - 0}px`, height: `${sh}px` });
-    const nr = mode === 'land' ? app.ref(900, 640, 96, 96) : mode === 'port' ? app.ref(644, 900, 96, 96) : app.ref(270, 740, 96, 96);
-    const b = card.querySelector('.pc-next'); b.style.left = `${Math.min(W - 24 - 220 * u, nr.x - 124 * u)}px`; b.style.top = `${Math.min(H - 110 * u, nr.y)}px`; b.style.width = `${220 * u}px`; b.style.height = `${96 * u}px`;
+    const bw = 220 * u; const bh = 96 * u; const b = card.querySelector('.pc-next');
+    const bx = W - 24 * u - bw; const by = H - 24 * u - bh;
+    Object.assign(b.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px`, height: `${bh}px`, minWidth: '0' });
+    if (mode === 'land') Object.assign(strip.style, { left: `${24 * u}px`, width: `${bx - 40 * u}px`, top: `${by + 4 * u}px`, height: `${bh - 8 * u}px` });
+    else { const sw = Math.min(W - 24, 760 * u); Object.assign(strip.style, { left: `${(W - sw) / 2}px`, width: `${sw}px`, top: `${by - sh - 14 * u}px`, height: `${sh}px` }); }
     const fr = frame.querySelector('svg'); if (fr) { fr.setAttribute('width', size); fr.setAttribute('height', size); }
   }
   function advance() {

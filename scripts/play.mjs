@@ -41,7 +41,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
       const s = await state(); if (s.solved || s.screen === 'pane') break;
       await act(`${id} step ${k}`);
     }
-    await untilScreen('pane', `${id} pane`, 9000); await shot(`${id}-pane`);
+    await untilScreen('pane', `${id} pane`, 9000); await settle(700); await shot(`${id}-pane`);
     assert((await state()).solved, `${id} solved`);
     solved += 1;
     await tapRect('next', 'Next on the pane card');
