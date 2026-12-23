@@ -412,3 +412,13 @@
 /* free play: unlit glass remembers its colour and glows while the friend of that colour sings */
 .rose .dream { opacity: .17; transition: opacity 1.1s ease-out; }
 .rose .dream.on { opacity: .9; transition: opacity .12s ease-out; }
+
+/* a phone held sideways: the reference picture is scaled to about half, so the words scale with it (15 px at the least)
+   instead of keeping their tablet size and spilling out of boxes drawn for it */
+.tt[data-short='1'] .carve { font-size: max(15px, calc(28px * var(--u))); }
+.tt[data-short='1'] .ask, .tt[data-short='1'] .story-text, .tt[data-short='1'] .pc-strip, .tt[data-short='1'] .confirm-line { font-size: max(15px, calc(26px * var(--u))); }
+.tt[data-short='1'] .primary, .tt[data-short='1'] .primary.t-side, .tt[data-short='1'] .primary.confirm-btn, .tt[data-short='1'] .primary.rest-btn { font-size: max(15px, calc(26px * var(--u))); min-width: 0; }
+/* phone portrait: three lines of 26 px in the 100 px line box without touching its frame */
+.tt[data-mode='phone'] .ask { line-height: 1.12; }
+.tt[data-mode='phone'] .story-text { font-size: 26px; }
+.tt[data-short='1'] .ask, .tt[data-short='1'] .story-text { line-height: 1.1; }

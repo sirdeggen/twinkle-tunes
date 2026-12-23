@@ -34,7 +34,7 @@ export function enter(app, { page = 0 } = {}) {
     const sk = mode === 'phone' ? 64 : 72;
     Object.assign(skip.style, { left: `${24 * u}px`, top: `${H - 24 * u - sk * u - 6}px`, width: `${sk * u}px`, height: `${sk * u}px` });
     const sx = 24 * u + sk * u + 14 * u; const sw = W - 24 * u - nw - 14 * u - sx;
-    const sh = mode === 'land' ? 100 * u : mode === 'port' ? 110 * u : 130 * u;
+    const sh = mode === 'land' ? 100 * u : mode === 'port' ? 110 * u : 154 * u;
     const textBottom = H - 24 * u;
     if (mode === 'land') Object.assign(text.style, { left: `${sx}px`, top: `${textBottom - sh}px`, width: `${sw}px`, height: `${sh}px` });
     else Object.assign(text.style, { left: `${24 * u}px`, top: `${textBottom - nh - 16 * u - sh}px`, width: `${W - 48 * u}px`, height: `${sh}px` });

@@ -48,6 +48,8 @@ export function createApp(root, { audio, onHome, scenes }) {
     f.ox += ins.l; f.oy += ins.t; f.W = W; f.H = H; f.ins = ins;
     app.W = W; app.H = H; app.frame = f;
     stage.dataset.mode = f.mode;
+    // a phone held sideways (or any landscape screen under 560 px high): the whole picture is scaled to about half, so words scale with it
+    stage.dataset.short = f.mode === 'land' && H < 560 ? '1' : '0';
     stage.style.setProperty('--u', String(f.u));
     return f;
   }

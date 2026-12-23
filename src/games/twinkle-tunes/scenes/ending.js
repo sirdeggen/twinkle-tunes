@@ -68,7 +68,7 @@ export function enter(app, { page = null } = {}) {
   s.onLayout = () => {
     const u = app.frame.u; const m = app.frame.mode; const W = app.W; const H = app.H;
     // the bottom band belongs to the words and the buttons; the picture stands on the floor line above it
-    const bh = 84 * u; const gap = 14 * u; const th = (m === 'phone' ? 136 : m === 'land' ? 84 : 100) * u; const nw = 220 * u; const nh = 96 * u;
+    const bh = 84 * u; const gap = 14 * u; const th = (m === 'phone' ? 156 : m === 'land' ? 96 : 100) * u; const nw = 220 * u; const nh = 96 * u;
     const rowBtns = m !== 'phone'; const btnBlock = rowBtns ? bh : 2 * bh + 10 * u;
     const floorLine = H - 24 * u - btnBlock - gap - th - 18 * u;
     // buttons

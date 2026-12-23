@@ -12,7 +12,7 @@ export function paint(app, { variant = null, rose = true } = {}) {
   const ya = R(0, 60)[1];
   // the north wall: a run of tall moonlit lancets between stone piers, each pier with a candle, so the wall is never a blank
   const bw0 = 250 * u; const nBays = Math.max(3, Math.round(W / bw0)); const bw = W / nBays;
-  const pier = 100 * u; const sill = floorY - 118 * u; const apex = R(0, 70)[1];
+  const pier = Math.min(100 * u, bw * 0.34); const sill = floorY - 118 * u; const apex = R(0, 70)[1];
   const roseBox = rose ? (() => { const size = Math.min(W, H) * (mode === 'land' ? 0.62 : 0.68); const cx = mode === 'land' ? W * 0.58 : W / 2; return [cx - size * 0.56, cx + size * 0.56]; })() : [W * 0.32, W * 0.7]; // the big window is drawn by the scene when `rose` is false
   const bays = [];
   for (let i = 0; i < nBays; i++) {
@@ -21,7 +21,7 @@ export function paint(app, { variant = null, rose = true } = {}) {
     bays.push({ x0, x1, i });
   }
   const lattice = (o) => latticeGlass(o, { u, seed: 300 + o.i, pal: 'nave', id: 'nvl' });
-  const openings = bays.map((b) => ({ x0: b.x0, x1: b.x1, ya: apex, ys: apex + (b.x1 - b.x0) * 0.9, yb: sill, ring: 26, mullion: true, sky: ['#1A2660', '#26357C', '#3E4E9C'], shaft: '#9FB4F0', extra: (o) => lattice({ ...o, i: b.i }) }));
+  const openings = bays.map((b) => ({ x0: b.x0, x1: b.x1, ya: apex, ys: apex + (b.x1 - b.x0) * 0.9, yb: sill, ring: Math.min(26, (pier * 0.45) / u), mullion: true, sky: ['#1A2660', '#26357C', '#3E4E9C'], shaft: '#9FB4F0', extra: (o) => lattice({ ...o, i: b.i }) }));
   const ledges = bays.map((b) => `<polygon points="${b.x0 - 22 * u},${sill} ${b.x1 + 22 * u},${sill} ${b.x1 + 30 * u},${sill + 18 * u} ${b.x0 - 30 * u},${sill + 18 * u}" fill="#5A5890" stroke="#05040A" stroke-width="3"/><rect x="${b.x0 - 30 * u}" y="${sill + 18 * u}" width="${b.x1 - b.x0 + 60 * u}" height="${7 * u}" fill="#05040A" opacity=".5"/><path d="M${b.x0 - 20 * u} ${sill + 3 * u} H${b.x1 + 20 * u}" stroke="#B4B0DC" stroke-width="2" opacity=".5"/>`).join('');
   const sconces = Array.from({ length: nBays - 1 }, (_, k) => k + 1).map((i) => {
     const x = i * bw; const y = sill - 170 * u; const cx = x; const lit = !roseBox || x < roseBox[0] - 10 * u || x > roseBox[1] + 10 * u;
