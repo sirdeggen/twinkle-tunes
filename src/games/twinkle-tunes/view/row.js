@@ -168,7 +168,7 @@ export function createRow(app, p, host, hooks) {
       const size = Math.min(q.h, mode === 'beats' && len === 2 ? q.h : q.w) * (mode === 'height' ? 1 : 0.88);
       if (!j || j.dataset.key !== key) {
         const old = j; j?.remove();
-        j = jewelEl(deg, size); j.dataset.key = key; j.dataset.slot = String(i);
+        j = jewelEl(deg, size, mode === 'beats' && len === 2 ? { wide: q.w * 0.94 } : {}); j.dataset.key = key; j.dataset.slot = String(i);
         j.setAttribute('role', 'button'); j.setAttribute('aria-label', `${creatureOf(deg).name} in slot ${i + 1}`);
         j.addEventListener('pointerdown', (e) => { e.stopPropagation(); hooks.onJewel?.(i, e); });
         stage.appendChild(j); jewels.set(i, j);
@@ -178,6 +178,7 @@ export function createRow(app, p, host, hooks) {
       j.style.width = `${size}px`; j.style.height = `${size}px`;
       j.style.left = `${q.x + ex}px`; j.style.top = `${q.y + ey}px`;
       if (mode === 'beats' && len === 2) { j.classList.add('long'); j.style.width = `${q.w * 0.94}px`; j.style.left = `${q.x + q.w * 0.03}px`; }
+      else j.style.width = `${size}px`;
       j.classList.toggle('sel', state.sel === i);
       j.classList.toggle('right', !!(p.feedback === 'slot' && p.target && p.target[i] === deg && (!p.targetLens || p.targetLens[i] === len)));
     });
