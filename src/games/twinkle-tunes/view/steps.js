@@ -104,6 +104,8 @@ export function createSteps(app, p, host, hooks) {
       if (o.moved) {
         const r = field.getBoundingClientRect();
         const cx = e.clientX - r.left; const j = indexAt(cx);
+        const out = e.type === 'pointercancel' || e.clientX < r.left - 20 || e.clientX > r.right + 20 || e.clientY < r.top - 20 || e.clientY > r.bottom + 20;
+        if (out) { place(true); return; }
         place(false);
         if (j !== o.i) hooks.onSwap?.(o.i, j); else place(true);
         return;
