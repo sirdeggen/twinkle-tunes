@@ -11,7 +11,8 @@ const glint = (x, y, r, o = 1) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} $
 export function actors(page, f) {
   const land = f.mode === 'land';
   switch (page) {
-    case 3: return { girl: { state: 'walking', x: land ? 0.2 : 0.22, y: land ? 0.845 : 0.74, h: land ? 0.36 : 0.26 }, pip: { state: 'idle', x: land ? 0.31 : 0.36, y: land ? 0.56 : 0.5, h: land ? 0.1 : 0.07 } };
+    case 3: if (f.mode === 'phone') return { girl: { state: 'walking', x: 0.24, y: 0.64, h: 0.24 }, pip: { state: 'idle', x: 0.48, y: 0.46, h: 0.07 } }; // the words box is taller here: her feet stay above it
+      return { girl: { state: 'walking', x: land ? 0.2 : 0.22, y: land ? 0.845 : 0.74, h: land ? 0.36 : 0.26 }, pip: { state: 'idle', x: land ? 0.31 : 0.36, y: land ? 0.56 : 0.5, h: land ? 0.1 : 0.07 } };
     case 4: return { girl: { state: 'listening', x: land ? 0.24 : 0.3, y: land ? 0.96 : 0.74, h: land ? 0.74 : 0.5 } };
     case 5: return { pip: { state: 'listening', x: land ? 0.5 : 0.5, y: land ? 0.74 : 0.6, h: 0.13 } };
     case 6: return { girl: { state: 'sitting', x: land ? 0.3 : 0.3, y: land ? 0.9 : 0.74, h: land ? 0.52 : 0.4 }, pip: { state: 'listening', x: land ? 0.58 : 0.6, y: land ? 0.82 : 0.68, h: 0.17 } };
