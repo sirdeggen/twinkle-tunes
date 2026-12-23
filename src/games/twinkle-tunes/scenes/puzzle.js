@@ -557,7 +557,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     if (t.creature !== undefined) return p.kind === 'sort' ? r2(view.creatureRect(t.creature)) : r2(choir?.rect(t.creature));
     if (t.step !== undefined) return r2(view.slotRect(t.step));
     if (t.slot !== undefined) return r2(view.slotRect(t.slot));
-    if (t.cell !== undefined) return r2(view.slotRect(t.cell));
+    if (t.cell !== undefined) return p.kind === 'harmonise' || p.kind === 'great' ? el(view.chordCellEl?.(t.cell)) : r2(view.slotRect(t.cell));
     if (t.column !== undefined) return r2(view.slotRect(t.column));
     if (t.shard !== undefined) return r2(view.shardRect?.(t.shard));
     if (t.chord !== undefined) return r2(tray?.rect(t.chord));

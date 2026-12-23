@@ -905,3 +905,24 @@ Every control is a real `button` with an accessible name that matches its visibl
 
 ### 9.8 Notes on the gate
 Reading `qa/gate.mjs` I found nothing to edit. Two things worth knowing: the gate grabs storage keys by a regex over all JS in `src/games/twinkle-tunes` (any other `'sparkle-...'` literal there would be written with garbage, harmless but wasteful), and its late-stylesheet check compares element sizes of the first 80 `button`, `canvas` and `svg` nodes, so the title must build the same nodes in the same order every time.
+
+## 10. Build status and changes made while building
+
+All of sections 2 to 9 is built: title with Begin, Continue and New game; the seven opening pages; the wake scene; six chapters with their six places, eighteen puzzles, choices and mending; the pane card, resting scenes, Window screen with replay; Free play (Play, Loom, Carols); the ending; the grown-ups note; save v2 with v1 migration; five instruments, the stone room, ambient beds and interface sounds; icons, favicon, manifest, hub tile and README; `scripts/play.mjs`; and the tests (`npm test`: 160 tests). `docs/design/art/` keeps the two reference windows and the first creature sketches. The gate (`qa/gate.mjs twinkle-tunes`) passes in four cells with no warnings, and the whole story was played through real pointer input at 1024x768 and 768x1024 by `next()` from the hook (title to the last ending page, about 130 seconds).
+
+### Flaws found in the spec, and what was done
+1. **Narrator voice**: section 2.1 says `F4`. `test/voice-speakers.test.js` (shared, not ours) rejects `F4` as a flat voice. The narrator is `F3` at speed 0.78, like the other narrators (no cast member has it).
+2. **Chip height**: 44 px (4.1, 6.4), not 72 px (6.5). Seven chips of p18 need it. On a phone a puzzle with more than four chips shows a **Rules** button in the first cell of the second Choir row; it opens the chips as a list.
+3. **p18 does not fit in the default board**: seven chips, a melody row and a chord row need about 430 px. A `Tall` layout variant (`landTall`, `portTall` in `logic/layout-table.js`) makes the board 430 px tall; the three chord glasses share the Choir row in landscape (the eight friends become 64 px wide). On a phone the melody and chord cells make two bands (a melody row with its chord row under it, twice).
+4. **Title lettering**: 104 px Uncial cannot sit in a 400 px transom. The name is two lines in live SVG across the porch transom (about 65 px at the landscape size), fitted with `textLength`. The chapel is drawn larger (62 percent of the height in landscape) so that it reads.
+5. **Phone and portrait line holders**: the line strip is 78 px (portrait) and 100 px (phone) tall so that the longest line fits in two (or three) lines at 24 px or more.
+6. **`play.mjs` and sort puzzles**: `state().filled` for a steps puzzle is the number of steps with the right friend, and `save.work.notes` holds the arrangement after the first swap.
+7. **Staff slots**: eight staff columns in 630 px leave 63 px for each slot; the clef column is 76 px wide and slots are exactly 64 px.
+8. **Gate**: nothing to change. It does click `[role=button]` elements for the small-target warning; none was reported.
+9. **Heart pane**: the Great Song's heart pane is lit by the ending, not by p18 (as 5.1 says); p18 itself lights its light.
+10. **Nave puzzles**: the great rose window is painted behind the translucent Board (so that the Board is "the great window" and her own lit panes glow through it). The Window, Free play and Ending screens draw the rose on top at full size.
+11. **The ending**: lines run `end.1`, `end.2`, `end.3`, `end.mia`, `end.luke`, `end.4`, `end.daddy`, `end.5`, `end.6`, `end.7`. The family stands in a side door (the far end of the aisle is the window); Audrey is seen from behind. The three equal buttons appear after the last line.
+12. **Jewels can be taken away** by dragging one off the Board (3.2), by Undo, or by tapping a slot to replace it.
+
+### Where things are
+`src/games/twinkle-tunes/`: `app.js` (stage, layout, save, speech, navigation), `scenes/` (one module per screen, `places/` for the six places and the title and story pictures), `view/` (glass kit, light canvas, characters, boards), `logic/` (pure: check, solve, hints, flow, staff, music, save, layout table), `audio/`, `data/` (puzzles, lines, creatures, carols, chapters), `dev/hook.js`.
