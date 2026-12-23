@@ -86,6 +86,8 @@ export function baseScene(app, { place = 'porch', name = 'scene', variant = null
     s.placePopover();
   };
   s.layout = () => { s.paint(); s.layoutHud(); s.onLayout?.(); };
+  s.ambientName = ({ porch: 'porch', tower: 'tower', garden: 'garden', loft: 'loft', crypt: 'crypt', nave: 'nave' })[place] || 'nave';
+  if (name === 'title') s.ambientName = 'title'; if (name === 'story') s.ambientName = 'story';
   s.start = () => { s.light.start(); };
   s.leave = () => { s.closePopover(); s.light.destroy(); s.onLeave?.(); };
   return s;

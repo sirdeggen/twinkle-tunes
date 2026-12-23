@@ -34,6 +34,7 @@ export function createApp(root, { audio, onHome, scenes }) {
   };
   app.voice = createVoice({ audio, game: 'twinkle-tunes' });
   app.sound = createSound(audio, () => app.save.prefs);
+  void app.voice;
 
   // ---- layout -------------------------------------------------------------------------------
   function measure() {
@@ -143,6 +144,7 @@ export function createApp(root, { audio, onHome, scenes }) {
     }
     setTimeout(() => next.el.classList.remove('enter'), 650);
     app.sound.wipe?.();
+    app.sound.ambient(next.ambientName || name, next.ambientLevel ?? 1);
     return next;
   };
 
@@ -168,7 +170,7 @@ export function createApp(root, { audio, onHome, scenes }) {
     app.clearTimers(); ro?.disconnect();
     window.removeEventListener('resize', queue); window.removeEventListener('orientationchange', queue);
     document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', flush);
-    app.hush(); try { app.voice.destroy(); } catch { /* */ }
+    app.hush(); try { app.voice.destroy(); } catch { /* */ } try { app.sound.dispose(); } catch { /* */ }
     stage.remove();
   };
 

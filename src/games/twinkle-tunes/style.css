@@ -231,7 +231,7 @@
 .chord-face.small .cf-stack i { width: 12px; height: 12px; }
 .chord-face.small .cf-word { font-size: 15px; }
 .chord-tray { position: absolute; }
-.chord-glass { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 40px 40px 10px 10px / 30% 30% 10px 10px; border: 5px solid var(--lead); background: radial-gradient(ellipse at 40% 30%, var(--a), var(--b) 55%, var(--c)); box-shadow: inset 0 0 0 1.6px rgba(255,255,255,.28), 0 6px 12px rgba(0,0,0,.5); transition: transform .1s; }
+.tt .chord-glass { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 40px 40px 10px 10px / 30% 30% 10px 10px; border: 5px solid var(--lead); background: radial-gradient(ellipse at 40% 30%, var(--a), var(--b) 55%, var(--c)); box-shadow: inset 0 0 0 1.6px rgba(255,255,255,.28), 0 6px 12px rgba(0,0,0,.5); transition: transform .1s; }
 .chord-glass:active { transform: scale(.96); }
 .chord-glass.sing { animation: jpulse .6s; }
 .chord-glass.halo { box-shadow: 0 0 18px 4px #FFD27A, inset 0 0 0 1.6px rgba(255,255,255,.28); }
@@ -318,3 +318,17 @@
 .confirm-win { position: absolute; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; background: linear-gradient(#2A2750, #14132A); border: 8px solid var(--lead); border-radius: 80px 80px 12px 12px / 90px 90px 12px 12px; box-shadow: inset 0 0 0 2px var(--sheen), 0 14px 40px rgba(0,0,0,.7); }
 .confirm-pic { width: 110px; height: 110px; flex: none; }
 .confirm-line { margin: 0; font-size: max(24px, calc(26px * var(--u))); text-align: center; color: var(--parchment); line-height: 1.25; }
+
+/* places */
+.bell-sway { animation: bellsway 6s ease-in-out infinite; }
+@keyframes bellsway { 50% { transform: rotate(3deg); } 0%, 100% { transform: rotate(-3deg); } }
+.lamp-sway { animation: lampsway 5s ease-in-out infinite; }
+@keyframes lampsway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.2s ease-in-out infinite; }
+@keyframes flicker { 0%, 100% { transform: scale(.96, 1); } 40% { transform: scale(1.06, 1.1); } 70% { transform: scale(1, .94); } }
+.wind path { stroke-dasharray: 8 14; animation: windflow 5s linear infinite; }
+@keyframes windflow { to { stroke-dashoffset: -220; } }
+.drip { animation: dripfall 2.2s ease-in infinite; }
+@keyframes dripfall { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 80% { transform: translateY(90px); opacity: 1; } 100% { transform: translateY(96px); opacity: 0; } }
+.rope { animation: ropesway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes ropesway { 50% { transform: rotate(2deg); } }

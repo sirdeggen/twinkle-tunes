@@ -38,6 +38,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   if (!replay && app.save.puzzle !== p.id) work = emptyWork();
   if (!replay) app.commit({ scene: 'puzzle', puzzle: p.id, chapter: p.chapter, work: { ...work } });
   s.pid = p.id; s.p = p;
+  app.sound.setRoom(p.chapter); s.ambientLevel = p.chapter === 1 ? Math.max(0.05, 1 - (p.n - 1) * 0.45) : 1;
   const awake = new Set(app.save.awake);
   const isRow = ROW_KINDS.includes(p.kind);
   const beats = !!p.beats;
@@ -117,7 +118,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     app.at(ask, 'ask');
     const br = app.rect('board'); app.at(board, br);
     const u = app.frame.u; const phone = app.frame.mode === 'phone';
-    const fr = boardFrame(br.w, br.h, { t: (phone ? 20 : 30) * u, u, peak: phone ? 14 : 22 });
+    const fr = boardFrame(br.w, br.h, { t: (phone ? 20 : 30) * u, u, peak: phone ? 14 : 22, palette: ch.place });
     frameHost.innerHTML = fr.svg;
     Object.assign(fieldHost.style, { left: `${fr.field.x}px`, top: `${fr.field.y}px`, width: `${fr.field.w}px`, height: `${fr.field.h}px` });
     for (const k of Object.keys(controls)) app.at(controls[k], k);

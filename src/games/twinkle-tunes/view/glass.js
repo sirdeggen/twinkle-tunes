@@ -18,6 +18,16 @@ export const GLASS = {
   hair3: ['#7A5A44', '#4A3224', '#1E120A'], hair4: ['#5A4A44', '#211B19', '#0A0807'], sky: ['#DCEBFF', '#9DB8E0', '#5E7AB0'],
 };
 
+/** The colours of the glass in each place's board: backlit by that place's own light. [light, glass, dark] x 4. */
+export const PALETTES = {
+  porch: [['#E88AA0', '#A8386A', '#3A0F30'], ['#F2B070', '#C8642A', '#4A1E0C'], ['#8A7AD0', '#4A3A9A', '#160F3A'], ['#6AB8C8', '#2A6A8A', '#0A2438']],
+  tower: [['#8AB8FF', '#3A6AD0', '#0E2468'], ['#FFF0B0', '#D8B040', '#5A4410'], ['#7ADAE0', '#2A8AA0', '#0A3A4A'], ['#C8D8FF', '#6A86D0', '#1A2A6A']],
+  garden: [['#FFC070', '#D8782A', '#5A2A0C'], ['#F09AB8', '#B04A78', '#4A1430'], ['#C0A0F0', '#7A4AB8', '#2A1060'], ['#9AD890', '#4A9A5A', '#14442A']],
+  loft: [['#C09AF0', '#7A3FC4', '#2A0F58'], ['#F08AB0', '#A83A7A', '#40102E'], ['#FFC080', '#C8782A', '#4A2008'], ['#8A8AF0', '#3A3AB0', '#10104A']],
+  crypt: [['#6A8AE0', '#2A4AA8', '#0A1A50'], ['#8A7AD8', '#4A3A9A', '#160F3A'], ['#5ABAC8', '#1F6A88', '#082838'], ['#B0A0F0', '#5A4AB8', '#1C1458']],
+  nave: [['#E8F0FF', '#8AA8E0', '#2A3A78'], ['#FFE0F0', '#C888B8', '#50204A'], ['#FFF0C8', '#D8B068', '#5A3E10'], ['#C8F0E8', '#6AB8A8', '#14483E']],
+};
+
 /** A small seeded generator: the same seed gives the same drawing every time. */
 export function rng(seed = 1) {
   let a = seed >>> 0;
@@ -37,7 +47,7 @@ export function defsSvg() {
   const grads = Object.entries(GLASS).map(([k, t]) => `<radialGradient id="g-${k}" cx="45%" cy="40%" r="78%">${stops(t)}</radialGradient>`).join('');
   return `<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0"><defs>
 ${grads}
-${[['#3A55B8','#1B2A6E','#0A1030'],['#6A3AB4','#35185E','#150A2C'],['#1F7A8A','#124452','#06202A'],['#A03A7A','#521A42','#220A1C'],['#C8892A','#6A3E12','#2A1606']].map((t,i)=>`<radialGradient id="f-${i}" cx="50%" cy="38%" r="72%"><stop offset="0" stop-color="${t[0]}"/><stop offset=".55" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></radialGradient>`).join('')}
+${Object.entries(PALETTES).map(([pl, set]) => set.map((t, i) => `<radialGradient id="f-${pl}-${i}" cx="50%" cy="38%" r="72%"><stop offset="0" stop-color="${t[0]}"/><stop offset=".55" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></radialGradient>`).join('')).join('')}
 <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".5" stop-color="#E2BD5F"/><stop offset="1" stop-color="#E8891A"/></linearGradient>
 <linearGradient id="tileGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3670"/><stop offset="1" stop-color="#1A1838"/></linearGradient>

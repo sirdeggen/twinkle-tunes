@@ -110,3 +110,26 @@ export const SHARD_SHAPES = [
   [[0, 0], [14, -4], [22, 8], [8, 16], [-4, 8]], [[0, 0], [18, 2], [10, 14], [-6, 10]], [[0, 0], [10, -8], [24, 0], [14, 10]], [[0, 4], [8, -6], [20, 2], [16, 14], [2, 12]],
 ];
 export { GLASS };
+
+/** Seven slatted bars of light across a floor, from the louvres (the bell tower's morning). */
+export function lightBars(x0, y0, w, h, n, color, slant = 0.5, alpha = 0.16) {
+  let out = '';
+  for (let i = 0; i < n; i++) { const x = x0 + (i / n) * w; out += `<polygon points="${x},${y0} ${x + w / n * 0.55},${y0} ${x + w / n * 0.55 + h * slant},${y0 + h} ${x + h * slant},${y0 + h}" fill="${color}" opacity="${alpha}"/>`; }
+  return out;
+}
+
+/** Timber beams: dark brown bars with a lit top edge. */
+export function beam(x0, y0, x1, y1, t, { color = '#3A2A24', edge = '#7A5A44' } = {}) {
+  const dx = x1 - x0; const dy = y1 - y0; const l = Math.hypot(dx, dy) || 1; const nx = (-dy / l) * t / 2; const ny = (dx / l) * t / 2;
+  return `<polygon points="${x0 + nx},${y0 + ny} ${x1 + nx},${y1 + ny} ${x1 - nx},${y1 - ny} ${x0 - nx},${y0 - ny}" fill="${color}" stroke="#07060C" stroke-width="3" stroke-linejoin="round"/><line x1="${x0 + nx}" y1="${y0 + ny}" x2="${x1 + nx}" y2="${y1 + ny}" stroke="${edge}" stroke-width="2" opacity=".6"/>`;
+}
+
+/** A hand bell hanging from a point: dome, lip, clapper. */
+export function bell(cx, top, w, h, { color = 'brass' } = {}) {
+  return `<g class="bell-sway" style="transform-origin:${cx}px ${top}px"><path d="M${cx - w * 0.5} ${top + h} Q${cx - w * 0.5} ${top + h * 0.1} ${cx} ${top} Q${cx + w * 0.5} ${top + h * 0.1} ${cx + w * 0.5} ${top + h} Q${cx} ${top + h * 1.12} ${cx - w * 0.5} ${top + h} Z" fill="url(#g-${color})" stroke="#07060C" stroke-width="4" stroke-linejoin="round"/><path d="M${cx - w * 0.36} ${top + h * 0.2} Q${cx - w * 0.44} ${top + h * 0.6} ${cx - w * 0.46} ${top + h * 0.88}" stroke="#fff" stroke-width="3" opacity=".4" fill="none" stroke-linecap="round"/><circle cx="${cx}" cy="${top + h * 1.12}" r="${w * 0.07}" fill="#6A4A14" stroke="#07060C" stroke-width="2.4"/></g>`;
+}
+
+/** Candle on a bracket with a flame (css flickers .flame). */
+export function candle(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 8 H14 L10 16 H-10 Z" fill="#4A4668" stroke="#07060C" stroke-width="3"/><rect x="-5" y="-22" width="10" height="30" rx="2" fill="#EFE3C4" stroke="#07060C" stroke-width="3"/><g class="flame"><path d="M0 -50 Q9 -36 0 -24 Q-9 -36 0 -50 Z" fill="#FFB45A" stroke="#07060C" stroke-width="1.6"/><path d="M0 -42 Q4 -34 0 -28 Q-4 -34 0 -42Z" fill="#FFF0B0"/></g><circle cx="0" cy="-34" r="26" fill="url(#hot)" opacity=".55"/></g>`;
+}

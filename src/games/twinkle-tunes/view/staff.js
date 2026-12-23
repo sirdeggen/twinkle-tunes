@@ -44,7 +44,7 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
     const y2 = rowY(2, g.baseY, step); const y10 = rowY(10, g.baseY, step);
     let s = `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#F4ECD8"/><stop offset="1" stop-color="#F4ECD8" stop-opacity=".7"/></linearGradient></defs>`;
     // glow behind the lines
-    s += `<rect x="${g.left - 10}" y="${y10 - 10}" width="${G.fw - g.left}" height="${y2 - y10 + 20}" fill="#FFD27A" opacity=".05"/>`;
+    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#07060C" opacity=".62"/>`;
     for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round"/>`; }
     // ledger stub for Do, drawn under column 0 only when a head sits there (see render)
     const cx = 8 + (g.left - 20) / 2; const ch = Math.min(130, (y2 - y10) * 1.5) / 1;

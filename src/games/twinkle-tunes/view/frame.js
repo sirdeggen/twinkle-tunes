@@ -4,7 +4,7 @@ import { rng, LEAD, SHEEN } from './glass.js';
 
 let uid = 0;
 /** The surround for a w x h board. `t` is the stone's thickness. Returns { svg, inner } (inner = the field rect). */
-export function boardFrame(w, h, { t = 30, u = 1, seed = 3, lit = '#6A6590', dark = '#2E2B4A', field = 'rgba(8,7,22,.6)', peak = 22 } = {}) {
+export function boardFrame(w, h, { palette = 'porch', t = 30, u = 1, seed = 3, lit = '#6A6590', dark = '#2E2B4A', field = 'rgba(8,7,22,.6)', peak = 22 } = {}) {
   const id = `bf${uid++}`;
   const r = rng(seed);
   const pk = peak * u;
@@ -19,7 +19,7 @@ export function boardFrame(w, h, { t = 30, u = 1, seed = 3, lit = '#6A6590', dar
     for (let col = -1; col * cw < iw + cw; col++) {
       const cx = ix + col * cw + (row % 2 ? cw / 2 : 0); const cy = iy + row * ch * 0.5;
       const k = Math.floor(rr() * 4.2) % 4; const pts = [[cx, cy - ch / 2], [cx + cw / 2, cy], [cx, cy + ch / 2], [cx - cw / 2, cy]];
-      panes += `<polygon points="${pts.map((q) => q.join(',')).join(' ')}" fill="url(#f-${k})"/>`;
+      panes += `<polygon points="${pts.map((q) => q.join(',')).join(' ')}" fill="url(#f-${palette}-${k})"/>`;
       lattice.push(`M${pts[0].join(' ')} L${pts[1].join(' ')} L${pts[2].join(' ')} L${pts[3].join(' ')} Z`);
     }
   }

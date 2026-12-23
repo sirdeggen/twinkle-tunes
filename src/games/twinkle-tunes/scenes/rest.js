@@ -16,6 +16,7 @@ export function enter(app, { chapter = null } = {}) {
   const ch = chapterOf(n);
   const s = baseScene(app, { place: ch.place, name: 'rest', variant: 'Wake', title: ch.title, windowBtn: false, progress: 1 });
   app.commit({ scene: 'rest', chapter: n, puzzle: null });
+  app.sound.setRoom(n);
   app.sitting = app.sitting || new Set(); app.sitting.add(n);
   const ask = document.createElement('div'); ask.className = 'ask static'; ask.innerHTML = '<span class="ask-text" aria-live="polite"></span>';
   const askText = ask.querySelector('.ask-text'); s.hud.appendChild(ask);
