@@ -2,9 +2,9 @@
 
 Binding inputs: `sparkle-studio/docs/BIBLE.md` and the `twinkle-tunes` brief in `BRIEFS.md`. This document turns them into a build plan.
 One strong engineer can build the game from this file alone. Where this file gives a number, a hex, a word or a line, use it as written.
-Companion files (run with `node docs/design/verify.mjs`, `node docs/design/lint-lines.mjs` and `node docs/design/layout.mjs`):
-`docs/design/puzzles.mjs` (all puzzle data, the reference checks, and a solution counter), `docs/design/lines.mjs` (every spoken line), `docs/design/layout.mjs` (the layout rectangles and their overlap check), `docs/design/art/` (reference drawings: glass window, dark-belfry test, the eight singers, Pip and Audrey).
-The puzzle and line files are verified and are the source of sections 2 and 4. Move them into `src/games/twinkle-tunes/data/` with the import paths adjusted; do not retype them.
+The companion scripts that once lived in `docs/design/` (verify, lint-lines, layout) were folded into the tests: `test/puzzles.test.js` and `test/solve.test.js` (puzzle data and solvability), `test/lines.test.js` (every spoken line), `test/layout.test.js` (the layout rectangles). Only `docs/design/art/` (reference drawings) remains.
+The data now lives in `src/games/twinkle-tunes/data/` (`puzzles.js`, `lines.js`, `carols.js`, `creatures.js`, `chapters.js`) and is the source of sections 2 and 4.
+
 
 ## 0. The game in one paragraph
 
@@ -926,3 +926,16 @@ All of sections 2 to 9 is built: title with Begin, Continue and New game; the se
 
 ### Where things are
 `src/games/twinkle-tunes/`: `app.js` (stage, layout, save, speech, navigation), `scenes/` (one module per screen, `places/` for the six places and the title and story pictures), `view/` (glass kit, light canvas, characters, boards), `logic/` (pure: check, solve, hints, flow, staff, music, save, layout table), `audio/`, `data/` (puzzles, lines, creatures, carols, chapters), `dev/hook.js`.
+
+### Round 1 review: what changed (two critics)
+**Play and logic**
+- `view/light.js`: a flash younger than its draw time got a negative radius when the light was redrawn with `now = 0` (reduced motion, resize, relayout), `createRadialGradient` threw inside `refresh()` and the puzzle was never judged. The flash age is clamped, `draw` defaults to the real clock, `refresh()` guards the light, and `changed()` schedules the judging before it refreshes. `test/light.test.js` and a reduced-motion cell in `scripts/play.mjs` cover it.
+- `success()` saves the next step at once (next puzzle, resting scene or ending), so a reload on the pane card never reopens a solved puzzle; `resume()` also moves on if the saved puzzle is already done, and returns to the ending page she was on.
+- `hushPointers(450)` runs in `app.go()`: triple taps on Next no longer fall through to the next screen. (The play script waits 560 ms between scene changes for this reason.)
+- Hint: one pending rung-3 step at a time (`ui.hintBusy`), and the step is recomputed when it runs; shards show a halo at rung 1.
+- Steps board: a cancelled drag, or one released outside the board, puts the friend back.
+- Replay never overwrites a finished answer and never hides where the story was (the replay is dropped on Continue). New game keeps the Great Song (`heart`) as the question says.
+- Carols and the p17 arrangement keep eighth notes (`Math.max(0.5, beats)`). Free play has a line per tab, Keep with fewer than three notes says why, the pause is offered only once it was shown, and the Hear label hides when the voice is off.
+**Layout**: the phone layouts have variants (`phoneLow` short choirs with a big Audrey, `phoneBeats` with the Short/Long stones in their own row, `phoneSteps`, `phoneShards` for p13, `phoneTall` for p18), all checked by `problems()`. The ending has a bottom band for words and buttons and a picture standing on a floor line above it; `scripts/play.mjs` checks the last frame at two sizes.
+**Art**: the rose window sits in a stone arch with voussoirs and a shadowed reveal; unlit panes are smoky glass; the floor shafts are drawn crisp (light canvas at half resolution); the creatures are cut into lead facets; the staff is lead came with a gold edge; the title has a banner pane, a bigger chapel and coloured light on the path; the ending climbs from dark to dawn (door opens, family steps in, panes light in turn); openings throw shafts of their own light; Pip perches on the lantern, never on her face; name tags are glass tabs under the plinth.
+**Not done (known)**: the chord named Home shares a word with the Home button; the six places still share one cartoon outline and a similar stone wall (only light, glass and props differ); Audrey's poses are the same set (no kneeling or pointing yet); the glass lattice behind the boards is the same diamond pattern in every chapter; the puzzle HUD keeps one recipe.
