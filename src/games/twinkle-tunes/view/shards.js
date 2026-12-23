@@ -14,14 +14,14 @@ function shardSvg(notes, glass, seed, w = 96, h = 110) {
   const inset = pts.map(([x, y]) => `${(w / 2 + (x - w / 2) * 0.84).toFixed(1)},${(h / 2 + (y - h / 2) * 0.84).toFixed(1)}`).join(' ');
   const lo = Math.min(...notes); const hi = Math.max(...notes); const span = Math.max(1, hi - lo);
   const X = (i) => 16 + (i / Math.max(1, notes.length - 1)) * (w - 32); const Y = (d) => h - 28 - ((d - lo) / span) * (h - 70);
-  const dots = notes.map((d, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(d).toFixed(1)}" r="4.4" fill="#FFF6D8" stroke="${LEAD}" stroke-width="1.4"/>`).join('');
+  const dots = notes.map((d, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(d).toFixed(1)}" r="4.8" fill="#FFF6D8" stroke="${LEAD}" stroke-width="2.4"/>`).join('');
   const line = notes.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(d).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" aria-hidden="true" overflow="visible">
   <polygon points="${ring}" fill="url(#g-${glass})" filter="url(#grain)" stroke="${LEAD}" stroke-width="5" stroke-linejoin="round"/>
   <polygon points="${inset}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" opacity=".28"/>
   <path d="M${pts[0][0] + 5} ${pts[0][1] + 9} L${pts[1][0]} ${pts[1][1] + 8} L${pts[2][0] - 6} ${pts[2][1] + 12}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
   <polygon points="${pts[0][0] + 4},${pts[0][1] + 4} ${pts[1][0]},${pts[1][1] + 3} ${(pts[1][0] + w / 2) / 2},${h * 0.36} ${pts[0][0] + 10},${h * 0.4}" fill="url(#hot)" opacity=".55"/>
-  <path d="${line}" fill="none" stroke="#07060C" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/><path d="${line}" fill="none" stroke="#FFF6D8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>${dots}</svg>`;
+  <path d="${line}" fill="none" stroke="#07060C" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/><path d="${line}" fill="none" stroke="#FFF6D8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>${dots}</svg>`;
 }
 
 export function createShards(app, p, host, hooks) {
