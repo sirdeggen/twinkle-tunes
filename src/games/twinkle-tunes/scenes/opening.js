@@ -33,10 +33,14 @@ export function enter(app, { chapter = null } = {}) {
   }
   const ribbons = document.createElement('div'); ribbons.className = 'ribbons'; s.content.appendChild(ribbons);
 
+  const heard = new Set();
   function pick(id) {
-    if (chosen) return; chosen = id;
+    if (chosen) return;
     const f = id === ch.pair.loud ? friends.loud : friends.soft;
     sing(f.el, 900); app.sound.note(f.c.degree, { dur: 1.2, vel: f.who === 'loud' ? 1 : 0.5 });
+    // the first tap on a friend only lets her hear that friend; the second goes with it, so she has listened before she chooses
+    if (!heard.has(id)) { heard.add(id); if (heard.size === 1) { const o = id === ch.pair.loud ? friends.soft : friends.loud; app.after(1100, () => { if (app.screen === 'opening' && !chosen) { app.sound.note(o.c.degree, { dur: 1.2, vel: o.who === 'loud' ? 1 : 0.4 }); sing(o.el, 900); } }); } return; }
+    chosen = id;
     app.commit({ choices: { ...app.save.choices, [`c${n}`]: id }, scene: 'puzzle', puzzle: firstPuzzle(n), work: { notes: [], lens: [], chords: [], order: [], hints: 0 } });
     app.after(900, () => app.go('puzzle', { id: firstPuzzle(n), intro: INTRO[firstPuzzle(n)] || null }));
   }
@@ -85,8 +89,8 @@ export function enter(app, { chapter = null } = {}) {
     ps();
     if (open.choice) {
       app.say(open.lines[0], askText);
-      app.after(3000, () => { if (app.screen === 'opening') app.say(open.choiceLines[0], askText); if (friends) { app.sound.note(friends.loud.c.degree, { dur: 1.2, vel: 1 }); sing(friends.loud.el, 900); } });
-      app.after(6200, () => { if (app.screen === 'opening') { app.say(open.choiceLines[1], askText); app.sound.note(friends.soft.c.degree, { dur: 1.4, vel: 0.35 }); sing(friends.soft.el, 900); } });
+      app.after(1800, () => { if (app.screen === 'opening') app.say(open.choiceLines[0], askText); if (friends) { app.sound.note(friends.loud.c.degree, { dur: 1.2, vel: 1 }); sing(friends.loud.el, 900); } });
+      app.after(3400, () => { if (app.screen === 'opening') { app.say(open.choiceLines[1], askText); app.sound.note(friends.soft.c.degree, { dur: 1.4, vel: 0.35 }); sing(friends.soft.el, 900); } });
     } else {
       app.say(open.lines[0], askText);
       if (open.lines[1]) app.after(3200, () => { if (app.screen === 'opening') app.say(open.lines[1], askText); });

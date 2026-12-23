@@ -44,7 +44,7 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
     const y2 = rowY(2, g.baseY, step); const y10 = rowY(10, g.baseY, step);
     let s = `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#F4ECD8"/><stop offset="1" stop-color="#F4ECD8" stop-opacity=".7"/></linearGradient></defs>`;
     // glow behind the lines
-    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#DDE6FF" opacity=".2"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="none" stroke="${LEAD}" stroke-width="4" opacity=".8"/>`;
+    s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#EADFC0" opacity=".95"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#FFF6D8" opacity=".35" style="mix-blend-mode:soft-light"/><rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="none" stroke="${LEAD}" stroke-width="4" opacity=".8"/>`;
     for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="#E2BD5F" stroke-width="1.5" stroke-linecap="round" transform="translate(0 -2.2)" opacity=".9"/>`; }
     // ledger stub for Do, drawn under column 0 only when a head sits there (see render)
     const cx = 8 + (g.left - 20) / 2; const ch = Math.min(130, (y2 - y10) * 1.5) / 1;

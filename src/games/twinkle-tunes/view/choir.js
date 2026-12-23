@@ -51,10 +51,10 @@ export function createChoir(app, tray, hooks, { awake = null } = {}) {
     const n = tray.length;
     const rows = (phone && (n + reserve) > 4 && !single) || (reserve && !single) ? 2 : 1;
     const perRow = Math.ceil((n + reserve) / rows);
-    const cw = Math.min(r.w / perRow, 118 * u);
+    const cw = Math.min(r.w / perRow, 150 * u);
     const rowH = r.h / rows;
-    const size = Math.min(cw * 0.95, 96 * u, rowH - 34 * u);
-    const sz = Math.max(size, phone ? 56 : 60);
+    const size = Math.min(cw * 0.98, 124 * u, rowH - 30 * u);
+    const sz = Math.max(size, 64);
     reserved = null;
     tray.forEach((deg, i) => {
       const k = rows === 2 && reserve && i >= perRow ? i + reserve : i;

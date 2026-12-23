@@ -29,7 +29,7 @@ export const PUZZLES = [
     solution: [0, 1, 2, 3, 4, 5, 6, 7] },
   // ---- Chapter 2: The Bell Tower -------------------------------------------
   { id: 'p04', chapter: 2, n: 1, kind: 'echo', diff: 3, idea: 'echo: listen, then answer',
-    tray: [0, 2, 4], target: [4, 2, 4, 2], ghost: false, feedback: 'slot',
+    tray: [0, 2, 4], target: [4, 2, 4, 2], ghost: false, feedback: 'whole',
     solution: { notes: [4, 2, 4, 2] } },
   { id: 'p05', chapter: 2, n: 2, kind: 'echo', diff: 4, idea: 'melody has a shape: steps and skips',
     tray: [0, 1, 2], target: [2, 1, 0, 1, 2, 2, 2], ghost: true, feedback: 'slot',
@@ -77,12 +77,12 @@ export const PUZZLES = [
     ], feedback: 'whole',
     solution: { notes: [2, 0, 5, 4] } },
   // ---- Chapter 6: The Great Nave -------------------------------------------
-  { id: 'p16', chapter: 6, n: 1, kind: 'chord', diff: 7, idea: 'a chord: skip, skip',
+  { id: 'p16', chapter: 6, n: 1, kind: 'chord', diff: 6, idea: 'a chord: skip, skip',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 3, rules: [{ t: 'stacked', gap: 2 }], feedback: 'whole',
     solution: { notes: [0, 2, 4] } },
   { id: 'p17', chapter: 6, n: 2, kind: 'harmonise', diff: 9, idea: 'choose the chord that holds the melody',
     melody: [...PHRASES.odeA, ...PHRASES.odeD], chordCount: 8, choices: ['I', 'IV', 'V'],
-    rules: [{ t: 'strongInChord' }, { t: 'lastChord', is: 'I' }], feedback: 'whole',
+    rules: [{ t: 'strongInChord' }, { t: 'lastChord', is: 'I' }, { t: 'usesChord', is: 'IV', min: 1 }], feedback: 'whole',
     solution: { chords: ['I', 'IV', 'I', 'I', 'I', 'V', 'V', 'I'] } },
   { id: 'p18', chapter: 6, n: 3, kind: 'great', diff: 10, idea: 'compose the Great Song',
     tray: [0, 1, 2, 3, 4, 5, 6, 7], slots: 8, chordCount: 4, choices: ['I', 'IV', 'V'], rules: [

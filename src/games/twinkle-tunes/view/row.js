@@ -88,7 +88,7 @@ export function createRow(app, p, host, hooks) {
       const bigGap = groups > 1 ? 26 * u : 0;
       let cell = Math.min((nSlots <= 6 ? 96 : 76) * u, (fw - gap * (perRow - 1) - bigGap) / perRow);
       cell = Math.max(64 * (phone ? 1 : u), cell);
-      const chordRow = mode === 'great' ? (rows > 1 ? Math.min(cell * 0.7, 44 * u) : cell * 0.86) : 0;
+      const chordRow = mode === 'great' ? (rows > 1 ? Math.max(Math.min(cell * 0.7, 44 * u), phone ? 60 : 0) : cell * 0.86) : 0;
       const used = rows * cell + (rows - 1) * gap + (chordRow ? (chordRow + gap) * rows + (rows > 1 ? 0 : gap) : 0);
       let y0 = top + Math.max(0, (avail - used) / 2);
       G.cell = cell; G.slots = [];
@@ -212,8 +212,8 @@ export function createRow(app, p, host, hooks) {
     if (mode === 'harmonise' || mode === 'great') {
       const melody = mode === 'harmonise' ? p.melody : notes;
       const chs = w.chords || [];
-      chordCellEls.forEach((c, k) => { const ok = chs[k] && melody[2 * k] !== undefined && (CHORDS[chs[k]] || []).includes(((melody[2 * k] % 7) + 7) % 7); c.classList.toggle('holds', !!ok); });
-      if (mode === 'harmonise') G.melody.forEach((j, i) => { const k = Math.floor(i / 2); j.classList.toggle('shine', i % 2 === 0 && !!chs[k] && (CHORDS[chs[k]] || []).includes(((p.melody[i] % 7) + 7) % 7)); });
+      chordCellEls.forEach((c, k) => { const ok = chs[k] && melody[2 * k] !== undefined && (CHORDS[chs[k]] || []).includes(((melody[2 * k] % 7) + 7) % 7); c.classList.toggle('holds', !!ok && (mode !== 'harmonise' || chs.length === p.chordCount)); });
+      if (mode === 'harmonise') G.melody.forEach((j, i) => { const k = Math.floor(i / 2); j.classList.toggle('shine', chs.length === p.chordCount && i % 2 === 0 && !!chs[k] && (CHORDS[chs[k]] || []).includes(((p.melody[i] % 7) + 7) % 7)); });
     }
     const full = mode === 'harmonise' ? (w.chords || []).length === p.chordCount : beats ? lens.reduce((a, b) => a + b, 0) === p.beats : notes.length === nSlots;
     chips.update(mode === 'harmonise' ? { chords: w.chords || [], notes: [] } : { ...w, lens: beats ? lens : notes.map(() => 1) }, full);

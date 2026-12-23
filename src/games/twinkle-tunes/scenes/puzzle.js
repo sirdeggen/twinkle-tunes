@@ -176,7 +176,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     const notes = work.notes || [];
     notes.forEach((d, i) => { const c = creatureOf(d); const n = Math.max(slotTotal, 1); panes.push({ poly: [[(i + 0.15) / n, 0.2], [(i + 0.85) / n, 0.2], [(i + 0.85) / n, 0.8], [(i + 0.15) / n, 0.8]], color: c.hex, alpha: 0.28 }); });
     (work.chords || []).forEach((c, i) => { const n = Math.max(p.chordCount || 4, 1); panes.push({ poly: [[(i + 0.2) / n, 0.1], [(i + 0.8) / n, 0.1], [(i + 0.8) / n, 0.4], [(i + 0.2) / n, 0.4]], color: { I: '#C8203A', IV: '#1E9A5A', V: '#2457C9' }[c] || '#E8891A', alpha: 0.24 }); });
-    if (spec.windows.length === idx) spec.windows.push({ rect: br, bloom: ['rgba(255,190,120,.0)', 'rgba(120,60,200,.05)'], panes });
+    if (spec.windows.length === idx) spec.windows.push({ rect: br, bloom: ['rgba(255,196,120,.16)', 'rgba(140,80,230,.10)'], panes });
     else { spec.windows[idx].rect = br; spec.windows[idx].panes = panes; }
     s.light.setPanes(idx, panes);
   }
@@ -265,10 +265,12 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     if (p.kind === 'write') { writeSet(deg, slot); return; }
     const notes = work.notes || [];
     if (beats) { placeNote(deg, { fromEl: el }); return; }
-    placeNote(deg, { slot: Math.min(slot, notes.length), fromEl: el });
+    // the board fills from the left: a drop beyond the next empty place is not taken, the friend hops back
+    if (slot > notes.length && p.kind !== 'sort') { choir.hop(deg); view.pulseCursor?.(); return; }
+    placeNote(deg, { slot, fromEl: el });
   }
   function chordTap(name) { cancelIntro(); placeChord(name); }
-  function chordDrop(name, x, y) { const k = view.nearestChord?.(x, y); if (k >= 0) placeChord(name, { slot: Math.min(k, (work.chords || []).length) }); else placeChord(name); }
+  function chordDrop(name, x, y) { const k = view.nearestChord?.(x, y); if (k >= 0) { if (k > (work.chords || []).length) { view.pulseCursor?.(); return; } placeChord(name, { slot: k }); } else placeChord(name); }
   function selectSlot(i) {
     if (ui.solved) return;
     const n = (work.notes || []).length;
@@ -549,7 +551,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   const idleTick = setInterval(() => { if (ui.solved || ui.paneOpen || !app.alive) return; if (ui.idle.due(performance.now())) { setPip('wiggle', 900); app.sound.tink('tick'); } }, 2000);
 
   // ---- the hook ----------------------------------------------------------------------------------
-  s.hookState = () => ({ screen: ui.paneOpen ? 'pane' : 'puzzle', chapter: p.chapter, puzzle: p.id, kind: p.kind, slots: slotTotal, filled: p.kind === 'sort' ? (check(p, work) ? slotTotal : (work.notes.length ? work.notes.filter((d, i) => d === p.solution[i]).length : p.start.filter((d, i) => d === p.solution[i]).length)) : p.kind === 'order' ? (work.order || []).length : p.kind === 'harmonise' ? (work.chords || []).length : p.kind === 'great' ? (work.notes || []).length + (work.chords || []).length : (beats ? used() : (work.notes || []).length), solved: ui.solved, sel: ui.sel, hints: work.hints || 0, mode: ui.mode, intro: !!ui.introOn });
+  s.hookState = () => ({ screen: ui.paneOpen ? 'pane' : 'puzzle', chapter: p.chapter, puzzle: p.id, kind: p.kind, slots: slotTotal, filled: p.kind === 'sort' ? (check(p, work) ? slotTotal : (work.notes.length ? work.notes.filter((d, i) => d === p.solution[i]).length : p.start.filter((d, i) => d === p.solution[i]).length)) : p.kind === 'order' ? (work.order || []).length : p.kind === 'harmonise' ? (work.chords || []).length : p.kind === 'great' ? (work.notes || []).length + (work.chords || []).length : (beats ? used() : (work.notes || []).length), solved: ui.solved, sel: ui.sel, hints: work.hints || 0, stone: ui.mode, intro: !!ui.introOn });
   const r2 = (q) => (q ? { x: q.x ?? q.left, y: q.y ?? q.top, w: q.w ?? q.width, h: q.h ?? q.height, cx: (q.x ?? q.left) + (q.w ?? q.width) / 2, cy: (q.y ?? q.top) + (q.h ?? q.height) / 2 } : null);
   s.rectOf = (t) => {
     const el = (e) => { if (!e) return null; const q = e.getBoundingClientRect(); return q.width ? r2(q) : null; };

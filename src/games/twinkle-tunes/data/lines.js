@@ -118,6 +118,7 @@ export const LINES = {
   'hint.1': ['n', 'Let us listen again.'],
   'hint.2': ['n', 'Maybe this friend?'],
   'hint.3': ['n', 'Watch. Pip will show you.'],
+  'free.echo': ['n', 'Listen, then echo the tune. Tap the friends in order.'],
   'free.1': ['n', 'Tap a friend to hear it. Make any song you like.'],
   'free.loom': ['n', 'Place notes on the staff. Three or more make a song.'],
   'free.carols': ['n', 'Choose an old carol. Listen, then echo it.'],

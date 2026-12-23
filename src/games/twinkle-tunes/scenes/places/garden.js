@@ -23,12 +23,12 @@ export function paint(app, { variant = null } = {}) {
   if (mode !== 'land') openings.push({ x0: R(478, 0)[0], x1: R(798, 0)[0], ya, ys, yb: floorY, sky, hills: [{ fy: 0.5, amp: 10, color: '#8A5A8A', seed: 6, trees: 4 }], ring: 48, extra: court });
   const drips = (x) => `<g class="drips">${[0, 1, 2].map((i) => `<circle class="drip" cx="${x + i * 46 * u}" cy="${ya + 100 * u}" r="${3 * u}" fill="#CFE3F6" style="animation-delay:-${i * 0.9}s"/>`).join('')}</g>`;
   const svg = interior(app, {
-    wall: { lit: '#8A6AB0', dark: '#241838', seed: 21, bw: 130, bh: 66, at: { x: R(60, 0)[0], y: ya + 160 * u, r: Math.max(W, H) * 0.9 } },
-    floorY, floor: { lit: '#B09AC0', dark: '#2A2040', seed: 7, at: { x: R(200, 0)[0], y: floorY + 10 * u, r: 700 * u }, rows: 6 },
+    wall: { lit: '#D8A862', dark: '#3A2410', seed: 21, bw: 130, bh: 66, at: { x: R(60, 0)[0], y: ya + 160 * u, r: Math.max(W, H) * 0.9 } },
+    floorY, floor: { lit: '#E0B878', dark: '#3A2810', seed: 7, at: { x: R(200, 0)[0], y: floorY + 10 * u, r: 700 * u }, rows: 6 },
     openings,
     back: () => `${drips(R(30, 0)[0])}<g fill="#3A2A5A" stroke="#07060C" stroke-width="4">${[R(330, 0)[0]].map((x) => `<rect x="${x - 18 * u}" y="${ya + 30 * u}" width="${36 * u}" height="${floorY - ya - 30 * u}"/>`).join('')}</g>`,
     front: () => `<g opacity=".22" fill="#FFC067">${[0, 1, 2, 3].map((i) => `<polygon points="${R(40, 0)[0] + i * 120 * u},${floorY} ${R(40, 0)[0] + i * 120 * u + 70 * u},${floorY} ${R(200, 0)[0] + i * 190 * u + 140 * u},${H} ${R(200, 0)[0] + i * 190 * u},${H}"/>`).join('')}</g><path d="M0 ${floorY + 6} H${W}" stroke="#FFD9A0" stroke-width="2" opacity=".25"/>`,
-    vignette: 0.6,
+    vignette: 0.6, tint: ['#FFA830', 0.1],
   }, 'ga');
   const o0 = openings[0];
   return { svg, light: { tint: '#FFC067', motes: { n: 36 }, rays: [0, 1, 2].map((i) => ({ x0: o0.x1 * (0.5 + i * 0.1), y0: ya + 90 * u, w0: 70 * u, w1: 130 * u, len: (floorY - ya) * 1.2, tilt: -0.6 - i * 0.06, ph: i * 2, color: 'rgba(255,200,120,.18)' })), floor: { x: o0.x0 + 100 * u, y: floorY - 20 * u, w: 720 * u, h: (H - floorY) * 1.2 }, windows: [{ rect: { x: o0.x0, y: ya, w: o0.x1 - o0.x0, h: floorY - ya }, bloom: ['rgba(255,190,110,.30)', 'rgba(220,110,160,.12)'], panes: [] }] }, floorY };

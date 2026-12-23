@@ -47,14 +47,14 @@ export function createLight(host) {
       const cx = r.x + r.w / 2; const cy = r.y + r.h / 2; const rad = Math.max(r.w, r.h) * 1.4;
       const g = ctx.createRadialGradient(cx, cy, rad * 0.05, cx, cy, rad);
       const [c1, c2] = win.bloom || ['rgba(255,170,90,.26)', 'rgba(120,60,200,.10)'];
-      g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, c1); g.addColorStop(0.45, c2); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
       for (const p of win.panes || []) {
         const pc = p.poly.reduce((a, [u, v]) => [a[0] + u / p.poly.length, a[1] + v / p.poly.length], [0, 0]);
         const px = r.x + pc[0] * r.w; const py = r.y + (1 - pc[1]) * r.h; const pr = Math.max(r.w, r.h) * 0.3;
         const h = ctx.createRadialGradient(px, py, 0, px, py, pr);
         h.addColorStop(0, p.color); h.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = 0.3; ctx.fillStyle = h; ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+        ctx.globalAlpha = 0.62; ctx.fillStyle = h; ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
       }
     }
     ctx.globalAlpha = 1;
@@ -65,7 +65,7 @@ export function createLight(host) {
       const sway = still0 ? 0 : Math.sin(t / 20 * 6.28) * 10;
       for (const win of spec.windows || []) {
         for (const p of win.panes || []) {
-          ctx.fillStyle = p.color; ctx.globalAlpha = Math.min(0.34, (p.alpha ?? 0.3) * 1.1); ctx.beginPath();
+          ctx.fillStyle = p.color; ctx.globalAlpha = Math.min(0.62, (p.alpha ?? 0.3) * 1.9); ctx.beginPath();
           p.poly.forEach(([u, v], k) => {
             const fx = fl.x + (0.22 + u * 0.56 + (v - 0.3) * 0.25) * fl.w + sway * (1 - v);
             const fy = fl.y + (0.62 + v * 0.3) * fl.h;

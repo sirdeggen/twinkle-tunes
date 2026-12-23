@@ -77,6 +77,6 @@ export function enter(app) {
   const ps = s.start;
   // a quiet nudge: one sleeping lump glows and hops, once at about eight seconds and once at forty
   const nudge = () => { if (app.screen !== 'wake' || awake.size >= 3) return; const l = lumps.find((x) => !awake.has(x.c.degree)); if (!l) return; s.light.flash(l.c.hex, l.wrap.getBoundingClientRect().left + 50, l.wrap.getBoundingClientRect().top + 40); l.wrap.classList.remove('hopw'); void l.wrap.offsetWidth; l.wrap.classList.add('hopw'); };
-  s.start = () => { ps(); app.after(8000, nudge); app.after(40000, nudge); app.say('c1.1', askText); app.after(3300, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.2', askText); }); app.after(6600, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.3', askText); }); };
+  s.start = () => { ps(); app.after(3500, nudge); app.after(40000, nudge); app.say('c1.1', askText); app.after(2500, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.3', askText); }); };
   return s;
 }

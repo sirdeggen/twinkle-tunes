@@ -1,6 +1,6 @@
 // The play script for the acceptance gate: it plays with real pointer input (taps and drags) and uses
 // window.__sparkleTest only to learn where to press. See docs/DESIGN.md, section 9.4.
-const FP = `(() => { const s = window.__sparkleTest.state(); return JSON.stringify([s.screen, s.puzzle, s.chapter, s.filled, s.solved, s.sel, s.mode, s.page, (s.awake || []).length, s.intro]); })()`;
+const FP = `(() => { const s = window.__sparkleTest.state(); return JSON.stringify([s.screen, s.puzzle, s.chapter, s.filled, s.solved, s.sel, s.stone, s.page, (s.awake || []).length, s.intro]); })()`;
 
 export async function play({ page, shot, reload, assert, tap, drag, viewport }) {
   const state = () => page.evaluate(() => window.__sparkleTest.state());
@@ -17,7 +17,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
       const a = await page.evaluate(() => window.__sparkleTest.next());
       if (!a) { await settle(200); if ((await page.evaluate(FP)) !== before) return true; continue; }
       if (a.type === 'tap') await tap(a.at.x, a.at.y); else await drag(a.from.x, a.from.y, a.to.x, a.to.y);
-      try { await page.waitForFunction((b) => { const s = window.__sparkleTest.state(); return JSON.stringify([s.screen, s.puzzle, s.chapter, s.filled, s.solved, s.sel, s.mode, s.page, (s.awake || []).length, s.intro]) !== b; }, before, { timeout: 1500 }); return true; } catch { /* press again */ }
+      try { await page.waitForFunction((b) => { const s = window.__sparkleTest.state(); return JSON.stringify([s.screen, s.puzzle, s.chapter, s.filled, s.solved, s.sel, s.stone, s.page, (s.awake || []).length, s.intro]) !== b; }, before, { timeout: 1500 }); return true; } catch { /* press again */ }
     }
     throw new Error(`stuck: ${label} ${JSON.stringify(await state().then((s) => ({ screen: s.screen, puzzle: s.puzzle, filled: s.filled })))}`);
   }

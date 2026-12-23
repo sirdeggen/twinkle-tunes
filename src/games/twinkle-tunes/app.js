@@ -94,7 +94,7 @@ export function createApp(root, { audio, onHome, scenes }) {
   };
   app.flush = flush;
   app.replaceSave = (next) => { app.save = sanitize(next); app.commit(); };
-  const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+  const onHide = () => { if (document.visibilityState === 'hidden') { flush(); app.hush(); try { app.sound.setAmbience(false); } catch { /* */ } } else { try { app.sound.setAmbience(app.save.prefs.ambience !== false); } catch { /* */ } } };
   document.addEventListener('visibilitychange', onHide);
   window.addEventListener('pagehide', flush);
 

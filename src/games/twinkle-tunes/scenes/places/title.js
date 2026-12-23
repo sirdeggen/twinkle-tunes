@@ -56,8 +56,8 @@ export function paint(app) {
   return {
     svg,
     light: {
-      tint: '#C9D6FF', motes: { n: 40 }, rays: [],
-      windows: [{ rect: { x: roseC[0] - 56 * k, y: roseC[1] - 56 * k, w: 112 * k, h: 112 * k }, bloom: ['rgba(160,120,255,.26)', 'rgba(60,40,180,.10)'], panes: [] }, { rect: { x: g.cx - 40 * k, y: g.base - 120 * k, w: 80 * k, h: 120 * k }, bloom: ['rgba(255,180,90,.30)', 'rgba(255,120,40,.10)'], panes: [] }],
+      tint: '#C9D6FF', motes: { n: 40 }, rays: [], floor: { x: g.cx - 330 * k, y: g.base - 30 * k, w: 660 * k, h: (H - g.base) * 1.3 },
+      windows: [{ rect: { x: roseC[0] - 56 * k, y: roseC[1] - 56 * k, w: 112 * k, h: 112 * k }, bloom: ['rgba(200,150,255,.5)', 'rgba(90,60,220,.2)'], panes: [] }, { rect: { x: g.cx - 40 * k, y: g.base - 120 * k, w: 80 * k, h: 120 * k }, bloom: ['rgba(255,180,90,.30)', 'rgba(255,120,40,.10)'], panes: [] }],
     },
     geom: g,
   };

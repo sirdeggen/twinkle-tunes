@@ -4,14 +4,14 @@ export const REF = { land: [1024, 768], port: [768, 1024], phone: [390, 844] };
 const R = (x, y, w, h) => ({ x, y, w, h });
 export const LAYOUT = {
   land: {
-    home: R(24, 24, 84, 84), title: R(124, 28, 560, 32), sound: R(840, 24, 72, 72), window: R(928, 24, 72, 72),
-    ask: R(124, 66, 696, 76),
+    home: R(24, 24, 84, 84), title: R(124, 26, 560, 32), sound: R(840, 24, 72, 72), window: R(928, 24, 72, 72),
+    ask: R(124, 72, 696, 80),
     lamp: R(40, 164, 84, 106), sing: R(140, 164, 84, 106), undo: R(40, 282, 84, 106), hint: R(140, 282, 84, 106),
     stones: R(40, 396, 184, 100),
     board: R(300, 160, 690, 360), chordTray: R(300, 528, 690, 66), choir: R(264, 600, 736, 144), audrey: R(16, 500, 240, 250),
   },
   landSteps: { board: R(300, 160, 690, 440), audrey: R(16, 500, 240, 250) },
-  landTall: { board: R(300, 160, 690, 432), chordTray: R(788, 604, 212, 112), choir: R(264, 604, 516, 140), audrey: R(16, 500, 240, 250) },
+  landTall: { board: R(300, 160, 690, 432), chordTray: R(756, 604, 244, 112), choir: R(264, 604, 488, 140), audrey: R(16, 500, 240, 250) },
   port: {
     home: R(24, 24, 84, 84), title: R(124, 28, 440, 32), sound: R(584, 24, 72, 72), window: R(672, 24, 72, 72),
     ask: R(24, 114, 720, 78),

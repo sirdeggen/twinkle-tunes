@@ -16,8 +16,8 @@ export function paint(app, { variant = null } = {}) {
   if (mode !== 'land') openings.push({ x0: R(478, 0)[0], x1: R(798, 0)[0], ya, ys, yb: floorY, sky, clouds, louvres: true, ring: 46, extra: wind });
   const cx0 = (L.x0 + L.x1) / 2;
   const svg = interior(app, {
-    wall: { lit: '#5A5A92', dark: '#1B1A36', seed: 12, bw: 130, bh: 66, at: { x: L.x1, y: ya + 140 * u, r: Math.max(W, H) * 0.95 } },
-    floorY, floor: { lit: '#7A6A98', dark: '#241E3A', seed: 9, at: { x: L.x1 + 160 * u, y: floorY + 20 * u, r: 640 * u }, rows: 6 },
+    wall: { lit: '#6A88A8', dark: '#121E32', seed: 12, bw: 130, bh: 66, at: { x: L.x1, y: ya + 140 * u, r: Math.max(W, H) * 0.95 } },
+    floorY, floor: { lit: '#7A8AA8', dark: '#161E34', seed: 9, at: { x: L.x1 + 160 * u, y: floorY + 20 * u, r: 640 * u }, rows: 6 },
     openings,
     back: () => `${beam(-20, ya - 10 * u, W + 20, ya - 10 * u, 28 * u)}${beam(L.x1 + 20 * u, ya - 10 * u, L.x1 + 220 * u, floorY - 150 * u, 22 * u)}${beam(-20, floorY - 30 * u, W + 20, floorY - 30 * u, 24 * u)}
       <path d="M${cx0} ${ya + 40 * u} V${ya + 70 * u}" stroke="#3A2A24" stroke-width="6"/>${bell(cx0, ya + 70 * u, 150 * u, 170 * u)}<path d="M${cx0} ${ya + 250 * u} q${8 * u} ${80 * u} 0 ${150 * u}" stroke="#C8B08A" stroke-width="${5 * u}" fill="none" stroke-linecap="round" class="rope"/>`,

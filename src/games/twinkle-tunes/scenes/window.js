@@ -17,7 +17,7 @@ export function enter(app, { from = 'title' } = {}) {
   const back = tile({ id: 'back', label: 'Back', icon: 'back', size: 84, outside: true });
   s.hud.append(free, again, back);
   let sel = null; let flare = null;
-  press(free, () => app.go('free', { from: 'window' }));
+  press(free, () => app.go('free', { from: 'window', back: from }));
   press(back, () => leave());
   press(again, () => { if (!sel) return; app.commit({ replay: { puzzle: sel, work: { notes: [], lens: [], chords: [], order: [], hints: 0 } } }); app.go('puzzle', { id: sel, replay: true, fresh: true }); });
   function leave() {

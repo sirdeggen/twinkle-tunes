@@ -22,12 +22,12 @@ export function paint(app, { variant = null } = {}) {
   const openings = [{ x0: R(-30, 0)[0], x1: R(240, 0)[0], ya: ya + 20 * u, ys: ya + (floorY - ya) * 0.4, yb: floorY - 50 * u, sky: dusk, ring: 40, hills: [{ fy: 0.7, amp: 10, color: '#4A2A5A', seed: 3, trees: 4 }] }];
   const fog = () => { let s = ''; for (let i = 0; i < 7; i++) s += `<ellipse cx="${r() * W}" cy="${floorY - 10 * u + r() * 60 * u}" rx="${(160 + r() * 200) * u}" ry="${(26 + r() * 26) * u}" fill="#8F7FB0" opacity=".22" filter="url(#blur14)"/>`; return s; };
   const svg = interior(app, {
-    wall: { lit: '#8A5A44', dark: '#2A1A1C', seed: 31, bw: 90, bh: 60, at: { x: R(300, 0)[0], y: floorY - 140 * u, r: Math.max(W, H) * 0.9 } },
+    wall: { lit: '#A83A4C', dark: '#2A0810', seed: 31, bw: 90, bh: 60, at: { x: R(300, 0)[0], y: floorY - 140 * u, r: Math.max(W, H) * 0.9 } },
     floorY, floor: { lit: '#8A6A44', dark: '#241810', seed: 8, at: { x: R(300, 0)[0], y: floorY + 10 * u, r: 640 * u }, rows: 6 },
     openings,
     back: () => `${pipes()}<rect x="-10" y="${floorY - 66 * u}" width="${W + 20}" height="${20 * u}" fill="#3A2A20" stroke="${LEAD}" stroke-width="4"/>${lamp(R(270, 0)[0], ya - 30 * u, 0)}${lamp(R(880, 0)[0], ya - 30 * u, 2.4)}`,
     front: () => fog(),
-    vignette: 0.6, tint: ['#5A2A6A', 0.12],
+    vignette: 0.6, tint: ['#7A1030', 0.16],
   }, 'lo');
   return { svg, light: { tint: '#FFD27A', motes: { n: 36 }, rays: [{ x0: R(270, 0)[0] - 30 * u, y0: ya + 60 * u, w0: 60 * u, w1: 120 * u, len: floorY - ya, tilt: 0.1, color: 'rgba(255,210,122,.14)' }, { x0: R(880, 0)[0] - 30 * u, y0: ya + 60 * u, w0: 60 * u, w1: 120 * u, len: floorY - ya, tilt: -0.1, ph: 3, color: 'rgba(255,210,122,.12)' }], floor: { x: W * 0.2, y: floorY - 10 * u, w: W * 0.6, h: (H - floorY) * 1.2 }, windows: [{ rect: { x: R(-30, 0)[0], y: ya, w: 270 * u, h: floorY - ya }, bloom: ['rgba(230,140,120,.22)', 'rgba(120,60,160,.12)'], panes: [] }] }, floorY };
 }

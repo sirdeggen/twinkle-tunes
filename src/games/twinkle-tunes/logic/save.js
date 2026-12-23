@@ -21,7 +21,7 @@ export function defaultSave() {
   return {
     v: 2, started: false, chapter: 1, scene: 'story', page: 0, puzzle: null, work: emptyWork(), done: {}, awake: [],
     choices: { c2: null, c3: null, c4: null, c5: null }, mended: { c2: false, c3: false, c4: false, c5: false },
-    songs: [], carols: [], heart: null, replay: null, prefs: { voice: 'glass', speech: true, ambience: true, duet: false },
+    songs: [], draft: { notes: [], lens: [] }, carols: [], heart: null, replay: null, prefs: { voice: 'glass', speech: true, ambience: true, duet: false },
   };
 }
 
@@ -95,6 +95,7 @@ export function sanitize(raw) {
     }
     if (isObj(raw.mended)) for (const k of Object.keys(s.mended)) s.mended[k] = raw.mended[k] === true;
     if (Array.isArray(raw.songs)) s.songs = raw.songs.slice(0, MAX_SONGS).map(cleanSong).filter(Boolean).map((x, i) => ({ ...x, id: `s${i}` }));
+    if (isObj(raw.draft)) { const c = cleanSong({ notes: raw.draft.notes, lens: raw.draft.lens }, 0); if (c) s.draft = { notes: c.notes, lens: c.lens }; }
     s.carols = [...new Set((Array.isArray(raw.carols) ? raw.carols : []).filter((id) => CAROL_IDS.includes(id)))];
     if (isObj(raw.heart)) { const q = puzzleOf('p18'); const w = { ...cleanWork(q, raw.heart) }; delete w.hints; s.heart = check(q, w) ? w : null; }
     if (isObj(raw.replay)) { const q = puzzleOf(raw.replay.puzzle); if (q && s.done[q.id]) s.replay = { puzzle: q.id, work: cleanWork(q, raw.replay.work) }; }
@@ -127,5 +128,5 @@ export function store(st, save) {
 /** New game: the story fields reset, her songs, carols and preferences stay. */
 export function newStory(save) {
   const s = defaultSave();
-  return { ...s, songs: save.songs, carols: save.carols, heart: save.heart, prefs: save.prefs };
+  return { ...s, songs: save.songs, draft: save.draft, carols: save.carols, heart: save.heart, prefs: save.prefs };
 }

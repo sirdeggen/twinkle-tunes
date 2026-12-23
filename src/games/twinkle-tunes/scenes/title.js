@@ -19,7 +19,7 @@ export function enter(app) {
   main.classList.add('t-main');
   const free = primary({ id: 'free', label: 'Free play', icon: null }); free.classList.add('plain', 't-side');
   const fresh = started ? primary({ id: 'new', label: 'New game', icon: null }) : null; fresh?.classList.add('plain', 't-side');
-  const grown = tile({ id: 'grownups', label: 'Grown-ups', icon: 'grown', size: 96 });
+  const grown = tile({ id: 'grownups', label: 'Grown-ups', icon: 'grown', size: 116 });
   s.hud.append(main, free, ...(fresh ? [fresh] : []), grown);
   const girl = girlEl('idle'); const pip = pipEl('idle');
   s.content.append(girl, pip);
@@ -49,14 +49,15 @@ export function enter(app) {
     const place = (el, y, h) => Object.assign(el.style, { left: `${bx}px`, top: `${y}px`, width: `${bw}px`, height: `${h * u}px` });
     place(main, y0, 96); place(free, y0 + 108 * u, 80); if (fresh) place(fresh, y0 + 196 * u, 80);
     if (s.buttons.home) Object.assign(s.buttons.home.style, { left: `${24 * u}px`, top: `${24 * u}px`, width: `${96 * u}px`, height: `${96 * u}px` });
-    Object.assign(grown.style, { left: `${W - 24 * u - 96 * u}px`, top: `${24 * u}px`, width: `${96 * u}px`, height: `${96 * u}px` });
+    Object.assign(grown.style, { left: `${W - 20 * u - 116 * u}px`, top: `${20 * u}px`, width: `${116 * u}px`, height: `${116 * u}px` });
     const gh = (mode === 'land' ? 276 : mode === 'port' ? 307 : 214) * u / (mode === 'phone' ? 1 : 1);
     const gw = gh * 0.62; const gx = mode === 'phone' ? 8 : Math.max(16, W * 0.03); const gy = H - gh - (mode === 'land' ? 22 * u : 18 * u);
     Object.assign(girl.style, { left: `${gx}px`, top: `${gy}px`, width: `${gw}px`, height: `${gh}px` });
     const k = gh / 200; const ps = gh * 0.26;
     Object.assign(pip.style, { left: `${gx + 14 * k - ps * 0.5}px`, top: `${gy + 126 * k - ps * 0.9}px`, width: `${ps}px`, height: `${ps * 0.96}px`, zIndex: 3 });
     // the lit shards of the rose window and the door throw colour on the hillside
-    s.light.setPanes(0, [{ poly: [[0.1, 0.3], [0.5, 0.3], [0.5, 0.9], [0.1, 0.9]], color: '#7B3FC4', alpha: 0.18 }]);
+    const q = (x0, y0, c) => ({ poly: [[x0, y0], [x0 + 0.26, y0], [x0 + 0.26, y0 + 0.26], [x0, y0 + 0.26]], color: c, alpha: 0.3 });
+    s.light.setPanes(0, [q(0.08, 0.62, '#F2C21E'), q(0.38, 0.7, '#C8203A'), q(0.62, 0.5, '#7B3FC4'), q(0.3, 0.12, '#E8891A')]);
   };
   s.hookState = () => ({ screen: app.overlay || 'title', started: save.started });
   s.rectOf = (t) => {

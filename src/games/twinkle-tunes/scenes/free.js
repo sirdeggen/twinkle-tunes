@@ -12,18 +12,18 @@ import { schedule } from '../logic/music.js';
 import { MAX_SONGS, VOICE_IDS } from '../logic/save.js';
 import { INSTRUMENTS } from './base.js';
 
-export function enter(app, { from = 'title' } = {}) {
+export function enter(app, { from = 'title', back = null } = {}) {
   const s = baseScene(app, { place: 'nave', painter: (a, o) => naveP.paint(a, { ...o, rose: false }), name: 'free', title: 'Free play', windowBtn: true, progress: 1 });
   s.painted = null;
   app.sound.setRoom(6);
   const ask = document.createElement('div'); ask.className = 'ask static'; ask.innerHTML = '<span class="ask-text" aria-live="polite"></span>';
   const askText = ask.querySelector('.ask-text'); s.hud.appendChild(ask);
-  const mode = { tab: 'play', mode: 'short', sel: null, notes: [], lens: [], undoBuf: null, replacing: false, carol: null };
+  const mode = { tab: 'play', mode: 'short', sel: null, notes: [...(app.save.draft?.notes || [])], lens: [...(app.save.draft?.lens || [])], undoBuf: null, replacing: false, carol: null };
   const tabs = {};
   for (const [id, label, icon] of [['play', 'Play', 'play'], ['loom', 'Loom', 'loom'], ['carols', 'Carols', 'carols']]) { const b = tile({ id, label, icon, size: 84, outside: true, toggle: true }); s.hud.appendChild(b); tabs[id] = b; press(b, () => setTab(id)); }
   // back to where she came from: Home is always there; Back is a small tile
   const backBtn = tile({ id: 'back', label: 'Back', icon: 'back', size: 72, outside: true }); s.hud.appendChild(backBtn);
-  press(backBtn, () => { if (from === 'rest') app.go('rest', { chapter: Math.min(6, app.save.chapter) }); else if (from === 'window') app.go('window', { from: 'title' }); else if (from === 'puzzle') app.resume(); else app.go('title'); });
+  press(backBtn, () => { if (from === 'rest') app.go('rest', { chapter: Math.min(6, app.save.chapter) }); else if (from === 'window') app.go('window', { from: back || 'title' }); else if (from === 'puzzle') app.resume(); else app.go('title'); });
   const roseEl = document.createElement('div'); roseEl.className = 'rose-big free'; s.content.insertBefore(roseEl, s.content.firstChild);
   // the choir: eight friends, each a big touch target
   const choirEl = document.createElement('div'); choirEl.className = 'free-choir'; s.content.appendChild(choirEl);
@@ -62,15 +62,16 @@ export function enter(app, { from = 'title' } = {}) {
   const loomBtns = {};
   for (const [k, label, icon] of [['short', 'Short', 'short'], ['long', 'Long', 'long'], ['undo', 'Undo', 'undo'], ['clear', 'Clear', 'clear'], ['sing', 'Sing it', 'sing'], ['keep', 'Keep it', 'keep']]) { const b = tile({ id: k, label, icon, size: 84, outside: true, toggle: k === 'short' || k === 'long' }); s.hud.appendChild(b); loomBtns[k] = b; }
   press(loomBtns.short, () => { mode.mode = 'short'; loomRefresh(); }); press(loomBtns.long, () => { mode.mode = 'long'; loomRefresh(); });
-  press(loomBtns.undo, () => { if (mode.undoBuf && !mode.notes.length) { mode.notes = mode.undoBuf.notes; mode.lens = mode.undoBuf.lens; mode.undoBuf = null; } else { mode.notes = mode.notes.slice(0, -1); mode.lens = mode.lens.slice(0, -1); } loomRefresh(); });
-  press(loomBtns.clear, () => { if (mode.notes.length) { mode.undoBuf = { notes: mode.notes, lens: mode.lens }; mode.notes = []; mode.lens = []; loomRefresh(); } });
+  press(loomBtns.undo, () => { if (mode.undoBuf && !mode.notes.length) { mode.notes = mode.undoBuf.notes; mode.lens = mode.undoBuf.lens; mode.undoBuf = null; } else { mode.notes = mode.notes.slice(0, -1); mode.lens = mode.lens.slice(0, -1); } loomRefresh(); saveDraft(); });
+  press(loomBtns.clear, () => { if (mode.notes.length) { mode.undoBuf = { notes: mode.notes, lens: mode.lens }; mode.notes = []; mode.lens = []; loomRefresh(); saveDraft(); } });
   press(loomBtns.sing, () => { const sch = schedule(mode.notes, mode.lens, 96); for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => { sing(crs[e.note].el, e.dur * 1000); loomStaves[Math.floor(e.i / 8)]?.pulse(e.i % 8); }); } });
   press(loomBtns.keep, () => keep());
   function loomAdd(deg) {
     if (mode.notes.length >= 16) return;
     const len = mode.mode === 'long' ? 2 : 1;
-    mode.notes = [...mode.notes, deg]; mode.lens = [...mode.lens, len]; mode.undoBuf = null; loomRefresh();
+    mode.notes = [...mode.notes, deg]; mode.lens = [...mode.lens, len]; mode.undoBuf = null; loomRefresh(); saveDraft();
   }
+  const saveDraft = () => app.commit({ draft: { notes: [...mode.notes], lens: [...mode.lens] } });
   function loomRefresh() {
     loomStaves.forEach((st, k) => st.render({ work: { notes: mode.notes.slice(k * 8, k * 8 + 8), lens: mode.lens.slice(k * 8, k * 8 + 8) }, sel: null, solved: false, letters: true }));
     setPressed(loomBtns.short, mode.mode === 'short'); setPressed(loomBtns.long, mode.mode === 'long');
@@ -85,8 +86,8 @@ export function enter(app, { from = 'title' } = {}) {
   function commitSong(song, at) {
     const songs = [...app.save.songs];
     if (at == null) songs.push(song); else songs[at] = song;
-    app.commit({ songs: songs.map((x, i) => ({ ...x, id: `s${i}` })) });
-    app.say('free.save', askText); mode.notes = []; mode.lens = []; loomRefresh(); drawRose(); app.sound.pane?.('song');
+    app.commit({ songs: songs.map((x, i) => ({ ...x, id: `s${i}` })), draft: { notes: [], lens: [] } });
+    app.say('free.save', askText); mode.notes = []; mode.lens = []; loomRefresh(); drawRose(); app.sound.pane?.('song'); roseEl.style.opacity = '0.96'; app.after(1800, () => { if (mode.tab === 'loom') roseEl.style.opacity = '0.3'; });
     s.light.flash('#FFD27A', roseEl.getBoundingClientRect().left + roseEl.clientWidth / 2, roseEl.getBoundingClientRect().top + roseEl.clientHeight * 0.4);
   }
   function replaceDialog(song) {
@@ -138,7 +139,7 @@ export function enter(app, { from = 'title' } = {}) {
     const notes = k.flat.notes.slice(start, end); const lens = k.flat.beats.slice(start, end);
     const sch = schedule(notes, lens.map((b) => Math.max(0.5, b)), k.c.bpm);
     for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => sing(crs[e.note].el, e.dur * 1000)); }
-    app.say('free.1', askText);
+    app.say('free.echo', askText);
   }
   function carolTap(deg) {
     const k = mode.carol; if (!k) return;
@@ -162,7 +163,7 @@ export function enter(app, { from = 'title' } = {}) {
   s.onLayout = () => {
     const u = app.frame.u; const m = app.frame.mode; const W = app.W; const H = app.H;
     app.at(ask, app.askRect());
-    const choirH = 150 * u; const cy = H - choirH - 8 * u;
+    const phone = m === 'phone'; const choirH = (phone ? 208 : 150) * u; const cy = H - choirH - 8 * u;
     // rose behind everything, centred in the upper part
     const avail = cy - (m === 'land' ? 104 * u : 190 * u) - (m === 'land' ? 0 : 130 * u);
     const size = Math.min(W * (m === 'land' ? 0.5 : 0.82), avail * 620 / 656, Math.min(W, H) * 0.7);
@@ -173,8 +174,8 @@ export function enter(app, { from = 'title' } = {}) {
     // the choir
     const cx0 = m === 'land' ? 150 * u : 8 * u; const cw = W - cx0 - 8 * u;
     Object.assign(choirEl.style, { left: `${cx0}px`, top: `${cy}px`, width: `${cw}px`, height: `${choirH}px` });
-    const per = cw / 8; const sz = Math.min(per * 0.98, 112 * u, choirH - 34 * u);
-    crs.forEach((q, i) => { Object.assign(q.wrap.style, { left: `${i * per}px`, top: '0px', width: `${per}px`, height: `${choirH}px` }); Object.assign(q.el.style, { width: `${sz}px`, height: `${sz}px`, left: `${(per - sz) / 2}px`, top: `${choirH - sz - 26 * u}px` }); q.el.style.setProperty('--sz', `${sz}px`); });
+    const rows = phone ? 2 : 1; const perRow = 8 / rows; const per = cw / perRow; const rowH = choirH / rows; const sz = Math.max(phone ? 64 : 0, Math.min(per * 0.98, 112 * u, rowH - 34 * u));
+    crs.forEach((q, i) => { const row = Math.floor(i / perRow); const col = i % perRow; Object.assign(q.wrap.style, { left: `${col * per}px`, top: `${row * rowH}px`, width: `${per}px`, height: `${rowH}px` }); Object.assign(q.el.style, { width: `${sz}px`, height: `${sz}px`, left: `${(per - sz) / 2}px`, top: `${rowH - sz - 22 * u}px` }); q.el.style.setProperty('--sz', `${sz}px`); });
     // tabs in a column at the left (land) or a row above the choir (port)
     const tw = (m === 'phone' ? Math.min(84 * u, (W - 48 * u - 72 * u - 30 * u) / 3) : 84 * u); const th = 106 * u;
     const tabNames = ['play', 'loom', 'carols'];

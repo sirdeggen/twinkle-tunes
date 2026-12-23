@@ -55,6 +55,7 @@ export function ruleStatus(p, a, complete = true) {
         return w.chords.length > 0 && w.chords.length === (p.chordCount || 0) && strongOk(melody, w.chords);
       }
       if (r.t === 'lastChord') return w.chords.length === p.chordCount && w.chords[w.chords.length - 1] === r.is;
+      if (r.t === 'usesChord') return w.chords.length === p.chordCount && w.chords.filter((c) => c === r.is).length >= r.min;
       if (r.t === 'chordIs') return w.chords[r.i] === r.is;
       if (!complete && (r.t === 'ends' || (r.t === 'at' && r.i >= w.notes.length))) return false;
       return checkRule(r, w.notes, p.beats ? w.lens : w.notes.map(() => 1), p);
