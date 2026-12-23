@@ -545,6 +545,8 @@ Everything is drawn in code (SVG for shapes, characters, UI and the window; canv
 - `docs/design/art/glass-proto.html`: a lancet window with lead came, jewel glass, solder, bloom and floor spill (the recipe in 6.3).
 - `docs/design/art/creatures.mjs`: constructions for the eight singers, Pip and Audrey (6.6). They are starting points. The build must go through at least four look-and-improve rounds on them and on every scene (draw, screenshot at 1024x768, 768x1024 and 390x844, look, redraw).
 
+**Staying different from the sibling games** (checked against the other briefs): no gold-leaf vellum pages (fairy castle: gold here is only lettering and Audrey's silver-stain hair), no repeating Morris pattern or conservatory frame (greenhouse), no pale pearl or porcelain (music box: ours is dark, lit from behind, saturated), no Deco sunbursts or velvet (maestro), no flat cut-paper or print texture (shape friends, ukiyo-e, linocut). The signature is **backlit coloured glass inside heavy lead on a dark stone world**, with light spilled on the floor.
+
 ### 6.1 Palette (CSS custom properties on `.tt`)
 | Token | Hex | Use |
 |---|---|---|
