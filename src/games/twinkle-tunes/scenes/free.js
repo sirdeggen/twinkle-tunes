@@ -55,7 +55,7 @@ export function enter(app, { from = 'title' } = {}) {
     if (mode.tab === 'play') app.sound.release(`p${pid}`);
   }
   // instruments: five round glass buttons
-  const insts = VOICE_IDS.map((id) => { const b = tile({ id: `inst-${id}`, label: INSTRUMENTS[id], icon: id === 'bell' ? 'lamp' : id === 'harp' ? 'loom' : id === 'organ' ? 'play' : id === 'choir' ? 'carols' : 'sing', size: 72, outside: true, toggle: true }); setPressed(b, app.save.prefs.voice === id); press(b, () => { app.save.prefs.voice = id; app.sound.setVoice(id); app.commit(); insts.forEach((x) => setPressed(x, x.dataset.id === `inst-${id}`)); app.sound.note(2, { dur: 0.5 }); }); s.hud.appendChild(b); return b; });
+  const insts = VOICE_IDS.map((id) => { const b = tile({ id: `inst-${id}`, label: INSTRUMENTS[id], icon: id === 'bell' ? 'bell' : id === 'harp' ? 'harp' : id === 'organ' ? 'pipes' : id === 'choir' ? 'singer' : 'shard', size: 72, outside: true, toggle: true }); setPressed(b, app.save.prefs.voice === id); press(b, () => { app.save.prefs.voice = id; app.sound.setVoice(id); app.commit(); insts.forEach((x) => setPressed(x, x.dataset.id === `inst-${id}`)); app.sound.note(2, { dur: 0.5 }); }); s.hud.appendChild(b); return b; });
   // the loom
   const loom = document.createElement('div'); loom.className = 'loom'; s.content.appendChild(loom);
   const loomStaves = [0, 1].map(() => createStaff(app, null, loom, {}, { columns: 8, compact: true }));

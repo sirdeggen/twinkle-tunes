@@ -56,7 +56,7 @@ export function createRow(app, p, host, hooks) {
       chordCellEls.push(c);
     }
     if (mode === 'harmonise') {
-      G.melody = p.melody.map((d, i) => { const j = jewelEl(d, 30); j.classList.add('mini'); j.dataset.i = String(i); stage.appendChild(j); return j; });
+      G.melody = p.melody.map((d, i) => { const j = jewelEl(d, 30); j.classList.add('mini'); if (i % 2 === 0) j.classList.add('first'); j.dataset.i = String(i); stage.appendChild(j); return j; });
     }
   };
   make();

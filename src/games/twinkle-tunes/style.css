@@ -272,10 +272,13 @@
 
 /* the pane card */
 .panecard { position: absolute; inset: 0; z-index: 30; }
-.pc-dim { position: absolute; inset: 0; background: rgba(3,2,8,.62); }
+.pc-dim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, rgba(255,200,120,.28), rgba(40,20,70,.55) 40%, rgba(3,2,8,.86) 78%); }
 .pc-frame { position: absolute; transform: translateY(40px); opacity: 0; transition: transform .42s ease-out, opacity .42s; }
 .panecard.in .pc-frame { transform: none; opacity: 1; }
-.pc-frame svg { display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,.6)); }
+.pc-frame svg { display: block; filter: drop-shadow(0 0 46px rgba(255,205,130,.6)) drop-shadow(0 10px 20px rgba(0,0,0,.6)); }
+.panecard.in .pc-frame { animation: pcbloom 1.6s ease-out; }
+@keyframes pcbloom { 0% { filter: brightness(1.7) saturate(1.4); } 100% { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .panecard.in .pc-frame { animation: none; } }
 .pc-strip { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px; color: #2A1A14; background: linear-gradient(#F4ECD8, #E3D4AE); border: 5px solid var(--lead); border-radius: 6px 6px 12px 12px; box-shadow: inset 0 0 0 1.6px #8E7A52, 0 6px 18px rgba(0,0,0,.55); font-size: max(24px, calc(26px * var(--u))); line-height: 1.22; }
 .pc-next { z-index: 2; }
 .rose-big { position: absolute; pointer-events: none; }
@@ -381,3 +384,4 @@
 .tt[data-mode=phone] .rest-btn { font-size: 17px; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .tt[data-mode=phone] .rest-btn svg { transform: scale(.8); }
 .sc-title .gl { filter: drop-shadow(0 0 16px rgba(255,190,110,.5)); }
+.jewel.mini.first { scale: 1.32; filter: drop-shadow(0 0 3px #F2D27A) drop-shadow(0 0 1px #F2D27A); z-index: 2; }

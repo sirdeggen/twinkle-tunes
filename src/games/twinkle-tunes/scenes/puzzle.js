@@ -435,7 +435,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   let card = null; let nextBtn = null;
   function showPane() {
     if (ui.paneOpen) return;
-    ui.paneOpen = true;
+    ui.paneOpen = true; ask.style.visibility = 'hidden';
     card = document.createElement('div'); card.className = 'panecard';
     const dim = document.createElement('div'); dim.className = 'pc-dim';
     const frame = document.createElement('div'); frame.className = 'pc-frame';

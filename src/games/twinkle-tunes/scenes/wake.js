@@ -45,7 +45,7 @@ export function enter(app) {
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
     app.at(ask, app.askRect());
-    const field = mode === 'land' ? app.ref(300, 392, 690, 350) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
+    const field = mode === 'land' ? app.ref(300, 392, 690, 256) : mode === 'port' ? app.ref(280, 470, 464, 420) : app.ref(12, 392, 366, 300);
     const cols = 4; const cw = field.w / cols; const rh = field.h / 2; const size = Math.min(cw * 0.86, rh * 0.8, 150 * u);
     lumps.forEach((l, i) => {
       const r = Math.floor(i / cols); const c = i % cols;
@@ -75,6 +75,8 @@ export function enter(app) {
   };
   s.solution = () => null;
   const ps = s.start;
-  s.start = () => { ps(); app.say('c1.1', askText); app.after(3300, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.2', askText); }); app.after(6600, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.3', askText); }); };
+  // a quiet nudge: one sleeping lump glows and hops, once at about eight seconds and once at forty
+  const nudge = () => { if (app.screen !== 'wake' || awake.size >= 3) return; const l = lumps.find((x) => !awake.has(x.c.degree)); if (!l) return; s.light.flash(l.c.hex, l.wrap.getBoundingClientRect().left + 50, l.wrap.getBoundingClientRect().top + 40); l.wrap.classList.remove('hopw'); void l.wrap.offsetWidth; l.wrap.classList.add('hopw'); };
+  s.start = () => { ps(); app.after(8000, nudge); app.after(40000, nudge); app.say('c1.1', askText); app.after(3300, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.2', askText); }); app.after(6600, () => { if (app.screen === 'wake' && awake.size === 0) app.say('c1.3', askText); }); };
   return s;
 }

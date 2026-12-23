@@ -48,6 +48,7 @@ export function enter(app) {
     const y0 = mode === 'land' ? H * 0.44 : mode === 'port' ? H * 0.7 : H * 0.6;
     const place = (el, y, h) => Object.assign(el.style, { left: `${bx}px`, top: `${y}px`, width: `${bw}px`, height: `${h * u}px` });
     place(main, y0, 96); place(free, y0 + 108 * u, 80); if (fresh) place(fresh, y0 + 196 * u, 80);
+    if (s.buttons.home) Object.assign(s.buttons.home.style, { left: `${24 * u}px`, top: `${24 * u}px`, width: `${96 * u}px`, height: `${96 * u}px` });
     Object.assign(grown.style, { left: `${W - 24 * u - 96 * u}px`, top: `${24 * u}px`, width: `${96 * u}px`, height: `${96 * u}px` });
     const gh = (mode === 'land' ? 276 : mode === 'port' ? 307 : 214) * u / (mode === 'phone' ? 1 : 1);
     const gw = gh * 0.62; const gx = mode === 'phone' ? 8 : Math.max(16, W * 0.03); const gy = H - gh - (mode === 'land' ? 22 * u : 18 * u);
