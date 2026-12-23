@@ -401,3 +401,7 @@
 .shaft { animation: shaftdrift 22s ease-in-out infinite alternate; }
 @keyframes shaftdrift { from { transform: translateX(-10px); } to { transform: translateX(14px); } }
 @media (prefers-reduced-motion: reduce) { .shaft { animation: none; } }
+
+/* free play: unlit glass remembers its colour and glows while the friend of that colour sings */
+.rose .dream { opacity: .17; transition: opacity 1.1s ease-out; }
+.rose .dream.on { opacity: .9; transition: opacity .12s ease-out; }

@@ -74,17 +74,23 @@ function threadPath(info, pane) {
   return `<path d="${d}" fill="none" stroke="#FFF6D8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${wide ? '' : ''}<path d="${d}" fill="none" stroke="#FFF6D8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>`;
 }
 
+/** The glass colour each unlit pane answers to in free play: the eight friends' colours, round the window. */
+export const DREAM_GLASS = CREATURES.map((c) => c.glass);
+
 let uid = 0;
 /**
  * The window as SVG text. `size` is the pixel width. `flare` is a pane id to show brighter,
  * `dim` dims everything else, `frame` adds the stone frame and corner quatrefoils.
  */
-export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw${uid++}`, glow = true, only = null } = {}) {
+export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw${uid++}`, glow = true, only = null, dream = false } = {}) {
   const all = panes(save);
+  const dreams = [];
   const lit = []; const dark = []; const lead = []; const threads = []; const solders = []; const hits = []; const flares = [];
   const colorOf = (g) => `url(#g-${g})`;
   const ringStone = '#2A2740';
+  let pi = -1;
   for (const pn of all) {
+    pi += 1;
     let ans = null; let info = null;
     if (pn.type === 'song') { const s = save.songs?.[pn.k]; if (s) { ans = s; info = paneInfo('p09', { notes: s.notes, lens: s.lens }); } }
     else if (pn.id === 'heart') { if (save.heart) { ans = save.heart; info = paneInfo('p18', save.heart); } }
@@ -92,7 +98,11 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
     const d = pn.type === 'heart' ? `M${pt(P(65, 0))} A65 65 0 1 1 ${pt(P(65, 359.9))} Z` : pn.type === 'petal' ? petal(pn.r0, pn.r1, pn.a0, pn.a1) : sector(pn.r0, pn.r1, pn.a0, pn.a1, pn.type === 'song' ? 2.5 : 3);
     hits.push(`<path d="${d}" data-pane="${pn.id}" fill="transparent" style="pointer-events:all"/>`);
     if (only && only !== pn.id && !(only === 'songs' && pn.type === 'song')) { dark.push(`<path d="${d}" fill="url(#smoke)"/>`); lead.push(`<path d="${d}"/>`); continue; }
-    if (!info) { dark.push(`<path d="${d}" fill="url(#smoke)"/>`); }
+    if (!info) {
+      dark.push(`<path d="${d}" fill="url(#smoke)"/>`);
+      // free play: unlit glass still remembers its colour, and glows when the friend of that colour sings
+      if (dream) dreams.push(`<path d="${d}" class="dream" data-glass="${DREAM_GLASS[pi % 8]}" fill="url(#g-${DREAM_GLASS[pi % 8]})"/>`);
+    }
     else {
       const [c0] = info.colors; const flared = flare === pn.id;
       if (info.colors.length > 1 && pn.type !== 'song') {
@@ -130,6 +140,7 @@ export function roseSvg(save, { size = 600, flare = null, frame = true, id = `rw
     ${frameSvg}
     <g filter="url(#glassDark)">${dark.join('')}</g>
     <g filter="url(#glass)">${lit.join('')}</g>
+    ${dreams.length ? `<g filter="url(#glass)" class="dreams">${dreams.join('')}</g>` : ''}
     ${threads.join('')}
     <g fill="none" stroke="${LEAD}" stroke-width="6" stroke-linejoin="round">${lead.join('')}</g>
     <g fill="none" stroke="${SHEEN}" stroke-width="1.4" opacity=".5" transform="translate(-1.4 -1.4)">${lead.join('')}</g>

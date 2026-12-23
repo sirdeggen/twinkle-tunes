@@ -41,17 +41,22 @@ export function enter(app, { from = 'title', back = null } = {}) {
     return { wrap, el, c, tag };
   });
   const held = new Map();
+  /** The unlit panes of a friend's glass glow while it sings (and a moment after), so the window answers every note. */
+  const glowing = new Map();
+  const setGlass = (glass, on) => roseEl.querySelectorAll(`.dream[data-glass="${glass}"]`).forEach((e) => e.classList.toggle('on', on));
+  function lightGlass(deg) { const g = creatureOf(deg).glass; glowing.set(g, (glowing.get(g) || 0) + 1); setGlass(g, true); }
+  function releaseGlass(deg, ms = 650) { const g = creatureOf(deg).glass; app.after(ms, () => { const n = Math.max(0, (glowing.get(g) || 1) - 1); glowing.set(g, n); if (!n) setGlass(g, false); }); }
   function down(deg, el, pid) {
     held.set(pid, deg);
     sing(el, 5000); el.dataset.state = 'sing';
     const c = creatureOf(deg); const q = roseEl.getBoundingClientRect();
-    s.light.flash(c.hex, q.left + q.width / 2, q.top + q.height * 0.4);
+    s.light.flash(c.hex, q.left + q.width / 2, q.top + q.height * 0.4); lightGlass(deg);
     if (mode.tab === 'play') { app.sound.hold(`p${pid}`, deg); }
     else if (mode.tab === 'loom') { app.sound.note(deg, { dur: 0.6 }); loomAdd(deg); }
     else { app.sound.note(deg, { dur: 0.6 }); carolTap(deg); }
   }
   function lift(deg, el, pid) {
-    held.delete(pid); el.dataset.state = 'idle';
+    held.delete(pid); el.dataset.state = 'idle'; releaseGlass(deg);
     if (mode.tab === 'play') app.sound.release(`p${pid}`);
   }
   // instruments: five round glass buttons
@@ -64,7 +69,7 @@ export function enter(app, { from = 'title', back = null } = {}) {
   press(loomBtns.short, () => { mode.mode = 'short'; loomRefresh(); }); press(loomBtns.long, () => { mode.mode = 'long'; loomRefresh(); });
   press(loomBtns.undo, () => { if (mode.undoBuf && !mode.notes.length) { mode.notes = mode.undoBuf.notes; mode.lens = mode.undoBuf.lens; mode.undoBuf = null; } else { mode.notes = mode.notes.slice(0, -1); mode.lens = mode.lens.slice(0, -1); } loomRefresh(); saveDraft(); });
   press(loomBtns.clear, () => { if (mode.notes.length) { mode.undoBuf = { notes: mode.notes, lens: mode.lens }; mode.notes = []; mode.lens = []; loomRefresh(); saveDraft(); } });
-  press(loomBtns.sing, () => { const sch = schedule(mode.notes, mode.lens, 96); for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => { sing(crs[e.note].el, e.dur * 1000); loomStaves[Math.floor(e.i / 8)]?.pulse(e.i % 8); }); } });
+  press(loomBtns.sing, () => { const sch = schedule(mode.notes, mode.lens, 96); for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => { lightGlass(e.note); releaseGlass(e.note, e.dur * 1000); sing(crs[e.note].el, e.dur * 1000); loomStaves[Math.floor(e.i / 8)]?.pulse(e.i % 8); }); } });
   press(loomBtns.keep, () => keep());
   function loomAdd(deg) {
     if (mode.notes.length >= 16) return;
@@ -138,7 +143,7 @@ export function enter(app, { from = 'title', back = null } = {}) {
     const pr = k.flat.phraseStarts; const start = pr[k.phrase]; const end = pr[k.phrase + 1] ?? k.flat.notes.length;
     const notes = k.flat.notes.slice(start, end); const lens = k.flat.beats.slice(start, end);
     const sch = schedule(notes, lens.map((b) => Math.max(0.5, b)), k.c.bpm);
-    for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => sing(crs[e.note].el, e.dur * 1000)); }
+    for (const e of sch) { app.sound.note(e.note, { dur: e.dur, at: e.at }); app.after(e.at * 1000, () => { lightGlass(e.note); releaseGlass(e.note, e.dur * 1000); sing(crs[e.note].el, e.dur * 1000); }); }
     app.say('free.echo', askText);
   }
   function carolTap(deg) {
@@ -158,7 +163,7 @@ export function enter(app, { from = 'title', back = null } = {}) {
     insts.forEach((b) => { b.style.display = t === 'play' ? '' : 'none'; });
     app.say(t === 'loom' ? 'free.loom' : t === 'carols' ? 'free.carols' : 'free.1', askText); s.onLayout?.(); if (t === 'loom') loomRefresh(); if (t === 'carols') lightMedals();
   }
-  function drawRose() { const size = roseEl.clientWidth || 400; roseEl.innerHTML = roseSvg(app.save, { size, frame: true }); s.light.setPanes(s.roseWin ?? 0, roseLightPanes(app.save)); }
+  function drawRose() { const size = roseEl.clientWidth || 400; roseEl.innerHTML = roseSvg(app.save, { size, frame: true, dream: true }); s.light.setPanes(s.roseWin ?? 0, roseLightPanes(app.save)); }
 
   s.onLayout = () => {
     const u = app.frame.u; const m = app.frame.mode; const W = app.W; const H = app.H;
