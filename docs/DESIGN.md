@@ -490,3 +490,51 @@ export const PUZZLES = [
     solution: { notes: [0, 2, 4, 6, 0, 1, 2, 0], chords: ['I', 'V', 'I', 'I'] } },
 ];
 ```
+
+## 5. What she builds, and free play
+
+### 5.1 The rose window
+One SVG drawing (`view/rose.js`), `viewBox 0 0 600 600`, centred at (300, 300), used in the resting scene (large), the Window screen (largest), the pane card (medium) and the Window button (icon, simplified to 7 shapes). Geometry is polar; the first wedge starts at the top and runs clockwise.
+| Part | Radii (viewBox units) | Count | Meaning |
+|---|---|---|---|
+| Heart | 0 to 68 | 1 | The Great Song (p18's melody). Lit by the ending, not by p18 itself. |
+| Petals | 70 to 150 | 6, one per wedge, 60 degrees each, centred in the wedge | The first puzzle of each chapter. |
+| Lights | 152 to 250 | 12, two per wedge, 30 degrees each | The second and third puzzle of each chapter. |
+| Border cells | 254 to 292 | 16, 22.5 degrees each, starting at the top | Her own songs (5.5). |
+| Corner quatrefoils | in the four corners of the square stone frame (a 600 square around the circle with a pointed top added) | 4 | The mended friends of Chapters 2, 3, 4, 5 (top-left, top-right, bottom-right, bottom-left). |
+Wedge `c` (1 to 6) holds the panes of Chapter `c`: petal = puzzle `n=1`, outer light on the left = `n=2`, outer light on the right = `n=3`. Unlit panes are dark glass (`#171627`) with lead and a faint sheen; no padlocks, no numbers, no outline hints.
+
+### 5.2 A lit pane records her answer
+A lit pane is drawn from what she actually built (`save.done[pid]`), so every window is different:
+- Glass colour: the glass colour of the creature of her last note (sort puzzles: of the highest creature; chord puzzles: a trefoil of its three creature colours; order: the colour of the last shard's last note; p18: all four chord colours as quarters).
+- A bright thread across the pane: her melody as a polyline (time left to right, pitch up), `#FFF6D8`, 3 px, with a 4 px soft glow. For `sort` and `order` the thread is the final sorted staircase or the tune. For long notes the thread has a thicker stretch.
+- When the pane is tapped it sings her answer (`work.notes`, `work.lens`; chords as soft triads) and glows on each note.
+Replaying a puzzle from the Window is allowed (the card shows **Play again**, 84 x 84); finishing it again replaces the pane's recorded answer with the new one. Quitting midway changes nothing.
+
+### 5.3 The Window screen (visit any time)
+Reached from the Window button, the resting scene's **Stay and look**, or the ending. Full-bleed nave wall with the rose window at about 74 percent of the shorter screen side, the stone floor below with its coloured spill, Pip on a candle sconce. Tap a lit pane to hear it (and see the pane card's thread); tap a dark pane: it only shimmers once, nothing is said. Buttons (84 x 84, labelled): **Free play**, **Play again** (appears with a lit puzzle pane selected), **Back** (to wherever she came from). Home is in its usual corner.
+
+### 5.4 The friends who waited: mending songs
+Tapping the waiting friend in a resting scene plays its song (notes `[degrees]`, last note 2 beats, others 1; bpm 84), the friend glows, Audrey says `rest.thanks`, and its corner quatrefoil lights in its glass colour.
+| Chapter | Friend | Song |
+|---|---|---|
+| 2 | Hare | `[2,2,4,2]` |
+| 2 | Wren | `[6,7,6,4]` |
+| 3 | Fox | `[3,5,3,0]` |
+| 3 | Hedgehog | `[1,0,1,2]` |
+| 4 | Owl | `[4,4,2,4]` |
+| 4 | Robin | `[5,4,5,7]` |
+| 5 | Badger | `[0,2,0,4]` |
+| 5 | Bat | `[7,6,7,5]` |
+Which pair is loud and which soft: Hare loud / Wren soft; Fox loud / Hedgehog soft; Owl loud / Robin soft; Badger loud / Bat soft. The one she did not choose first is the one who waited. Her choice is stored as `choices.c2` to `c5` (section 8); an unchosen chapter (for example a save from an interrupted run) shows no waiting friend.
+
+### 5.5 Free play (open from the first minute; Free play button on the title and in the Window)
+A scene of its own: the great nave at night, with *her* rose window on the wall behind (so it is always the one she built). Three tabs along the bottom are picture buttons (84 x 84 plus label): **Play**, **Loom**, **Carols**. The Choir of eight stands on perches in every tab.
+- **Play.** Eight creatures, each a big touch target (at least 84 px wide, 110 px tall). Touch and hold sustains the note (held voices as today); several fingers at once play chords. Each note sends a pulse of coloured light up to the lit panes of that colour (and a shaft of coloured light on the floor if none is lit). Voice selector: five round glass buttons for the instruments of section 7. No scoring.
+- **Loom.** A leaded loom of 16 beats on two staves (8 beats each), the height board of Chapter 4. Tap a creature: it adds a bead at the cursor; Short/Long stones and the flip-on-tap work as in Chapter 3; Undo, Clear (a small broom icon, asks nothing, can be undone once with Undo), **Sing it** and **Keep it** (appears after 3 or more notes). Keeping makes a new small pane in the border ring, with the same glass-and-thread drawing as puzzle panes, in order. 16 songs fit. When the ring is full, **Keep it** says `free.full` and she taps a border pane to replace; the replaced pane is simply overwritten (the replaced song is not recoverable; the voice says it plainly in `free.full`, no scare).
+- **Carols.** The ten public-domain tunes of the old game (below) on four shelves named Dawn, Day, Sunset and Night. A shelf shows three glass medallions. Choosing a tune: the Lamp plays the phrase, the creatures light in order, she echoes by tapping them; wrong taps are simply their own sound. A **Take turns** toggle (two lamps, amber and cobalt) alternates phrases between two players. A finished tune lights its medallion's border; nothing else changes.
+Carols (id, degrees unchanged from `songs.js`): `star`, `lamb`, `boat`, `buns`, `bridge`, `frere`, `oldman`, `joy`, `bells`, `lullaby`. `farm` and `moon` are removed.
+Free play has no goal and no end; the Home button is always there.
+
+### 5.6 Keeping and finding it again
+Every action that changes her window, songs, progress or choices autosaves (section 8). Title shows **Continue** with a small picture of where she is (the chapter's place in a lead-framed vignette and the chapter name in Andika). The Window and Free play never need a story save to exist.
