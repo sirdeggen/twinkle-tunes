@@ -26,7 +26,8 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   // ---- Begin, the opening, the wake scene ----
   await tapRect('begin', 'Begin');
   await untilScreen('story', 'opening', 4000); await settle(560); await shot('story');
-  for (let i = 0; i < 7; i++) { await tapRect("next", `page ${i + 1}`); await settle(560); }
+  // a tap during the page turn does nothing by design, so each page waits for its change instead of a fixed time
+  for (let i = 0; i < 7; i++) { await act(`page ${i + 1}`); await settle(560); }
   await untilScreen('wake', 'wake scene', 4000); await settle(560); await shot('wake');
   for (const lump of [0, 2, 4]) { await tapRect({ lump }, `lump ${lump}`); await settle(220); }
   await page.waitForFunction(() => window.__sparkleTest.state().go, null, { timeout: 4000 });
