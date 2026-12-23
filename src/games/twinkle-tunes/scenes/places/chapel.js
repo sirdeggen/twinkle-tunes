@@ -7,7 +7,7 @@ const ROSE_COLORS = ['ruby', 'amber', 'topaz', 'emerald', 'cobalt', 'violet'];
 let uid = 0;
 
 /** A rose window drawn small: 6 petals, 12 lights, centre. `lit` is a list of pane indexes that glow (0..17). */
-export function miniRose(cx, cy, r, { lit = [], all = false, broken = false, id = `mr${uid++}` } = {}) {
+export function miniRose(cx, cy, r, { lit = [], all = false, broken = false, holes = [], id = `mr${uid++}` } = {}) {
   const P = (rr, a) => [cx + rr * Math.sin(a * Math.PI / 180), cy - rr * Math.cos(a * Math.PI / 180)];
   const f = (n) => n.toFixed(1);
   let panes = ''; let lead = '';
@@ -16,11 +16,11 @@ export function miniRose(cx, cy, r, { lit = [], all = false, broken = false, id 
   for (let c = 0; c < 6; c++) {
     const a0 = c * 60; const g = ROSE_COLORS[c];
     const isLit = all || lit.includes(k); const d1 = sector(r * 0.2, r * 0.6, a0 + 2, a0 + 58);
-    panes += `<path d="${d1}" fill="${isLit ? `url(#g-${g})` : '#14132A'}"/>`; lead += `<path d="${d1}"/>`; k++;
-    for (let h = 0; h < 2; h++) { const d2 = sector(r * 0.62, r * 0.97, a0 + h * 30 + 1.5, a0 + h * 30 + 28.5); const isL = all || lit.includes(k); panes += `<path d="${d2}" fill="${isL ? `url(#g-${ROSE_COLORS[(c + h * 3 + 1) % 6]})` : '#14132A'}"/>`; lead += `<path d="${d2}"/>`; k++; }
+    panes += `<path d="${d1}" fill="${holes.includes(k) ? '#05040A' : isLit ? `url(#g-${g})` : '#14132A'}"/>`; lead += `<path d="${d1}"/>`; k++;
+    for (let h = 0; h < 2; h++) { const d2 = sector(r * 0.62, r * 0.97, a0 + h * 30 + 1.5, a0 + h * 30 + 28.5); const isL = all || lit.includes(k); panes += `<path d="${d2}" fill="${holes.includes(k) ? '#05040A' : isL ? `url(#g-${ROSE_COLORS[(c + h * 3 + 1) % 6]})` : '#14132A'}"/>`; lead += `<path d="${d2}"/>`; k++; }
   }
   panes += `<circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="${all || lit.includes(99) ? 'url(#g-moon)' : '#14132A'}"/>`;
-  return `<g class="minirose"><circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="${LEAD}"/><g filter="url(#glass)">${panes}</g>${broken ? `<path d="M${cx - r * 0.2} ${cy - r} L${cx + r * 0.1} ${cy - r * 0.3} L${cx - r * 0.3} ${cy + r * 0.2} L${cx + r * 0.2} ${cy + r}" stroke="#07060C" stroke-width="3" fill="none"/>` : ''}<g fill="none" stroke="${LEAD}" stroke-width="${Math.max(2.4, r * 0.06)}">${lead}<circle cx="${cx}" cy="${cy}" r="${r * 0.2}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.61}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.98}"/></g></g>`;
+  return `<g class="minirose"><circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="${LEAD}"/><g filter="url(#glass)">${panes}</g>${broken ? `<path d="M${cx - r * 0.2} ${cy - r} L${cx + r * 0.1} ${cy - r * 0.3} L${cx - r * 0.3} ${cy + r * 0.2} L${cx + r * 0.2} ${cy + r}" stroke="#07060C" stroke-width="${Math.max(3, r * 0.04)}" fill="none"/><path d="M${cx - r * 0.2} ${cy - r} L${cx + r * 0.1} ${cy - r * 0.3} L${cx - r * 0.3} ${cy + r * 0.2} L${cx + r * 0.2} ${cy + r}" stroke="#CFD8F0" stroke-width="${Math.max(1.4, r * 0.015)}" fill="none" opacity=".8"/><path d="M${cx + r} ${cy - r * 0.2} L${cx + r * 0.3} ${cy + r * 0.1} L${cx - r * 0.5} ${cy - r * 0.5} L${cx - r} ${cy + r * 0.1}" stroke="#CFD8F0" stroke-width="${Math.max(1.2, r * 0.012)}" fill="none" opacity=".6"/>` : ''}<g fill="none" stroke="${LEAD}" stroke-width="${Math.max(2.4, r * 0.06)}">${lead}<circle cx="${cx}" cy="${cy}" r="${r * 0.2}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.61}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.98}"/></g></g>`;
 }
 
 /**

@@ -364,3 +364,7 @@
 
 /* ending */
 .sidedoor { position: absolute; border-radius: 80px 80px 4px 4px / 60px 60px 4px 4px; background: radial-gradient(ellipse at 50% 90%, #FFF4D0, #FFD59A 45%, #E8A070 100%); border: 8px solid var(--lead); box-shadow: 0 0 60px 20px rgba(255,214,150,.45), inset 0 0 0 2px #8A7A9A; pointer-events: none; }
+
+.rules-panel { position: absolute; padding: 18px 12px; background: linear-gradient(#2A2750, #14132A); border: 6px solid var(--lead); border-radius: 12px; box-shadow: inset 0 0 0 2px var(--sheen), 0 14px 40px rgba(0,0,0,.7); }
+.rules-panel .chips { flex-direction: column; align-items: stretch; gap: 8px; }
+.rules-panel .chip { height: 52px; font-size: 18px; }

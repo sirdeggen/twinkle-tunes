@@ -71,7 +71,8 @@ export function createRow(app, p, host, hooks) {
     root.style.width = `${fw}px`; root.style.height = `${fh}px`;
     // chips on top
     let top = 0;
-    if (chips.count) {
+    chips.el.style.display = phone && chips.count > 4 ? 'none' : '';
+    if (chips.count && !(phone && chips.count > 4)) {
       chips.el.style.width = `${fw}px`;
       const chipH = (phone ? 40 : 44) * u;
       chips.el.style.setProperty('--chip-h', `${chipH}px`);
@@ -82,7 +83,7 @@ export function createRow(app, p, host, hooks) {
     }
     const avail = fh - top;
     G.top = top;
-    const gap = 10 * u;
+    const gap = (phone ? 6 : 10) * u;
     if (mode === 'cells' || mode === 'great') {
       const groups = (p.id === 'p14' || p.id === 'p18') ? 2 : 1;
       const rows = phone && nSlots > 5 ? 2 : 1;
@@ -90,8 +91,8 @@ export function createRow(app, p, host, hooks) {
       const bigGap = groups > 1 ? 26 * u : 0;
       let cell = Math.min((nSlots <= 6 ? 96 : 76) * u, (fw - gap * (perRow - 1) - bigGap) / perRow);
       cell = Math.max(64 * (phone ? 1 : u), cell);
-      const chordRow = mode === 'great' ? cell * 0.86 : 0;
-      const used = rows * cell + (rows - 1) * gap + (chordRow ? chordRow + gap * 2 : 0);
+      const chordRow = mode === 'great' ? (rows > 1 ? Math.min(cell * 0.7, 44 * u) : cell * 0.86) : 0;
+      const used = rows * cell + (rows - 1) * gap + (chordRow ? (chordRow + gap) * rows + (rows > 1 ? 0 : gap) : 0);
       let y0 = top + Math.max(0, (avail - used) / 2);
       G.cell = cell; G.slots = [];
       for (let r = 0; r < rows; r++) {
@@ -101,12 +102,12 @@ export function createRow(app, p, host, hooks) {
         for (let c = 0; c < inRow; c++) {
           const i = r * perRow + c;
           if (groups > 1 && c === inRow / 2 && r === 0) x += bigGap;
-          G.slots[i] = { x, y: y0 + r * (cell + gap), w: cell, h: cell }; x += cell + gap;
+          G.slots[i] = { x, y: y0 + r * (cell + gap + (rows > 1 && chordRow ? chordRow + gap : 0)), w: cell, h: cell }; x += cell + gap;
         }
       }
       if (mode === 'great') {
         G.chordCells = []; const cw = cell * 2 + gap - 6;
-        for (let k = 0; k < p.chordCount; k++) { const a = G.slots[2 * k]; const b = G.slots[2 * k + 1]; G.chordCells[k] = { x: a.x + 3, y: y0 + rows * (cell + gap) + gap, w: (b.x + b.w) - a.x - 6, h: chordRow }; void cw; }
+        for (let k = 0; k < p.chordCount; k++) { const a = G.slots[2 * k]; const b = G.slots[2 * k + 1]; G.chordCells[k] = { x: a.x + 3, y: rows > 1 ? a.y + cell + gap : y0 + rows * (cell + gap) + gap, w: (b.x + b.w) - a.x - 6, h: chordRow }; void cw; }
       }
     } else if (mode === 'beats') {
       const n = p.beats; const col = Math.min(96 * u, (fw - gap * (n - 1)) / n); const cell = Math.max(64 * (phone ? 1 : u), col);

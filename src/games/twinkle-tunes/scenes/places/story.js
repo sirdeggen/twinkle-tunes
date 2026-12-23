@@ -1,6 +1,7 @@
 // The seven opening pictures, each one drawn in a central safe square so both screen shapes share it.
 import { rng } from '../../view/glass.js';
 import { chapel, miniRose } from './chapel.js';
+import * as porchP from './porch.js';
 import { hills, stars, clouds, rain, shards, SHARD_SHAPES } from './shared.js';
 import { creatureOf } from '../../data/creatures.js';
 
@@ -19,6 +20,12 @@ export function actors(page, f) {
 }
 
 export function paint(app, { page = 0 } = {}) {
+  if (page >= 5) {
+    const out = porchP.paint(app, { variant: 'Wake', progress: 0 });
+    const f2 = app.frame; const gl = page === 5 ? glint(f2.W * 0.5, f2.H * 0.74 - 70 * f2.u, 16 * f2.u) : glint(f2.W * 0.64, f2.H * 0.8 - 46 * f2.u, 12 * f2.u, 0.8);
+    out.svg = out.svg.replace('</svg>', `${gl}</svg>`);
+    return out;
+  }
   const f = app.frame; const { W, H } = f; const u = f.u;
   const mn = Math.min(W, H); const cx = W / 2;
   const r = rng(100 + page);
@@ -50,8 +57,8 @@ export function paint(app, { page = 0 } = {}) {
       <circle cx="${cx}" cy="${y}" r="${R * 1.1}" fill="#2A2750" stroke="#07060C" stroke-width="${10 * u}"/>
       ${whole ? beams : ''}
       <g transform="translate(${cx - 300 * (R / 300)} ${y - 300 * (R / 300)}) scale(${R / 56 / 5.4})"></g>
-      ${miniRose(cx, y, R, { all: whole, broken: !whole, id: 'sr' })}
-      ${whole ? ribbons : shards(Array.from({ length: 10 }, (_, i) => ({ x: cx + (i - 5) * R * 0.3 + r() * 30, y: H * 0.8 + r() * H * 0.15, k: (0.9 + r()) * u * 1.4, pts: SHARD_SHAPES[i % 4], glass: ['clear', 'dull', 'ink', 'clear', 'dull'][i % 5] })))}
+      ${miniRose(cx, y, R, { all: whole, broken: !whole, holes: whole ? [] : [1, 4, 6, 9, 12, 15], id: 'sr' })}
+      ${whole ? ribbons : shards(Array.from({ length: 10 }, (_, i) => ({ x: cx + (i - 5) * R * 0.3 + r() * 30, y: H * 0.8 + r() * H * 0.15, k: (0.9 + r()) * u * 1.4, pts: SHARD_SHAPES[i % 4], glass: ['ruby', 'dull', 'cobalt', 'clear', 'amber', 'dull', 'emerald'][i % 7] })))}
       ${whole ? '' : `<rect width="${W}" height="${H}" fill="#3A3A58" opacity=".28"/>`}`;
     light.windows.push({ rect: { x: cx - R, y: y - R, w: R * 2, h: R * 2 }, bloom: whole ? ['rgba(255,190,120,.34)', 'rgba(140,80,220,.14)'] : ['rgba(120,120,160,.12)', 'rgba(60,60,100,.05)'], panes: [] });
   } else if (page === 3) { // climbing the hill in the morning
@@ -62,6 +69,7 @@ export function paint(app, { page = 0 } = {}) {
       ${hills(W, [{ y: base - 110 * u, amp: 20 * u, color: '#9A88B8', seed: 6, trees: 6 }, { y: base - 50 * u, amp: 16 * u, color: '#6A5A98', seed: 7, trees: 10 }], H)}
       ${ground('#4A4078', '#1C1838')}
       <path d="M${W * 0.12} ${H} C${W * 0.2} ${base + 40 * u} ${W * 0.5} ${base - 10 * u} ${W * 0.74} ${base - 70 * u}" stroke="#E8C9A0" stroke-width="${44 * u}" fill="none" stroke-linecap="round" opacity=".55"/>
+      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${W * (0.3 + i * 0.07)} ${H * (0.16 + (i % 3) * 0.04)} q${8 * u} ${-8 * u} ${16 * u} 0 q${8 * u} ${-8 * u} ${16 * u} 0" stroke="#3A2E5A" stroke-width="${2.4 * u}" fill="none" stroke-linecap="round"/>`).join('')}
       ${chapel(W * (f.mode === 'land' ? 0.76 : 0.7), base - 62 * u, mn * 0.26, { rose: 'broken', id: 'st3', lit: '#9A92D0', dark: '#3A3668' })}`;
     light.windows.push({ rect: { x: sunX - 120 * u, y: sunY - 120 * u, w: 240 * u, h: 240 * u }, bloom: ['rgba(255,210,150,.34)', 'rgba(255,150,120,.1)'], panes: [] });
   } else if (page === 4) { // close: listening
@@ -70,7 +78,7 @@ export function paint(app, { page = 0 } = {}) {
       ${hills(W, [{ y: base - 90 * u, amp: 18 * u, color: '#8A78AE', seed: 8, trees: 7 }, { y: base - 30 * u, amp: 16 * u, color: '#5A4A88', seed: 9, trees: 10 }], H)}${ground('#3E3470', '#1C1838')}
       ${chapel(W * (f.mode === 'land' ? 0.74 : 0.68), base - 30 * u, mn * 0.34, { rose: 'broken', id: 'st4', lit: '#9A92D0', dark: '#3A3668' })}`;
     light.windows.push({ rect: { x: W * 0.5, y: 0, w: W * 0.5, h: H * 0.6 }, bloom: ['rgba(255,220,170,.3)', 'rgba(255,160,120,.1)'], panes: [] });
-  } else { // 5 and 6: the porch floor with shards
+  } else if (false) { // (the porch painter draws pages 5 and 6)
     const fy = H * (f.mode === 'land' ? 0.58 : 0.5);
     art = `<rect width="${W}" height="${H}" fill="#1E1B3A"/><rect y="${fy - H * 0.3}" width="${W}" height="${H * 0.3}" fill="#2C2850"/>
       <radialGradient id="s-d" cx="${W * 0.2}" cy="${H * 0.3}" r="${mn * 0.9}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6C9A0" stop-opacity=".55"/><stop offset="1" stop-color="#F6C9A0" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#s-d)"/>

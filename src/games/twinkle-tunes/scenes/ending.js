@@ -64,11 +64,11 @@ export function enter(app, { page = null } = {}) {
     const spec = s.painted.light; s.roseWin = spec.windows.length; spec.windows.push({ rect: { x: rx - size / 2, y: rtop, w: size, h: size }, bloom: ['rgba(255,214,150,.42)', 'rgba(255,150,120,.16)'], panes: [] });
     spec.floor = { x: rx - size * 0.8, y: H * 0.5, w: size * 1.6, h: H * 0.6 }; spec.tint = '#FFD9A0'; s.light.set(spec); drawRose(null);
     // the side door at the right, standing open on the morning, with the four in it
-    const dw = (m === 'phone' ? 150 : m === 'land' ? 250 : 270) * u; const dh = (m === 'land' ? 300 : 250) * u; const dx = m === 'land' ? W - dw - 24 * u : W - dw - 14 * u; const dy = m === 'land' ? H * 0.42 : H * (m === 'port' ? 0.5 : 0.52);
+    const dw = (m === 'phone' ? 150 : m === 'land' ? 250 : 270) * u; const dh = (m === 'land' ? 300 : m === 'phone' ? 180 : 250) * u; const dx = m === 'land' ? W - dw - 24 * u : W - dw - 14 * u; const dy = m === 'land' ? H * 0.42 : H * (m === 'port' ? 0.5 : 0.44);
     Object.assign(door.style, { left: `${dx}px`, top: `${dy}px`, width: `${dw}px`, height: `${dh}px` });
     const fh = 140 * u * (m === 'phone' ? 0.8 : 1); const fw = fh * 0.55;
     family.forEach((el, k) => { const x = dx + (dw - 4 * fw) / 2 + k * fw; const y = dy + dh - fh - 6 * u; Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${fw}px`, height: `${fh}px`, zIndex: String(k < 2 ? 4 : 3) }); });
-    const gh = (m === 'land' ? 230 : m === 'port' ? 250 : 170) * u; const gw = gh * 0.62; const gx = W * 0.14; const gy = m === 'land' ? H - gh - 110 * u : H - gh - (finalShown ? 3 * 84 * u + 2 * 18 * u + 90 * u + 30 * u : 96 * u + 90 * u + 28 * u);
+    const gh = (m === 'land' ? 230 : m === 'port' ? 250 : 170) * u; const gw = gh * 0.62; const gx = W * 0.14; const thS = (m === 'phone' ? 124 : 100) * u; const gy = m === 'land' ? H - gh - 110 * u : H - gh - (finalShown ? 3 * 84 * u + 2 * 18 * u + thS + 30 * u : 96 * u + thS + 28 * u);
     Object.assign(girl.style, { left: `${gx}px`, top: `${gy}px`, width: `${gw}px`, height: `${gh}px` });
     const ps = gh * 0.26; Object.assign(pip.style, { left: `${gx + gw * 0.95}px`, top: `${gy + gh - ps * 1.2}px`, width: `${ps}px`, height: `${ps * 0.96}px` });
     const nw = 220 * u; const nh = 96 * u;
@@ -76,7 +76,7 @@ export function enter(app, { page = null } = {}) {
     const bh = 84 * u; const bw = 220 * u; const gap = 18 * u;
     if (m === 'land') finals.forEach((b, k) => Object.assign(b.style, { left: `${W - 24 * u - 3 * bw - 2 * gap + k * (bw + gap)}px`, top: `${H - 24 * u - bh}px`, width: `${bw}px`, height: `${bh}px`, minWidth: '0' }));
     else { const bw2 = Math.min(W - 48 * u, 320 * u); finals.forEach((b, k) => Object.assign(b.style, { left: `${W - 24 * u - bw2}px`, top: `${H - 24 * u - bh - (2 - k) * (bh + gap)}px`, width: `${bw2}px`, height: `${bh}px`, minWidth: '0' })); }
-    const th = (m === 'land' ? 90 : 100) * u; const sx = 24 * u + (m === 'land' ? 0 : 0);
+    const th = (m === 'land' ? 90 : m === 'phone' ? 124 : 100) * u; const sx = 24 * u + (m === 'land' ? 0 : 0);
     if (finalShown && m !== 'land') Object.assign(text.style, { left: `${24 * u}px`, top: `${H - 24 * u - 3 * bh - 2 * gap - th - 14 * u}px`, width: `${W - 48 * u}px`, height: `${th}px` });
     else if (m === 'land') Object.assign(text.style, { left: `${sx + 100 * u}px`, top: `${H - 24 * u - th}px`, width: `${W - sx - 100 * u - (finalShown ? 3 * bw + 2 * gap + 40 * u : nw + 40 * u)}px`, height: `${th}px` });
     else Object.assign(text.style, { left: `${24 * u}px`, top: `${H - 24 * u - nh - th - 14 * u}px`, width: `${W - 48 * u}px`, height: `${th}px` });

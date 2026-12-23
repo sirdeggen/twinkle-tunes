@@ -176,12 +176,12 @@ export function enter(app, { from = 'title' } = {}) {
     const per = cw / 8; const sz = Math.min(per * 0.98, 112 * u, choirH - 34 * u);
     crs.forEach((q, i) => { Object.assign(q.wrap.style, { left: `${i * per}px`, top: '0px', width: `${per}px`, height: `${choirH}px` }); Object.assign(q.el.style, { width: `${sz}px`, height: `${sz}px`, left: `${(per - sz) / 2}px`, top: `${choirH - sz - 26 * u}px` }); q.el.style.setProperty('--sz', `${sz}px`); });
     // tabs in a column at the left (land) or a row above the choir (port)
-    const tw = 84 * u; const th = 106 * u;
+    const tw = (m === 'phone' ? Math.min(84 * u, (W - 48 * u - 72 * u - 30 * u) / 3) : 84 * u); const th = 106 * u;
     const tabNames = ['play', 'loom', 'carols'];
     if (m === 'land') { tabNames.forEach((t, i) => Object.assign(tabs[t].style, { left: `${24 * u}px`, top: `${130 * u + i * (th + 10 * u)}px`, width: `${tw}px`, height: `${th}px` })); Object.assign(backBtn.style, { left: `${24 * u + 6 * u}px`, top: `${130 * u + 3 * (th + 10 * u)}px`, width: `${72 * u}px`, height: `${92 * u}px` }); }
     else { tabNames.forEach((t, i) => Object.assign(tabs[t].style, { left: `${24 * u + i * (tw + 14 * u)}px`, top: `${cy - th - 8 * u}px`, width: `${tw}px`, height: `${th}px` })); Object.assign(backBtn.style, { left: `${W - 24 * u - 72 * u}px`, top: `${cy - th - 8 * u}px`, width: `${72 * u}px`, height: `${92 * u}px` }); }
     // instruments, a row to the right of the tabs
-    insts.forEach((b, i) => { const sz = 72 * u; Object.assign(b.style, { left: `${(m === 'land' ? 130 * u : 24 * u) + i * (sz + 8 * u)}px`, top: `${m === 'land' ? cy - 100 * u : cy - th - 8 * u - 96 * u}px`, width: `${sz}px`, height: `${sz * 1.22}px` }); });
+    insts.forEach((b, i) => { const sz = Math.min(72 * u, (W - 24 * u - 4 * 8 * u) / 5); Object.assign(b.style, { left: `${(m === 'land' ? 130 * u : 24 * u) + i * (sz + 8 * u)}px`, top: `${m === 'land' ? cy - 100 * u : cy - th - 8 * u - 96 * u}px`, width: `${sz}px`, height: `${sz * 1.22}px` }); });
     // the loom and the carols fill the middle
     const mid = m === 'land' ? { x: 140 * u, y: 150 * u, w: W - 160 * u, h: cy - 160 * u } : { x: 12 * u, y: 190 * u, w: W - 24 * u, h: cy - th - 210 * u };
     for (const e of [loom, carolsEl, carolPanel]) Object.assign(e.style, { left: `${mid.x}px`, top: `${mid.y}px`, width: `${mid.w}px`, height: `${mid.h}px` });

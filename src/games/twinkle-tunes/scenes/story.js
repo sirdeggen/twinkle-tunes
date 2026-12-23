@@ -10,6 +10,7 @@ const PAGES = [['open.1'], ['open.2'], ['open.3'], ['open.4'], ['open.5'], ['ope
 export function enter(app, { page = 0 } = {}) {
   page = Math.max(0, Math.min(PAGES.length - 1, page));
   const s = baseScene(app, { name: 'story', painter: (a, o) => paint(a, { ...o, page }), sound: false, windowBtn: false });
+  if (page >= 5) s.ambientName = 'porch';
   app.commit({ scene: 'story', page });
   const text = document.createElement('div'); text.className = 'story-text'; text.setAttribute('aria-live', 'polite');
   const next = primary({ id: 'next', label: 'Next', icon: 'nextDark' });

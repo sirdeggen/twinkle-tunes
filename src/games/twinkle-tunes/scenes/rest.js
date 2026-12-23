@@ -65,10 +65,10 @@ export function enter(app, { chapter = null } = {}) {
   s.onLayout = () => {
     const u = app.frame.u; const mode = app.frame.mode; const W = app.W; const H = app.H;
     const bh0 = 84 * u; const stackH = mode === 'land' ? bh0 + 24 * u : 3 * bh0 + 2 * 18 * u + 24 * u;
-    const askH = mode === 'land' ? 76 * u : 72 * u;
+    const askH = mode === 'land' ? 76 * u : mode === 'phone' ? 104 * u : 78 * u;
     let size; let rtop; const rcx = mode === 'land' ? W * 0.56 : W / 2;
     if (mode === 'land') { const top = app.rect('ask').y + askH + 10 * u; size = Math.min(Math.min(W, H) * 0.74, (H - stackH - 12 * u - top) * 620 / 656); rtop = top + 36 * size / 620; app.at(ask, app.ref(124, 66, 696, 76)); }
-    else { const top = 34 * u; const avail = H - stackH - top - askH - 20 * u; size = Math.min(W * 0.82, avail * 620 / 656); rtop = top + 36 * size / 620 + 6; app.at(ask, { x: 24 * u, y: rtop + size * 656 / 620 - 36 * size / 620 + 2, w: W - 48 * u, h: askH }); }
+    else { const top = 34 * u; const avail = H - stackH - top - askH - 20 * u; size = Math.min(W * 0.82, avail * 620 / 656); rtop = top + 36 * size / 620 + 6; app.at(ask, { x: 24 * u, y: rtop + size * 1.02 + 8 * u, w: W - 48 * u, h: askH }); }
     Object.assign(roseEl.style, { left: `${rcx - size / 2}px`, top: `${rtop - 36 * size / 620}px`, width: `${size}px`, height: `${size * 656 / 620}px` });
     // the glow of the window on the stone behind it comes from the light canvas (see below)
     const spec = s.painted.light;

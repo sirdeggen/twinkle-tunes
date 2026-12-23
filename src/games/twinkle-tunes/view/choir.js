@@ -44,20 +44,24 @@ export function createChoir(app, tray, hooks, { awake = null } = {}) {
     cr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.onPress?.(deg, cr); hooks.onTap?.(deg, cr); } });
   }
 
-  function layout(r, { single = false } = {}) {
+  let reserved = null;
+  function layout(r, { single = false, reserve = 0 } = {}) {
     const u = app.frame.u; const phone = app.frame.mode === 'phone';
     Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     const n = tray.length;
-    const rows = phone && n > 4 && !single ? 2 : 1;
-    const perRow = Math.ceil(n / rows);
+    const rows = (phone && (n + reserve) > 4 && !single) || (reserve && !single) ? 2 : 1;
+    const perRow = Math.ceil((n + reserve) / rows);
     const cw = Math.min(r.w / perRow, 118 * u);
     const rowH = r.h / rows;
     const size = Math.min(cw * 0.95, 96 * u, rowH - 34 * u);
     const sz = Math.max(size, phone ? 56 : 60);
+    reserved = null;
     tray.forEach((deg, i) => {
-      const row = Math.floor(i / perRow); const col = i % perRow;
-      const inRow = Math.min(perRow, n - row * perRow);
+      const k = rows === 2 && reserve && i >= perRow ? i + reserve : i;
+      const row = Math.floor(k / perRow); const col = k % perRow;
+      const inRow = Math.min(perRow, n + reserve - row * perRow);
       const x0 = (r.w - inRow * cw) / 2;
+      if (reserve && rows === 2 && !reserved && i === perRow) reserved = { x: r.x + x0, y: r.y + rowH, w: cw, h: rowH };
       const { perch, cr } = perches.get(deg);
       Object.assign(perch.style, { left: `${x0 + col * cw}px`, top: `${row * rowH}px`, width: `${cw}px`, height: `${rowH}px` });
       perch.style.setProperty('--sz', `${sz}px`);
@@ -66,7 +70,7 @@ export function createChoir(app, tray, hooks, { awake = null } = {}) {
   }
 
   return {
-    el, layout,
+    el, layout, reservedRect: () => reserved,
     creature: (deg) => perches.get(deg)?.cr,
     rect: (deg) => { const e = perches.get(deg)?.cr; if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height, cx: q.left + q.width / 2, cy: q.top + q.height / 2 }; },
     sing: (deg, ms) => sing(perches.get(deg)?.cr, ms),

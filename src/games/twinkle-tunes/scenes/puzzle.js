@@ -10,6 +10,7 @@ import { createStaff } from '../view/staff.js';
 import { createShards } from '../view/shards.js';
 import { createChoir } from '../view/choir.js';
 import { createTray } from '../view/chords.js';
+import { createChips } from '../view/chips.js';
 import { roseSvg, roseLightPanes } from '../view/rose.js';
 import { jewelEl } from '../view/jewel.js';
 import { sing as crSing } from '../view/creature.js';
@@ -92,6 +93,18 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
   if (beats) {
     for (const [k, label, icon] of [['short', 'Short', 'short'], ['long', 'Long', 'long']]) { const b = tile({ id: k, label, icon, size: 84, outside: true, toggle: true }); s.hud.appendChild(b); stones[k] = b; press(b, () => setMode(k)); }
   }
+  // on a phone, a puzzle with many rules shows a Rules button which opens the chips as a list
+  const rulesBtn = app.frame.mode === 'phone' && (view.chips?.count || 0) > 4 ? tile({ id: 'rules', label: 'Rules', icon: 'rules', size: 84, outside: true }) : null;
+  if (rulesBtn) { s.hud.appendChild(rulesBtn); press(rulesBtn, () => openRules()); }
+  function openRules() {
+    const el = document.createElement('div'); el.className = 'modal rules';
+    const panel = document.createElement('div'); panel.className = 'rules-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Rules');
+    const list = createChips(p); panel.appendChild(list.el); list.update(work, isFull());
+    const close = tile({ id: 'close', label: 'Close', icon: 'close', size: 84, outside: true }); press(close, () => { el.remove(); app.overlay = null; app.overlayRelayout = null; }, { repeat: false });
+    el.append(panel, close); app.overlayEl.appendChild(el); app.overlay = 'rules';
+    const lay = () => { const u = app.frame.u; Object.assign(panel.style, { left: '12px', right: '12px', top: `${90 * u}px` }); Object.assign(close.style, { left: `${(app.W - 84 * u) / 2}px`, bottom: `${30 * u}px`, width: `${84 * u}px`, height: `${106 * u}px` }); };
+    lay(); app.overlayRelayout = lay;
+  }
   const arrows = {};
   if (p.kind === 'write') {
     for (const [k, label] of [['up', 'Up'], ['down', 'Down']]) { const b = tile({ id: k, label, icon: k, size: 84, outside: true }); s.hud.appendChild(b); arrows[k] = b; press(b, () => nudge(k === 'up' ? 1 : -1)); }
@@ -126,10 +139,14 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     const sr = app.rect('stones');
     const place2 = (obj, names) => { names.forEach((n, i) => { const b = obj[n]; if (!b || !sr) return; const w = 84 * u; app.at(b, { x: sr.x + (mode === 'phone' ? 0 : 0) + i * (w + 16 * u), y: sr.y, w, h: 106 * u }); }); };
     if (beats) place2(stones, ['short', 'long']);
+    if (rulesBtn && sr && beats) app.at(rulesBtn, { x: sr.x + (beats ? 2 : 0) * (84 * u + 16 * u), y: sr.y, w: 84 * u, h: 106 * u });
+    else if (rulesBtn && !choir) app.at(rulesBtn, app.ref(12, 548, 84, 106));
     if (p.kind === 'write') place2(arrows, ['up', 'down']);
     if (choir) {
       const cr = app.rect('choir');
-      choir.layout(cr, { single: beats });
+      choir.layout(cr, { single: beats, reserve: rulesBtn ? 1 : 0 });
+      const rr = choir.reservedRect?.();
+      if (rulesBtn && rr) app.at(rulesBtn, { x: rr.x + (rr.w - 84 * u) / 2, y: rr.y + (rr.h - 106 * u) / 2 - 4 * u, w: 84 * u, h: 106 * u });
     }
     if (tray) {
       let tr = app.rect('chordTray');
@@ -138,6 +155,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
       tray.layout(tr);
     }
     const ar = app.rect('audrey');
+    girl.style.display = pip.style.display = (mode === 'phone' && hasTray) ? 'none' : '';
     const gh = ar.h; const gw = gh * 0.62;
     Object.assign(girl.style, { left: `${ar.x + 24 * u}px`, top: `${ar.y}px`, width: `${gw}px`, height: `${gh}px` });
     const ps = gh * 0.26; const k = gh / 200;
@@ -534,7 +552,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     const el = (e) => { if (!e) return null; const q = e.getBoundingClientRect(); return q.width ? r2(q) : null; };
     if (typeof t === 'string') {
       if (t === 'next') return el(nextBtn);
-      return el(controls[t] || stones[t] || arrows[t] || s.buttons[t]);
+      return el(controls[t] || stones[t] || arrows[t] || (t === 'rules' ? rulesBtn : null) || s.buttons[t]);
     }
     if (t.creature !== undefined) return p.kind === 'sort' ? r2(view.creatureRect(t.creature)) : r2(choir?.rect(t.creature));
     if (t.step !== undefined) return r2(view.slotRect(t.step));
