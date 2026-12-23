@@ -62,6 +62,12 @@ test('new game keeps her songs, carols and preferences, and clears the window', 
   assert.equal(n.chapter, 1); assert.equal(n.started, false); assert.deepEqual(n.songs, s.songs); assert.equal(n.prefs.voice, 'bell');
 });
 
+test('new game keeps the Great Song, as the question promises', () => {
+  const s = defaultSave(); s.heart = { notes: [0, 2, 4, 6, 0, 1, 2, 0], lens: [], chords: ['I', 'V', 'I', 'I'], order: [] }; s.done = { p01: { notes: [0, 1, 2] } };
+  const n = newStory(s);
+  assert.deepEqual(n.heart, s.heart); assert.deepEqual(n.done, {});
+});
+
 test('unfinished work survives and is trimmed to its puzzle', () => {
   const s = sanitize({ v: 2, chapter: 3, puzzle: 'p07', scene: 'puzzle', work: { notes: [0, 0, 4, 4, 4, 4, 4, 4, 4], lens: [1, 1, 2, 2, 2, 2, 2, 2, 2], hints: 500 } });
   assert.equal(s.puzzle, 'p07'); assert.deepEqual(s.work.notes, []); assert.equal(s.work.hints, 0);
