@@ -1,5 +1,6 @@
 // The Window: the rose window she has built, big, with its floor of colour. Tap a pane to hear the tune she made.
 import { baseScene, press } from './base.js';
+import * as naveP from './places/nave.js';
 import { tile } from '../view/hud.js';
 import { pipEl } from '../view/pip.js';
 import { roseSvg, roseLightPanes, paneInfo } from '../view/rose.js';
@@ -8,7 +9,7 @@ import { paneSchedule } from '../logic/music.js';
 import { CHORDS } from '../data/puzzles.js';
 
 export function enter(app, { from = 'title' } = {}) {
-  const s = baseScene(app, { place: 'nave', name: 'window', variant: 'Wake', title: 'The Window', windowBtn: false, progress: 1 });
+  const s = baseScene(app, { place: 'nave', painter: (a, o) => naveP.paint(a, { ...o, rose: false }), name: 'window', variant: 'Wake', title: 'The Window', windowBtn: false, progress: 1 });
   const ask = document.createElement('div'); ask.className = 'ask static'; ask.innerHTML = '<span class="ask-text" aria-live="polite"></span>';
   const askText = ask.querySelector('.ask-text'); s.hud.appendChild(ask);
   const roseEl = document.createElement('div'); roseEl.className = 'rose-big window'; s.content.appendChild(roseEl);

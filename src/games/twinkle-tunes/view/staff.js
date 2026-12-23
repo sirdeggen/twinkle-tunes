@@ -7,7 +7,7 @@ import { LEAD } from './glass.js';
 
 const CLEF = 'M30 118 C14 116 8 96 20 84 C32 72 48 66 48 46 C48 26 34 14 28 28 C23 41 36 58 42 82 C47 104 44 120 30 122 C18 124 12 112 20 104 C25 99 34 102 31 109';
 
-export function createStaff(app, p, host, hooks, { columns = null, freeplay = false } = {}) {
+export function createStaff(app, p, host, hooks, { columns = null, freeplay = false, compact = false } = {}) {
   const read = p?.kind === 'read';
   const n = columns ?? p.target.length;
   const root = document.createElement('div'); root.className = 'staff'; host.appendChild(root);
@@ -27,9 +27,9 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
 
   function geo() {
     const u = app.frame.u; const fw = G.fw; const fh = G.fh;
-    const step = Math.min(18 * u, (fh - (read ? 100 * u : 40 * u)) / 11.5);
+    const step = Math.min(18 * u, (fh - (read ? 100 * u : compact ? 26 * u : 40 * u)) / 11.5);
     const left = Math.min(76 * u, fw * 0.12); const cw = (fw - left - 12 * u) / n;
-    const baseY = (read ? fh - 94 * u : fh - 26 * u) - 4 * u;
+    const baseY = (read ? fh - 94 * u : compact ? fh - 14 * u : fh - 26 * u) - 4 * u;
     return { u, step, left, cw, baseY };
   }
   function layout(fw, fh) {
@@ -45,7 +45,7 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
     let s = `<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#F4ECD8"/><stop offset="1" stop-color="#F4ECD8" stop-opacity=".7"/></linearGradient></defs>`;
     // glow behind the lines
     s += `<rect x="4" y="${y10 - 22 * g.u}" width="${G.fw - 8}" height="${y2 - y10 + 56 * g.u}" rx="10" fill="#07060C" opacity=".62"/>`;
-    for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round"/>`; }
+    for (const d of LINES) { const y = rowY(d, g.baseY, step); s += `<path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="${LEAD}" stroke-width="9" stroke-linecap="round"/><path d="M${g.left - 14} ${y} H${G.fw - 8}" stroke="#F4ECD8" stroke-width="3.4" stroke-linecap="round"/>`; }
     // ledger stub for Do, drawn under column 0 only when a head sits there (see render)
     const cx = 8 + (g.left - 20) / 2; const ch = Math.min(130, (y2 - y10) * 1.5) / 1;
     const sc = ch / 130; const ty = y10 - 18 * sc * 0;
@@ -69,11 +69,13 @@ export function createStaff(app, p, host, hooks, { columns = null, freeplay = fa
       const h = document.createElement('div'); h.className = `head target ${filled ? 'filled' : ''}`; Object.assign(h.style, { left: `${q.x - headW / 2}px`, top: `${q.y - headH / 2}px`, width: `${headW}px`, height: `${headH}px` }); layer.appendChild(h); beads.push(h);
       if (needsLedger(d)) beads.push(ledger(g, q.x, q.y, headW));
     });
+    const lensNow = state.work.lens || [];
     notes.forEach((d, i) => {
-      const q = headBox(g, i, d); const c = creatureOf(d);
+      const q = headBox(g, i, d); const c = creatureOf(d); const long = lensNow[i] === 2;
       const h = document.createElement('div'); h.className = `head bead ${state.sel === i ? 'sel' : ''} ${read && p.target[i] === d ? 'right' : ''}`;
       h.style.setProperty('--glow', c.hex); h.style.background = `radial-gradient(circle at 38% 32%, #fff8, transparent 40%), ${c.hex}`;
-      Object.assign(h.style, { left: `${q.x - headW / 2}px`, top: `${q.y - headH / 2}px`, width: `${headW}px`, height: `${headH}px` });
+      Object.assign(h.style, { left: `${q.x - headW / 2}px`, top: `${q.y - headH / 2}px`, width: `${long ? headW * 1.5 : headW}px`, height: `${headH}px` });
+      if (long) h.classList.add('long');
       h.innerHTML = `<span class="letter">${state.letters ? c.letter : ''}</span>`;
       layer.appendChild(h); beads.push(h);
       if (needsLedger(d)) beads.push(ledger(g, q.x, q.y, headW));

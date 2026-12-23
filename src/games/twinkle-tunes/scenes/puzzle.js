@@ -401,7 +401,6 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     for (const deg of new Set(answer.notes)) choir?.creature(deg) && (choir.creature(deg).dataset.state = 'idle');
     if (replay) app.commit({ done: { ...app.save.done, [p.id]: answer }, replay: null });
     else app.commit({ done: { ...app.save.done, [p.id]: answer }, work: emptyWork() });
-    if (p.id === 'p18' && !replay) app.commit({ heart: { notes: [...answer.notes], lens: [], chords: [...answer.chords], order: [] } });
     const len = playArr(answer.notes || answer.chords || answer.order ? { ...answer } : work);
     app.sound.pane?.(p.id);
     ui.skip = app.after(Math.min(2600, Math.max(1500, len + 400)), () => showPane());
