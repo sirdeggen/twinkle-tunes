@@ -11,7 +11,7 @@ export const INSTRUMENTS = { glass: 'Glass', bell: 'Bell', harp: 'Harp', organ: 
 /** Press a button on pointer down (never twice for one tap). */
 export function press(el, fn, opts = { repeat: true }) { bindPress(el, fn, opts); return el; }
 
-export function baseScene(app, { place = 'porch', name = 'scene', variant = null, home = true, sound = true, windowBtn = true, title = null, progress = 0 } = {}) {
+export function baseScene(app, { place = 'porch', name = 'scene', variant = null, home = true, sound = true, windowBtn = true, title = null, progress = 0, painter = null, homeSize = 84 } = {}) {
   const el = document.createElement('div');
   el.className = `screen sc-${name}`;
   const bg = document.createElement('div'); bg.className = 'bgsvg';
@@ -70,7 +70,7 @@ export function baseScene(app, { place = 'porch', name = 'scene', variant = null
 
   /** Paint the place for the current frame and place the corner buttons. */
   s.paint = () => {
-    const out = paintPlace(place, app, { progress: s.progress, variant: s.variant });
+    const out = painter ? painter(app, { progress: s.progress, variant: s.variant }) : paintPlace(place, app, { progress: s.progress, variant: s.variant });
     bg.innerHTML = out.svg;
     s.painted = out;
     s.light.resize(app.W, app.H);

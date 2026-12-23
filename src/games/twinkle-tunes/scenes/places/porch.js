@@ -4,16 +4,21 @@ import { rng } from '../../view/glass.js';
 import { ashlar, flagstones } from '../../view/stone.js';
 import { archPath, voussoirs, hills, rain, clouds, shards, SHARD_SHAPES } from './shared.js';
 
-export function geometry(f) {
+export function geometry(f, variant = null) {
   const R = (x, y) => [f.ox + x * f.u, f.oy + y * f.u];
+  if (variant === 'Wake') {
+    if (f.mode === 'land') return { o: { x0: R(-40, 0)[0], x1: R(430, 0)[0], ya: R(0, 80)[1], ys: R(0, 250)[1], yb: R(0, 372)[1] }, floorY: R(0, 372)[1], sun: R(160, 352) };
+    if (f.mode === 'port') return { o: { x0: R(-40, 0)[0], x1: R(808, 0)[0], ya: R(0, 60)[1], ys: R(0, 300)[1], yb: R(0, 430)[1] }, floorY: R(0, 430)[1], sun: R(200, 410) };
+    return { o: { x0: R(-30, 0)[0], x1: R(420, 0)[0], ya: R(0, 70)[1], ys: R(0, 250)[1], yb: R(0, 380)[1] }, floorY: R(0, 380)[1], sun: R(110, 360) };
+  }
   if (f.mode === 'land') return { o: { x0: R(-40, 0)[0], x1: R(430, 0)[0], ya: R(0, 92)[1], ys: R(0, 330)[1], yb: R(0, 604)[1] }, floorY: R(0, 604)[1], sun: R(150, 520) };
   if (f.mode === 'port') return { o: { x0: R(-40, 0)[0], x1: R(808, 0)[0], ya: R(0, 70)[1], ys: R(0, 420)[1], yb: R(0, 742)[1] }, floorY: R(0, 742)[1], sun: R(200, 690) };
   return { o: { x0: R(-30, 0)[0], x1: R(420, 0)[0], ya: R(0, 80)[1], ys: R(0, 360)[1], yb: R(0, 690)[1] }, floorY: R(0, 690)[1], sun: R(110, 640) };
 }
 
-export function paint(app, { progress = 0 } = {}) {
+export function paint(app, { progress = 0, variant = null } = {}) {
   const f = app.frame; const W = f.W; const H = f.H;
-  const { o, floorY, sun } = geometry(f);
+  const { o, floorY, sun } = geometry(f, variant);
   const [sx, sy] = sun; const u = f.u;
   const open = archPath(o.x0, o.x1, o.ya, o.ys, o.yb);
   const r = rng(11);

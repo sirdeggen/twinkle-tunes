@@ -65,6 +65,7 @@ export function createApp(root, { audio, onHome, scenes }) {
   app.relayout = () => {
     measure();
     app.scene?.layout?.();
+    app.overlayRelayout?.();
   };
   const queue = () => { if (relayoutQueued) return; relayoutQueued = true; requestAnimationFrame(() => { relayoutQueued = false; if (app.alive) app.relayout(); }); };
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(queue) : null;
@@ -143,6 +144,21 @@ export function createApp(root, { audio, onHome, scenes }) {
     setTimeout(() => next.el.classList.remove('enter'), 650);
     app.sound.wipe?.();
     return next;
+  };
+
+  /** Pick the story up where she left it (the Continue button, Back from the window). */
+  app.resume = () => {
+    const v = app.save;
+    if (v.replay) { app.go('puzzle', { id: v.replay.puzzle, replay: true, fresh: false }); return; }
+    if (v.chapter >= 7 || v.scene === 'ending') { app.go('window', { from: 'title' }); return; }
+    switch (v.scene) {
+      case 'story': app.go('story', { page: v.page }); break;
+      case 'wake': app.go('wake'); break;
+      case 'choice': app.go('opening', { chapter: v.chapter }); break;
+      case 'puzzle': if (v.puzzle) app.go('puzzle', { id: v.puzzle, fresh: false }); else app.go('wake'); break;
+      case 'rest': app.go('rest', { chapter: v.chapter }); break;
+      default: app.go('story', { page: 0 });
+    }
   };
 
   app.destroy = () => {

@@ -34,3 +34,8 @@ export function schedule(notes, lens, bpm = TEMPO) {
 
 /** Total seconds of a schedule. */
 export const scheduleLength = (s) => (s.length ? s[s.length - 1].at + s[s.length - 1].dur + 0.04 : 0);
+
+/** The notes of a pane's tune as a schedule (for the Window screen and the pane card). */
+export function paneSchedule(info, bpm = 96) {
+  return schedule(info.notes, info.lens, bpm);
+}
