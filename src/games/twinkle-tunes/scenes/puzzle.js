@@ -198,10 +198,10 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     view.render(viewState());
     if (stones.short) { stones.short.classList.toggle('on', ui.mode === 'short'); stones.long.classList.toggle('on', ui.mode === 'long'); stones.short.setAttribute('aria-pressed', String(ui.mode === 'short')); stones.long.setAttribute('aria-pressed', String(ui.mode === 'long')); }
     if (choir && UNIQUE.includes(p.kind)) for (const deg of p.tray) choir.creature(deg)?.classList.toggle('used', (work.notes || []).includes(deg));
-    boardLight();
+    try { boardLight(); } catch { /* the light is only decoration; it must never stop the judging */ }
   }
   function persist() { if (replay) app.commit({ replay: { puzzle: p.id, work: { ...work } } }); else app.commit({ work: { ...work } }); }
-  function changed() { resetLadder(ui.rung); ui.hintSlot = null; persist(); refresh(); touch(); if (p.kind !== 'sort' && isFull()) app.after(60, judge); }
+  function changed() { resetLadder(ui.rung); ui.hintSlot = null; persist(); if (p.kind !== 'sort' && isFull()) app.after(60, judge); refresh(); touch(); }
 
   // ---- sorting (steps) ----------------------------------------------------------------------
   function swap(i, j) {
@@ -364,7 +364,7 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     }
     if (p.kind === 'harmonise') {
       const joy = CAROL('joy'); const beatsList = [...joy.phrases[0].beats, ...joy.phrases[joy.phrases.length - 1].beats];
-      return { notes: p.melody, lens: p.melody.map((_, i) => Math.max(1, Math.round(beatsList[i] || 1))), bpm: 108, chords: w.chords || [], pair: true };
+      return { notes: p.melody, lens: p.melody.map((_, i) => Math.max(0.5, beatsList[i] || 1)), bpm: 108, chords: w.chords || [], pair: true };
     }
     if (p.kind === 'chord') return { chordNotes: w.notes || [] };
     const notes = w.notes?.length ? w.notes : p.kind === 'sort' ? p.start : [];
@@ -415,8 +415,13 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     refresh(); view.render?.({ ...viewState(), solved: true });
     setGirl('glad', 1800); setPip('glad', 1000);
     for (const deg of new Set(answer.notes)) choir?.creature(deg) && (choir.creature(deg).dataset.state = 'idle');
-    if (replay) app.commit({ done: { ...app.save.done, [p.id]: answer }, replay: null });
-    else app.commit({ done: { ...app.save.done, [p.id]: answer }, work: emptyWork() });
+    if (replay) app.commit({ done: app.save.done[p.id] ? app.save.done : { ...app.save.done, [p.id]: answer }, replay: null });
+    else {
+      // the next step is saved at once, so a reload on the pane card never reopens a solved puzzle
+      const nx = afterPuzzle(p.id);
+      const where = nx.scene === 'puzzle' ? { scene: 'puzzle', puzzle: nx.id } : nx.scene === 'rest' ? { scene: 'rest', puzzle: null } : { scene: 'ending', puzzle: null, chapter: 7, page: 0 };
+      app.commit({ done: { ...app.save.done, [p.id]: answer }, work: emptyWork(), ...where });
+    }
     const len = playArr(answer.notes || answer.chords || answer.order ? { ...answer } : work);
     app.sound.pane?.(p.id);
     ui.skip = app.after(Math.min(2600, Math.max(1500, len + 400)), () => showPane());
@@ -484,18 +489,18 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     return null;
   }
   function hint() {
-    if (ui.solved) return; cancelIntro(); controls.hint.classList.remove('pulse');
+    if (ui.solved || ui.hintBusy) return; cancelIntro(); controls.hint.classList.remove('pulse');
     const rung = nextRung(ui.rung); work = { ...work, hints: Math.min(99, (work.hints || 0) + 1) }; persist();
     app.say(`hint.${rung}`, askText);
     const st = nextStep(); if (!st) return;
     clearHalos();
-    if (rung === 1) { if (hearsTarget()) targetPlay(); ui.hintSlot = st.chord === undefined && st.shard === undefined ? st.slot : null; if (p.kind === 'sort') choir?.halo; if (p.kind === 'sort') view.halo(work.notes.length ? work.notes[st.slot] : p.start[st.slot], true); refresh(); return; }
+    if (rung === 1) { if (hearsTarget()) targetPlay(); ui.hintSlot = st.chord === undefined && st.shard === undefined ? st.slot : null; if (p.kind === 'sort') choir?.halo; if (p.kind === 'sort') view.halo(work.notes.length ? work.notes[st.slot] : p.start[st.slot], true); if (st.shard !== undefined) view.halo?.(st.shard, true); refresh(); return; }
     if (rung >= 2) {
       if (st.deg !== undefined) { if (p.kind === 'sort') view.halo(st.deg, true); else choir?.halo(st.deg, true); if (beats) { const m = st.len === 2 ? 'long' : 'short'; stones[m]?.classList.add('pulse'); } }
       if (st.chord) tray?.halo(st.chord, true);
       if (st.shard !== undefined) view.halo(st.shard, true);
     }
-    if (rung >= 3) { setPip('flying', 900); app.after(700, () => { clearHalos(); doStep(st); }); }
+    if (rung >= 3) { ui.hintBusy = true; setPip('flying', 900); app.after(700, () => { ui.hintBusy = false; clearHalos(); doStep(nextStep()); }); }
   }
   function clearHalos() { for (const d of p.tray || []) { choir?.halo(d, false); if (p.kind === 'sort') view.halo(d, false); } for (const c of p.choices || []) tray?.halo(c, false); for (let k = 0; k < (p.shards?.length || 0); k++) view.halo?.(k, false); stones.short?.classList.remove('pulse'); stones.long?.classList.remove('pulse'); }
   /** Perform one step for her (the hint ladder's last rung, and the play hook's reference). */

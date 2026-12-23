@@ -55,7 +55,8 @@ export function createLight(host) {
 
   function draw(now) {
     if (!spec || !W) return;
-    const t = (now - t0) / 1000;
+    if (!now) now = performance.now();
+    const t = Math.max(0, (now - t0) / 1000);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
@@ -100,7 +101,7 @@ export function createLight(host) {
     // flashes: a pulse of coloured light when a friend sings
     flashes = flashes.filter((f) => now - f.t < 900);
     for (const f of flashes) {
-      const k = (now - f.t) / 900; const rad = 40 + 120 * k;
+      const k = Math.min(1, Math.max(0, (now - f.t) / 900)); const rad = 40 + 120 * k;
       const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
       g.addColorStop(0, f.color); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.globalAlpha = 0.28 * (1 - k); ctx.fillStyle = g; ctx.fillRect(f.x - rad, f.y - rad, rad * 2, rad * 2);
