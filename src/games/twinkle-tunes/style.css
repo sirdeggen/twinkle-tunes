@@ -422,3 +422,9 @@
 .tt[data-mode='phone'] .ask { line-height: 1.12; }
 .tt[data-mode='phone'] .story-text { font-size: 26px; }
 .tt[data-short='1'] .ask, .tt[data-short='1'] .story-text { line-height: 1.1; }
+.tt[data-short='1'] .rules-panel .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.tt[data-short='1'] .rules-panel .chip { height: 40px; font-size: 15px; width: auto; }
+.tt[data-short='1'] .tile .t-label { font-size: 12px; }
+.tt[data-short='1'] .tile.out .t-label { padding: 2px 5px; }
+.tt[data-short='1'] .chord-glass .cf-word { font-size: 12px; }
+.tt[data-short='1'] .chord-glass .cf-stack i { width: 10px; height: 10px; }

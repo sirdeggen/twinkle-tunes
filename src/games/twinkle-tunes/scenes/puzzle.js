@@ -94,7 +94,8 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     for (const [k, label, icon] of [['short', 'Short', 'short'], ['long', 'Long', 'long']]) { const b = tile({ id: k, label, icon, size: 84, outside: true, toggle: true }); s.hud.appendChild(b); stones[k] = b; press(b, () => setMode(k)); }
   }
   // on a phone, a puzzle with many rules shows a Rules button which opens the chips as a list
-  const rulesBtn = app.frame.mode === 'phone' && (view.chips?.count || 0) > 4 ? tile({ id: 'rules', label: 'Rules', icon: 'rules', size: 84, outside: true }) : null;
+  const compactNow = app.frame.mode === 'phone' || app.stage.dataset.short === '1';
+  const rulesBtn = compactNow && (view.chips?.count || 0) > (app.frame.mode === 'phone' ? 4 : 5) ? tile({ id: 'rules', label: 'Rules', icon: 'rules', size: 84, outside: true }) : null;
   if (rulesBtn) { s.hud.appendChild(rulesBtn); press(rulesBtn, () => openRules()); }
   function openRules() {
     const el = document.createElement('div'); el.className = 'modal rules';
@@ -139,14 +140,17 @@ export function enter(app, { id, replay = false, intro = null, fresh = true } = 
     const sr = app.rect('stones');
     const place2 = (obj, names) => { names.forEach((n, i) => { const b = obj[n]; if (!b || !sr) return; const w = 84 * u; app.at(b, { x: sr.x + (mode === 'phone' ? 0 : 0) + i * (w + 16 * u), y: sr.y, w, h: 106 * u }); }); };
     if (beats) place2(stones, ['short', 'long']);
-    if (rulesBtn && sr && beats) app.at(rulesBtn, { x: sr.x + (beats ? 2 : 0) * (84 * u + 16 * u), y: sr.y, w: 84 * u, h: 106 * u });
+    const compact = mode === 'phone' || app.stage.dataset.short === '1';
+    if (rulesBtn) rulesBtn.style.display = compact ? '' : 'none';
+    if (rulesBtn && mode !== 'phone' && compact) app.at(rulesBtn, sr && !beats ? { x: sr.x, y: sr.y, w: 84 * u, h: 106 * u } : app.ref(40, 396, 84, 106));
+    else if (rulesBtn && sr && beats) app.at(rulesBtn, { x: sr.x + (beats ? 2 : 0) * (84 * u + 16 * u), y: sr.y, w: 84 * u, h: 106 * u });
     else if (rulesBtn && !choir) app.at(rulesBtn, app.ref(12, 548, 84, 106));
     if (p.kind === 'write') place2(arrows, ['up', 'down']);
     if (choir) {
       const cr = app.rect('choir');
-      choir.layout(cr, { single: beats, reserve: rulesBtn ? 1 : 0 });
+      choir.layout(cr, { single: beats, reserve: rulesBtn && mode === 'phone' ? 1 : 0 });
       const rr = choir.reservedRect?.();
-      if (rulesBtn && rr) app.at(rulesBtn, { x: rr.x + (rr.w - 84 * u) / 2, y: rr.y + (rr.h - 106 * u) / 2 - 4 * u, w: 84 * u, h: 106 * u });
+      if (rulesBtn && rr && mode === 'phone') app.at(rulesBtn, { x: rr.x + (rr.w - 84 * u) / 2, y: rr.y + (rr.h - 106 * u) / 2 - 4 * u, w: 84 * u, h: 106 * u });
     }
     if (tray) {
       let tr = app.rect('chordTray');

@@ -68,8 +68,10 @@ export function createRow(app, p, host, hooks) {
     root.style.width = `${fw}px`; root.style.height = `${fh}px`;
     // chips on top
     let top = 0;
-    chips.el.style.display = phone && chips.count > 4 ? 'none' : '';
-    if (chips.count && !(phone && chips.count > 4)) {
+    const compact = phone || app.stage.dataset.short === '1'; // the rules are a button and a list there
+    const hideAt = phone ? 4 : 5; // on a phone five rules are a list behind a button; sideways, only the seven of the Great Song are
+    chips.el.style.display = compact && chips.count > hideAt ? 'none' : '';
+    if (chips.count && !(compact && chips.count > hideAt)) {
       chips.el.style.width = `${fw}px`;
       const chipH = chips.el.classList.contains('grid') ? 38 : (phone ? 40 : 44) * u;
       chips.el.style.setProperty('--chip-h', `${chipH}px`);
